@@ -68,6 +68,11 @@ export const prediction = fixture.extend({
   h2h_through_season: n.optional(),
 });
 const previous = base.extend({
+  scheduled_start_time_utc: time.nullish(),
+  actual_played_at_utc: time.nullish(),
+  captured_at_utc: time.nullish(),
+  state_as_of_utc: time.nullish(),
+  round_at_prediction: s.nullish(),
   match_status: s,
   prediction_correct: z.boolean().nullable(),
   actual_winner: s,

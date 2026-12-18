@@ -15,7 +15,7 @@ import {
 } from "@/components/ui";
 import { Duel } from "@/components/duel";
 import { prime, type Prediction } from "@/schemas";
-import { useTheme } from "@/theme";
+import { font, useTheme } from "@/theme";
 import { useT } from "@/i18n";
 import { useSettings } from "@/store";
 import { identity } from "@/utils/tennis";
@@ -46,11 +46,12 @@ function Compare({
   );
   const valueAt = (i: number) => (
     <Txt
-      bold
+      maxFontSizeMultiplier={1.35}
       style={{
         color: leader === i ? c.leader : c.ink,
-        fontSize: rank ? 16 : 15,
-        minWidth: rank || kind === "points" ? "24%" : undefined,
+        fontFamily: leader === i ? font.bold : font.medium,
+        fontSize: (rank ? 16 : 15) + (leader === i ? 2 : 0),
+        minWidth: kind === "percent" ? "27%" : "23%",
         textAlign: i ? "right" : "left",
       }}
     >

@@ -279,18 +279,28 @@ export function Duel({
         </View>
         <View style={[s.between, { marginTop: 13 }]}>
           <View
-            style={[s.row, { gap: 4 }]}
+            accessible
+            style={[
+              s.row,
+              {
+                gap: 5,
+                borderRadius: 9,
+                paddingHorizontal: 8,
+                minHeight: 27,
+                backgroundColor: themes.dark.c.raised,
+              },
+            ]}
             accessibilityLabel={
               t.labels.strength + " " + m.match_strength + " / 5"
             }
           >
             <Star
-              size={15}
-              color={c.ratingEdge}
+              size={17}
+              color={c.ratingFill}
               fill={c.ratingFill}
               strokeWidth={1.6}
             />
-            <Txt bold style={{ fontSize: 12 }}>
+            <Txt bold style={{ fontSize: 13, color: themes.dark.c.ink }}>
               {t.num(m.match_strength, 1)}
             </Txt>
           </View>

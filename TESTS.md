@@ -1,5 +1,28 @@
 # UMTennis mobil doğrulama raporu
 
+## 1.2.0 · Geçmiş maçlar ve oyuncu karşılaştırması
+
+18 Aralık 2026'da Windows ve Android 14 emülatöründe denendi. İlk kurulum sırasında Android sistem arayüzü yanıt süresi uyarısı verdi. Paket yöneticisi güncellemeyi tamamladıktan sonra uygulama açıldı. Satır ayrıntıları ve filtrelenmiş özetler son APK'da yeniden denendi.
+
+| Kontrol | Sonuç |
+|---|---|
+| TypeScript, ESLint, birim testleri | Hata yok. 17/17 test geçti. |
+| Canlı veri | 412 maç, 411 geçerli tahmin, 267 doğru, 144 yanlış, 1 geçersiz. İsabet %64,96. |
+| Gruplama | Turin adı iki farklı biçimde geldi. Aynı turnuva başlığında 14 maç toplandı. Toplam 412 farklı kimlik korundu. |
+| Arama | Tabilo araması 9 maç, 4 doğru ve %44,44 gösterdi. Arama temizlenince tüm kayıtlar geri geldi. |
+| Maç ayrıntısı | Turin finali 2–0, Alcaraz için güven %73,28. İstanbul saatiyle planlanan başlangıç 20.00 ve gerçekleşen başlangıç 20.15. |
+| Özel sonuçlar | Setler eşitken yarıda kalan maçta kaynağın belirttiği kazanan kullanıldı. Diskalifiye edilen maçta set sayısı yerine çizgi gösterildi. |
+| Yıldız ve sayılar | Showroom ve Upcoming aynı kartı kullanıyor. İki temada maç kalitesi altın yıldızla koyu zeminde. Avantajlı istatistikler iki punto büyük ve kalın. Eşitlikte vurgu yok. |
+| Paketleme | Android ve iOS Expo export başarılı. Fiziksel iOS cihazında çalıştırılmadı. ARM64 ve x86_64 APK'nın v2 test imzası ve tüm 209 portre dosyası doğrulandı. |
+
+Fikstür boştu. Yaklaşan maçlar için sabit Turin verisiyle birim testleri, görsel kontrol için ortak kartın Showroom sürümü kullanıldı. Geçmiş sonuçlarda arşivin sağladığı toplam set sayısı gösterilir. Tek tek setlerin oyun skorları bu kaynakta yoktur.
+
+[Sonuçlar, açık](screenshots/v120-results-light.png) · [Koyu](screenshots/v120-results-dark.png) · [Ayrıntı](screenshots/v120-details.png) · [Arama](screenshots/v120-search-dark.png) · [Turnuva başlıkları](screenshots/v120-tour.png) · [320 × 568](screenshots/v120-320.png)
+
+[Maç kalitesi](screenshots/v120-rating.png) · [Sıralama ve Elo](screenshots/v120-comparison.png) · [Servis karşılaştırması](screenshots/v120-career.png)
+
+APK SHA-256 değeri 05d424ef7c88ffa1537bdcee199f575a0481e42cb7665ca69471d597da22bea8.
+
 ## 1.1.1 · Yıldızlar ve maç istatistikleri
 
 18 Aralık 2026'da Android 14 emülatöründe 1.1.0 üzerine kuruldu. Favori oyuncu ve kayıtlı maç korundu. 390 × 844 çözünürlükte Federer–Nadal analizi açıkken sistem teması değiştirildi. İki temada da seçili yıldız parlak yeşil, maç kalitesi yıldızı altın rengiyle gösterildi. Açık zeminde yıldızlara koyu bir kenar çizgisi eklendi.

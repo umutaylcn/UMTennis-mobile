@@ -4,17 +4,23 @@ React Native 0.88, Expo SDK 58 ve TypeScript ile iOS ve Android uygulaması. Kod
 
 [Test raporu ve ekran görüntüleri](TESTS.md) · [Görsel kaynakları](ART.md)
 
-## Görünüm ve maç analizi · 1.1.1
+## Geçmiş maçlar · 1.2.0
 
 | Açık tema | Koyu tema |
 |---|---|
-| ![Açık tema](screenshots/v111-light-comparison.png) | ![Koyu tema](screenshots/v111-dark-comparison.png) |
+| ![Açık tema](screenshots/v120-results-light.png) | ![Koyu tema](screenshots/v120-results-dark.png) |
+
+Sonuçlar turnuvaya, sezona ve zemine göre gruplanır. Model sütununda her oyuncunun maç öncesi kazanma olasılığı, Set sütununda kazandığı set sayısı gösterilir. Renkli yüzde modelin seçimini, kalın isim gerçek kazananı belirtir. Sağdaki simge tahminin doğru, yanlış veya geçersiz olduğunu gösterir. RET çekilme, DQ diskalifiye anlamına gelir.
+
+Maç satırına dokununca tahmin ve gerçek sonuç, güven, tur, planlanan ve gerçekleşen maç saati, tahmin kaydı ve veri tarihi açılır. Saatler seçili saat dilimine göre gösterilir. Filtreler ve arama, listedeki maçlarla birlikte üstteki performans özetini de günceller. Kaynak yalnızca toplam set sayılarını sağlar.
+
+## Görünüm ve maç analizi
 
 Ayarlar ekranında Sistem, Açık veya Koyu seçilebilir. İlk açılışta cihazın görünümü izlenir. Tercih, dil ve favorilerle birlikte cihazda tutulur.
 
-Maç analizinde sıralar # ile gösterilir. ATP, genel Elo ve zemin Elo sıralamasında küçük sayı öndedir. Puanlarda ve kazanılan maç sayılarında uzun çubuk yüksek değeri, yüzdelerde tam uzunluk %100'ü ifade eder. Avantajlı değer yeşil renkle vurgulanır. Çift hatada daha az hata avantajlıdır. Eşitlikte veya eksik veride iki taraf da nötr görünür. Ekran okuyucu avantajı sesli bildirir.
+Maç analizinde sıralar # ile gösterilir. ATP, genel Elo ve zemin Elo sıralamasında küçük sayı öndedir. Puanlarda ve kazanılan maç sayılarında uzun çubuk yüksek değeri, yüzdelerde tam uzunluk %100'ü ifade eder. Avantajlı değer iki punto büyük, kalın ve yeşil gösterilir. Çift hatada daha az hata avantajlıdır. Eşitlikte veya eksik veride iki taraf da nötr görünür. Ekran okuyucu avantajı sesli bildirir.
 
-Her iki temada da seçili favoriler parlak yeşil, maç kalitesi yıldızı altın rengindedir. Açık zeminde simgelerin kenarları daha koyu çizilir.
+Her iki temada da seçili favoriler parlak yeşil, maç kalitesi yıldızı altın rengindedir. Maç kalitesi yıldızı, yaklaşan maçlarda ve Showroom eşleşmelerinde iki temada da aynı koyu zemin üzerinde gösterilir.
 
 209 oyuncu görseli çevrimdışı kullanılabilir. Fotoğraf seçiminde önce senaryoya uygun arşiv kaydı, ardından oyuncunun genel portresi ve mevcut sunucudaki alternatifler denenir. Kaynakta fotoğrafı olmayan oyuncuların baş harfleri gösterilir. Senaryo sezonu, arşiv fotoğrafının çekildiği yıldan farklı olabilir.
 
