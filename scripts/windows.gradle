@@ -1,0 +1,30 @@
+// Shorten generated C++ object paths before Ninja expands the Windows workspace path.
+allprojects { project ->
+    // OneDrive reparse points cannot be snapshotted by Gradle. Always regenerate
+    // the JS bundle on Windows so a stale bundle cannot end up in the APK.
+    if (project.path == ":app" && System.getProperty("os.name").startsWith("Windows")) {
+        project.tasks.configureEach { task ->
+            if (task.name == "createBundleReleaseJsAndAssets") {
+                task.doNotTrackState("OneDrive file placeholders in the React Native source tree")
+            }
+        }
+    }
+    ["com.android.library", "com.android.application"].each { pluginId ->
+        project.pluginManager.withPlugin(pluginId) {
+            project.androidComponents.finalizeDsl { dsl ->
+                if (project.path == ":app") {
+                    dsl.externalNativeBuild.cmake.buildStagingDirectory = new File(project.rootDir.parentFile, ".a")
+                    dsl.defaultConfig.externalNativeBuild.cmake.arguments.addAll([
+                        "-DCMAKE_OBJECT_PATH_MAX=258",
+                        "-DCMAKE_JOB_POOLS=local_compile=3",
+                        "-DCMAKE_JOB_POOL_COMPILE=local_compile"
+                    ])
+                } else if (dsl.externalNativeBuild.cmake.path != null) {
+                    def id = Integer.toHexString(project.path.hashCode())
+                    dsl.externalNativeBuild.cmake.buildStagingDirectory = new File(project.rootDir.parentFile, ".cxx/" + id)
+                    dsl.defaultConfig.externalNativeBuild.cmake.arguments.add("-DCMAKE_OBJECT_PATH_MAX=240")
+                }
+            }
+        }
+    }
+}

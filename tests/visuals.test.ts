@@ -1,0 +1,150 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile, readdir } from "node:fs/promises";
+import sharp from "sharp";
+import { compare } from "../src/utils/comparison";
+import { portraitKeys, portraitSources } from "../src/utils/portraits";
+import { lightColors, darkColors, resolveMode } from "../src/theme/colors";
+import insets from "../src/data/portrait-insets.json";
+import historical from "../src/data/showroom-portraits.json";
+import { prime } from "../src/schemas";
+
+test("Ranks and double faults prefer lower values and have no bars", () => {
+  for (const kind of ["rank", "faults"] as const) {
+    assert.equal(compare(kind, 1, 25).leader, 0);
+    assert.equal(compare(kind, 8, 1).leader, 1);
+    assert.equal(compare(kind, 1, 25).bars, null);
+  }
+  assert.equal(compare("faults", 0, 1).leader, 0);
+  assert.deepEqual(compare("rank", 0, 1), {
+    values: [null, 1],
+    leader: null,
+    bars: null,
+  });
+});
+test("Higher points lead, percentages retain a 100% scale, ties and gaps are neutral", () => {
+  const score = compare("points", 2186, 2343);
+  assert.equal(score.leader, 1);
+  assert.deepEqual(score.bars, [2186 / 2343, 1]);
+  assert.deepEqual(compare("percent", 60, 40).bars, [0.6, 0.4]);
+  for (const kind of [
+    "rank",
+    "faults",
+    "points",
+    "percent",
+    "count",
+  ] as const) {
+    assert.equal(compare(kind, 5, 5).leader, null);
+    assert.equal(compare(kind, null, 2).leader, null);
+    assert.equal(compare(kind, 2, NaN).bars, null);
+  }
+});
+function luminance(hex: string) {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const v = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+test("Appearance follows the device unless explicitly overridden and text stays legible", () => {
+  assert.equal(resolveMode("system", "light"), "light");
+  assert.equal(resolveMode("system", "dark"), "dark");
+  assert.equal(resolveMode("dark", "light"), "dark");
+  assert.equal(resolveMode("light", "dark"), "light");
+  for (const c of [darkColors, lightColors]) {
+    for (const bg of [c.bg, c.panel, c.raised, c.nav]) {
+      for (const color of [
+        c.ink,
+        c.muted,
+        c.leader,
+        c.accent,
+        c.red,
+        c.blue,
+        c.positive,
+      ]) {
+        const a = luminance(bg),
+          b = luminance(color);
+        assert.ok(
+          (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) >= 4.5,
+          color + " on " + bg,
+        );
+      }
+    }
+  }
+});
+test("Season portraits precede general portraits, remote fallback paths are unique", () => {
+  const keys = portraitKeys("Ráfael Nadal", 2010, Object.keys(historical));
+  assert.deepEqual(keys, ["Rafael Nadal|2010", "rafael nadal"]);
+  const origin = "https://example.org";
+  assert.deepEqual(
+    portraitSources(
+      keys,
+      { [keys[0]]: 4, [keys[1]]: 5 },
+      { [keys[1]]: "11.png" },
+      origin,
+      11,
+    ),
+    [4, 5, origin + "/players/cutouts/11.png", origin + "/players/11.jpg"],
+  );
+  assert.deepEqual(portraitSources(["unknown"], {}, {}, origin, null), []);
+});
+test("All bundled portraits decode to nonempty images and all nine duels have both portraits", async () => {
+  const folder = "assets/players";
+  const [source, files] = await Promise.all([
+    readFile("src/data/portraits.ts", "utf8"),
+    readdir(folder),
+  ]);
+  const entries = Array.from(
+    source.matchAll(
+      /"([^"]+)":\s*require\("\.\.\/\.\.\/assets\/players\/([^"]+)"\)/g,
+    ),
+  );
+  const map = new Map(entries.map(([, key, file]) => [key, file]));
+  assert.ok(map.size >= 209);
+  assert.deepEqual(new Set(map.values()), new Set(files));
+  for (const m of prime) {
+    for (const [name, season] of [
+      [m.p1_name, m.p1_season],
+      [m.p2_name, m.p2_season],
+    ] as const) {
+      const key = (name + "|" + season) as keyof typeof historical;
+      const meta = historical[key];
+      const keys = portraitKeys(name, season, Object.keys(historical));
+      const selected = keys.find((candidate) => map.has(candidate));
+      assert.ok(selected, name);
+      if ("file" in meta) assert.equal(map.get(selected), meta.file);
+      else {
+        assert.equal(meta.source, "match");
+        assert.equal(
+          map.get(selected),
+          name.toLowerCase().replaceAll(" ", "-") + ".webp",
+        );
+      }
+    }
+  }
+  const top = new Map<string, number>();
+  for (let i = 0; i < files.length; i += 4) {
+    await Promise.all(
+      files.slice(i, i + 4).map(async (file) => {
+        const { data: pixels, info } = await sharp(folder + "/" + file)
+          .ensureAlpha()
+          .extractChannel(3)
+          .raw()
+          .toBuffer({ resolveWithObject: true });
+        const row = Math.floor(pixels.findIndex((v) => v > 110) / info.width);
+        top.set(file, Math.round((100 * row) / info.height));
+        assert.ok(
+          pixels.some((v) => v > 128),
+          file,
+        );
+      }),
+    );
+  }
+  // A low subject placed at the top of a tall image would be clipped.
+  const expected = Object.fromEntries(
+    [...map]
+      .filter(([, file]) => (top.get(file) ?? 0) > 8)
+      .map(([key, file]) => [key, top.get(file)]),
+  );
+  assert.deepEqual(insets, expected);
+});

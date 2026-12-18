@@ -1,0 +1,51 @@
+export type Mode = "system" | "dark" | "light";
+
+export const darkColors = {
+  bg: "#080D14",
+  panel: "#121B26",
+  raised: "#1A2635",
+  nav: "#0E1620",
+  ink: "#F6F8FD",
+  muted: "#ACBACC",
+  line: "#293644",
+  accent: "#C5FA42",
+  blue: "#69BBFF",
+  red: "#FF8C86",
+  gold: "#FFCF75",
+  silver: "#D1DFED",
+  bronze: "#F1AE87",
+  clay: "#FFA079",
+  grass: "#67DFAD",
+  leader: "#C5FA42",
+  otherBar: "#8394A9",
+  card: "#0A111C",
+  positive: "#54DFAC",
+  wash: "#1A3231",
+  cool: "#183349",
+};
+export const lightColors: typeof darkColors = {
+  bg: "#F2F5F8",
+  panel: "#FFFFFF",
+  raised: "#E4EBF2",
+  nav: "#FFFFFF",
+  ink: "#101D2D",
+  muted: "#485C71",
+  line: "#D4DDE6",
+  accent: "#08634B",
+  blue: "#145DA1",
+  red: "#B43141",
+  gold: "#86520B",
+  silver: "#455F78",
+  bronze: "#923D18",
+  clay: "#9D421E",
+  grass: "#096749",
+  leader: "#006A4C",
+  otherBar: "#72869B",
+  card: "#FFFFFF",
+  positive: "#006A4C",
+  wash: "#D9F3E9",
+  cool: "#DBEAF8",
+};
+export function resolveMode(mode: Mode, system: string | null | undefined) {
+  return mode === "system" ? (system === "light" ? "light" : "dark") : mode;
+}

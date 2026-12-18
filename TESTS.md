@@ -1,0 +1,100 @@
+# UMTennis mobil doğrulama raporu
+
+## 1.1.0 · Görünüm, karşılaştırmalar ve portreler
+
+18 Aralık 2026 tarihinde Windows üzerinde çalışıldı. Arşivdeki 404 aktif oyuncunun 192'si için portre pakete dahil. Genel Elo sıralamasının ilk 100 oyuncusu bu grubun içinde. 209 dosya, farklı dönemlerde çekilmiş fotoğrafları ve güncel listede bulunmayan tarihsel oyuncuları da içerir.
+
+| Kontrol | Sonuç |
+|---|---|
+| TypeScript ve ESLint | Hata ve uyarı yok |
+| Birim testleri | 12/12 geçti |
+| Portreler | 209 WebP dosyası açıldı. Her görselde görünür piksel olduğu doğrulandı. Dokuz düellonun her iki tarafı da beklenen kaynakla eşleşti. |
+| Temalar | Ana, ikincil ve durum metinlerinin dört arka plan üzerindeki kontrastı iki temada da en az 4,5:1 |
+| Karşılaştırma | Küçük sıralama ve az çift hata önde. Bu ikisinde çubuk yok. Puanlar yüksek değere, yüzdeler 100'e göre ölçekleniyor. Eksik değerler ve eşitlikler tarafsız. |
+| Canlı veri | Fikstür boş. Laver Cup hariç 412 sonuç, 411 geçerli tahmin, 267 doğru, %64,96 isabet. 37 Elo sezonu. |
+| Expo export | Android ve iOS için Hermes paketi üretildi. İkisinde de 209 portre ve 3 kort görseli var. |
+| Expo Doctor | 19/20 geçti. Sürüm denetimi @expo/ui 58.2.0, expo 58.1.4, expo-router 58.1.1 ve react-native-worklets 0.13.3 öneriyor. Mevcut kilit dosyasındaki sürümler korundu. |
+
+İlk emülatör incelemesinde satırların orta etiketleri, avantaj işareti taraf değiştirdiğinde konum değiştiriyordu. İşaret için iki yanda yer ayrıldı. Uzun istatistik ekranında oyuncu adlarının görünür kalması için isim satırı sabitlendi. Android'de bu değişiklik isimlerin alt alta görünmesine yol açtı. Sabit alan ve içindeki iki sütun ayrı tanımlanarak hizalama düzeltildi.
+
+### Android üzerinde kontrol
+
+1.0.0 üzerine 1.1.0 kuruldu. Android 14 emülatöründe Türkçe, Europe/Istanbul, [favori ve kaydedilen maç](screenshots/theme-light-saved.png) korundu. Sistem modunda cihazın açık ve koyu görünümüne geçildi. Elle seçilen açık ve koyu görünümler uygulamanın yeniden açılmasında korundu. Sistem arayüzü, emülatör açılırken yanıt süresi uyarısı verdi. Sistem açıldıktan sonra testler sürdürüldü. Uygulama çökmesi görülmedi.
+
+| Ekran | Açık | Koyu |
+|---|---|---|
+| Ana ekran | [Görsel](screenshots/theme-light-home.png) | [Görsel](screenshots/theme-dark-home.png) |
+| Ayarlar | [Görsel](screenshots/theme-light-settings.png) | [Görsel](screenshots/theme-dark-settings.png) |
+| Maç | [Görsel](screenshots/theme-light-duel.png) | [Görsel](screenshots/theme-dark-duel.png) |
+| İstatistikler | [Görsel](screenshots/theme-light-comparison.png) | [Görsel](screenshots/theme-dark-comparison.png) |
+
+[320 × 568 istatistikler](screenshots/theme-320-career.png) · [390 × 844 istatistikler](screenshots/theme-dark-career.png) · [Sinner–Alcaraz](screenshots/theme-light-sinner.png) · [Sonuçlar](screenshots/theme-light-results.png) · [Elo podyumu](screenshots/theme-light-rankings.png) · [Showroom](screenshots/theme-light-showroom.png)
+
+### Portreler
+
+Dokuz Showroom senaryosu kaydırılarak incelendi. 67 görselin üstündeki şeffaf alan %8'den, bunların 47'sinde %15'ten büyüktü. Bu dosyalarda fotoğrafın görünür bölümüne göre yükseklik hesaplanıyor ve görsel alt kenara hizalanıyor. Birim testi kayıtlı boşlukların gerçek dosyalarla uyumunu da denetliyor.
+
+[Bu Yunchaokete, önce](screenshots/theme-before-bu.png) · [Bu Yunchaokete, sonra](screenshots/theme-player-bu.png) · [Dominic Stricker](screenshots/theme-player-stricker.png)
+
+### Paket
+
+ARM64 ve x86_64 test APK'sının v2 imzası doğrulandı. Boyut 84.587.021 bayt. Kaynaklardaki 209 WebP portrenin her biri APK içindeki dosyayla SHA-256 düzeyinde eşleşti. APK SHA-256 değeri 3b89163871e55c57f23ae7de0ad9a54d1ff6b47dbeb965b362b781e8a0f48a9c. iOS denetimi Expo paketlemesiyle sınırlıdır. Fiziksel cihaz, mağaza imzası veya yayın işlemi yapılmadı.
+
+---
+
+## 1.0.0 · Önceki sürümün testleri
+
+15–16 Aralık 2026 tarihlerinde Windows üzerinde, Android 14 x86_64 emülatörü ve Expo SDK 58 ile çalışıldı. Aşağıdaki rakamlar inceleme anındaki veri setine aittir.
+
+## Paket ve kontroller
+
+| Kontrol | Sonuç |
+|---|---|
+| TypeScript ve ESLint | İkisi de hatasız tamamlandı |
+| Veri testleri | 7/7 geçti |
+| Expo Doctor | 20/20 geçti |
+| Üretim için Expo export | Android ve iOS Hermes paketleri hazır |
+| Android | 1.0.0, ARM64 ve x86_64, yerel test imzası doğrulandı |
+
+APK için SHA-256 değeri `FB1EE62437AD3391FF2F7C1408AC634DF60FCA5E3C35FF86E7CBE1C71E73D124`. Paket 79.949.957 bayt. Kaynak akışı yeniden canlı uçlara bağlandı. Üretim paketinde Turin test zamanı ve test dosyası yolu bulunmadı.
+
+### Bağımsız Android APK testi
+
+16 Aralık'ta test imzalı APK ayrı bir Android 14 emülatörüne kuruldu. Uygulama Metro ve Expo Go olmadan sıfırdan açıldı. Beş sekmeye girildi. İstanbul saatine geçince Turin finali 17.15 yerine 20.15 olarak gösterildi. Roger Federer favorilere, Wimbledon senaryosu kaydedilen maçlara eklendi.
+
+Uygulama işlemi durduruldu ve emülatör uçak modundayken uygulama yeniden açıldı. [Kayıtlı veri uyarısı](screenshots/apk-offline.png), [favori ve maç](screenshots/apk-saved.png), [sonuçlar](screenshots/apk-offline-results.png) ve [Elo arşivi](screenshots/apk-offline-rankings.png) görüntülendi. Türkçe ve İstanbul saati korundu. Ağ geri geldiğinde yeniden deneme ve aşağı çekerek yenileme kontrolleriyle canlı veriye dönüldü.
+
+İlk Android geliştirme oturumlarında emülatör başlarken sistem arayüzü yanıt süresi uyarısı verdi. Expo Go, yazı ölçeği arka arkaya değiştirilirken bir kez yeniden başlatıldı. Büyük yazı testi temiz açılışla tekrarlandı. Bağımsız APK'nın çevrimiçi ve çevrimdışı açılışlarında uygulama çökmesi görülmedi.
+
+[APK ana ekranı](screenshots/apk-home-tr.png) · [Düellolar](screenshots/apk-duels.png) · [Analiz](screenshots/apk-analysis.png) · [Sonuçlar](screenshots/apk-results.png) · [Sıralama](screenshots/apk-rankings.png) · [Model](screenshots/apk-model.png)
+
+## Verinin doğrulanması
+
+- Üç canlı HTTPS kaynağı mobil şemalardan geçti. 9 Aralık tarihli maç verisinde yaklaşan maç sayısı sıfır, Elo arşivinde 404 aktif oyuncu ve 37 sezon vardı.
+- 415 sonuçtan üç Laver Cup kaydı kaldırıldı. 412 maçın birindeki diskalifiye çıkarıldığında 411 tahminin 267'si doğru, 144'ü yanlıştı. İsabet oranı %64,96 çıktı. Lyon yarı finalindeki negatif kimlikli gerçek maç hesaba dahil edildi.
+- Dolu fikstür kontrolünde web geçmişindeki `aa9f81a` sürümünden gelen üç Turin maçı ve kaydın orijinal zamanı kullanıldı. [Liste](screenshots/turin-replay.png) ve [analiz](screenshots/turin-analysis.png) Medvedev için %62,6 gösterdi. [Alt güven sınırı %70](screenshots/filters.png) seçilince [iki karşılaşma](screenshots/turin-filter.png) kaldı. Test geçici olarak yalnızca geliştirme oturumunda yapıldı. Üretim akışı bu kayıtları okumaz.
+- Dokuz Showroom senaryosu şema ve ayrıştırma kontrolünden geçti. Federer–Nadal senaryosu açıldı. Favori oyuncu ve kayıtlı karşılaşma [kaydedilenler](screenshots/saved-tr.png) ekranında doğrulandı.
+- Türkçe ve Europe/Istanbul seçimi [ayarlar ekranında](screenshots/settings-tr.png) doğrulandı. 19 saat dilimi, altı dil, yazım hataları, program belirsizliği, tarihi geçmiş kayıtlar, eksik tahminler ve Elo sıralamasının arama sırasındaki davranışı birim testlerinde kontrol edildi.
+- Elo arşivinde tüm zamanlar ve toprak kort seçildi. [Mensik araması](screenshots/search-tr.png) filtre öncesi 236. sırayı korudu. Federer profilindeki [2004 sezonu](screenshots/player.png) grafikte seçildi. Tarihsel portresi profilde de kullanıldı.
+- [Büyük yazı](screenshots/large-text.png) kontrolünde Android yazı ölçeği 1,3 olarak ayarlandı. Erişilebilirlik ağacında sekmeler, ayarlar, kayıtlar, oyuncu isimleri, yüzdeler ve senaryo etiketi kontrol edildi. Tam TalkBack ve VoiceOver oturumu yapılmadı.
+
+## Ekranlar
+
+[Maçlar](screenshots/home-tr.png) · [Düellolar](screenshots/showroom-tr.png) · [Analiz](screenshots/analysis-tr.png) · [Form](screenshots/analysis-form.png) · [Kariyer](screenshots/analysis-career.png) · [Sonuçlar](screenshots/results-tr.png) · [Elo](screenshots/rankings-tr.png) · [Zirveler](screenshots/elo-peaks.png) · [Model](screenshots/model.png)
+
+## Görsel denetim
+
+| Ekran boyutu | İncelenen görüntü |
+| --- | --- |
+| 320 × 568 | [Küçük telefon](screenshots/home-320.png) |
+| 360 × 800 | [Kompakt telefon](screenshots/home-360.png) |
+| 390 × 844 | [Standart telefon](screenshots/home-v2.png) |
+| 430 × 932 | [Büyük telefon](screenshots/home-430.png) |
+| 768 × 1024 | [Tablet](screenshots/home-768.png) |
+
+İlk tasarımda turnuva adı topun üzerine taşıyor, dar ekranda bir sözcük ikiye bölünüyordu. [İlk görünüm](screenshots/before-home.png) ile [ikinci görünüm](screenshots/home-v2.png) karşılaştırılarak yazı boyutları ve kadraj düzeltildi. Takvim sıkılaştırıldı ve oyuncuların yüzlerine daha çok alan açıldı. Üçüncü turda dar ekran başlıkları iki satırla sınırlandı, otomatik yenilemede gereksiz yükleme göstergesi kaldırıldı, Türkçe harfler ve arşiv portreleri düzeltildi.
+
+## Kapsam
+
+Ekran boyutları aynı Android sanal cihazında, değişen ekran çözünürlüklerinde denendi. iOS için paket doğrulaması yapıldı. Gerçek iOS donanımında ve Apple simülatöründe test yapılmadı. Fiziksel dokunsal geri bildirim ve gerçek cihaz performansı ayrıca ölçülmelidir. Mağazaya gönderim yapılmadı.
+

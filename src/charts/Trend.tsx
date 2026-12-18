@@ -1,0 +1,133 @@
+import { View } from "react-native";
+import Svg, {
+  Line,
+  Path,
+  Circle,
+  Defs,
+  LinearGradient,
+  Stop,
+} from "react-native-svg";
+import { useState } from "react";
+import { Txt, Tap } from "../components/ui";
+import { useTheme } from "../theme";
+export function Trend({
+  points,
+  color: stroke,
+}: {
+  points: { x: string; y: number; label: string }[];
+  color?: string;
+}) {
+  const { c, s } = useTheme();
+  const color = stroke ?? c.accent;
+
+  const [index, select] = useState<number | null>(null);
+  if (!points.length) return null;
+  const n = points.length,
+    chosen = Math.min(n - 1, index ?? n - 1),
+    ys = points.map((p) => p.y);
+  const min = Math.min(...ys),
+    max = Math.max(...ys);
+  const x = (i: number) => (n === 1 ? 150 : 8 + (284 * i) / (n - 1)),
+    y = (v: number) =>
+      max === min ? 60 : 108 - ((v - min) * 92) / (max - min);
+  const line = points
+    .map((p, i) => (i ? "L" : "M") + x(i) + " " + y(p.y))
+    .join(" ");
+  return (
+    <View style={{ gap: 7 }}>
+      <View style={s.between}>
+        <Txt bold>{points[chosen].x}</Txt>
+        <Txt bold style={{ fontSize: 21, color }}>
+          {points[chosen].label}
+        </Txt>
+      </View>
+      <View
+        accessible
+        accessibilityRole="adjustable"
+        accessibilityLabel={points[chosen].x + " " + points[chosen].label}
+        accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
+        onAccessibilityAction={(e) =>
+          select(
+            Math.max(
+              0,
+              Math.min(
+                n - 1,
+                chosen + (e.nativeEvent.actionName === "increment" ? 1 : -1),
+              ),
+            ),
+          )
+        }
+        style={{ height: 132 }}
+      >
+        <Svg
+          width="100%"
+          height="100%"
+          viewBox="0 0 300 125"
+          preserveAspectRatio="none"
+        >
+          <Defs>
+            <LinearGradient id="shade" x1="0" x2="0" y1="0" y2="1">
+              <Stop offset="0" stopColor={color} stopOpacity=".25" />
+              <Stop offset="1" stopColor={color} stopOpacity="0" />
+            </LinearGradient>
+          </Defs>
+          {[16, 62, 108].map((v) => (
+            <Line
+              key={v}
+              x1={0}
+              x2={300}
+              y1={v}
+              y2={v}
+              stroke={c.line}
+              strokeDasharray="3,4"
+            />
+          ))}
+          <Path
+            d={line + " L" + x(n - 1) + " 125 L" + x(0) + " 125 Z"}
+            fill="url(#shade)"
+          />
+          <Path
+            d={line}
+            stroke={color}
+            strokeWidth={2.5}
+            fill="none"
+            strokeLinejoin="round"
+          />
+          {points.map((p, i) => (
+            <Circle
+              key={p.x}
+              cx={x(i)}
+              cy={y(p.y)}
+              r={i === chosen ? 5 : 2.7}
+              stroke={color}
+              strokeWidth={2}
+              fill={i === chosen ? color : c.panel}
+            />
+          ))}
+        </Svg>
+        <View style={{ position: "absolute", inset: 0, flexDirection: "row" }}>
+          {points.map((p, i) => (
+            <Tap
+              key={p.x}
+              accessibilityLabel={p.x + " " + p.label}
+              style={{ flex: i === 0 || i === n - 1 ? 0.6 : 1 }}
+              onPress={() => select(i)}
+            />
+          ))}
+        </View>
+      </View>
+      <View style={s.between}>
+        {points.map((p, i) =>
+          n <= 6 ||
+          i === 0 ||
+          i === n - 1 ||
+          (i % Math.ceil(n / 4) === 0 && i < n - 2) ? (
+            <Txt key={p.x} style={s.sub}>
+              {p.x}
+            </Txt>
+          ) : null,
+        )}
+      </View>
+    </View>
+  );
+}
