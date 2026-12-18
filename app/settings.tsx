@@ -1,3 +1,4 @@
+import Constants from "expo-constants";
 import { useState } from "react";
 import { Linking, View } from "react-native";
 import {
@@ -21,7 +22,7 @@ export default function Settings() {
 
   const t = useT(),
     { set, lang, zone, mode } = useSettings(),
-    [show, open] = useState("language");
+    [show, open] = useState("");
   const group = (
     id: string,
     label: string,
@@ -121,7 +122,9 @@ export default function Settings() {
           (k) => set({ zone: k }),
         )}
         <Heading>{t.credit}</Heading>
-        <Txt style={s.sub}>UMTennis · Umut Ali Yalçın · v1.1.0</Txt>
+        <Txt style={s.sub}>
+          UMTennis · Umut Ali Yalçın · v{Constants.expoConfig?.version ?? "—"}
+        </Txt>
         <Txt style={s.sub}>
           {t.model.guarantee}
           {t.model.disclaimer}

@@ -26,7 +26,11 @@ import {
   Star,
   type LucideIcon,
 } from "@/components/icons";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { LinearGradient } from "expo-linear-gradient";
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
 import Animated, {
   useSharedValue,
@@ -158,8 +162,8 @@ export function Frame({
   action?: ReactNode;
   children: ReactNode;
 }) {
-  const { c, s } = useTheme();
-
+  const { c, s, light } = useTheme();
+  const { top } = useSafeAreaInsets();
   const t = useT();
   return (
     <SafeAreaView
@@ -168,6 +172,23 @@ export function Frame({
       }
       style={s.page}
     >
+      {light && (
+        <LinearGradient
+          pointerEvents="none"
+          colors={["#DCE5EE", "#E7EEF4", "#E0EFEA"]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0.65 }}
+          style={{
+            position: "absolute",
+            left: 0,
+            right: 0,
+            top: 0,
+            height: top + (title ? 54 : 60),
+            borderBottomWidth: StyleSheet.hairlineWidth,
+            borderColor: c.line,
+          }}
+        />
+      )}
       <View
         style={{ width: "100%", maxWidth: 820, alignSelf: "center", flex: 1 }}
       >
@@ -356,11 +377,17 @@ export function Chips({
   onChange,
 }: {
   options: string[][];
-  value: string;
+  value: string | string[];
   onChange: (k: string) => void;
 }) {
   const { c, s } = useTheme();
 
+  const selected = (k: string) =>
+    Array.isArray(value)
+      ? k
+        ? value.includes(k)
+        : value.length === 0
+      : k === value;
   return (
     <ScrollView
       horizontal
@@ -371,7 +398,7 @@ export function Chips({
       {options.map(([k, label]) => (
         <Tap
           feedback
-          accessibilityState={{ selected: k === value }}
+          accessibilityState={{ selected: selected(k) }}
           key={k}
           onPress={() => onChange(k)}
           style={[s.center, { minHeight: 44 }]}
@@ -381,12 +408,12 @@ export function Chips({
               borderRadius: 18,
               paddingVertical: 9,
               paddingHorizontal: 14,
-              backgroundColor: k === value ? c.accent : c.panel,
+              backgroundColor: selected(k) ? c.accent : c.panel,
             }}
           >
             <Txt
               bold
-              style={{ fontSize: 12, color: k === value ? c.bg : c.muted }}
+              style={{ fontSize: 12, color: selected(k) ? c.bg : c.muted }}
             >
               {label}
             </Txt>

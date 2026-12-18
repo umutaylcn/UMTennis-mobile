@@ -24,6 +24,14 @@ export function resultSections(matches: Result[]) {
   }
   return [...groups.values()];
 }
+export function visibleSections(
+  groups: TournamentSection[],
+  collapsed: ReadonlySet<string>,
+) {
+  return groups.map((group) =>
+    collapsed.has(group.key) ? { ...group, data: [] } : group,
+  );
+}
 export function sideStats(m: Result) {
   const skip = m.match_status === "defaulted";
   const winner =

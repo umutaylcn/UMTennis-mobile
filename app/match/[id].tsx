@@ -76,9 +76,6 @@ function Compare({
           <Txt style={{ textAlign: "center", fontSize: 13, color: c.muted }}>
             {title}
           </Txt>
-          {kind === "faults" && (
-            <Txt style={[s.sub, { fontSize: 11 }]}>{t.lowerBetter}</Txt>
-          )}
         </View>
         {valueAt(1)}
       </View>
@@ -125,7 +122,7 @@ function Form({ form }: { form: Profile["last_5"] }) {
               height: 12,
               maxWidth: 10,
               flex: 1,
-              borderRadius: ch === "W" ? 6 : 1,
+              borderRadius: 6,
             }}
           />
         ))}
@@ -264,7 +261,7 @@ function Analysis({ m }: { m: Prediction }) {
               style={{
                 width: 7,
                 height: 7,
-                borderRadius: i ? 1 : 4,
+                borderRadius: 4,
                 backgroundColor: i ? c.red : c.positive,
               }}
             />

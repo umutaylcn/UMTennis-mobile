@@ -9,15 +9,19 @@ import Svg, {
 } from "react-native-svg";
 import { useState } from "react";
 import { Txt, Tap } from "../components/ui";
+import { useT } from "../i18n";
 import { useTheme } from "../theme";
 export function Trend({
   points,
   color: stroke,
+  percentTicks,
 }: {
   points: { x: string; y: number; label: string }[];
   color?: string;
+  percentTicks?: number[];
 }) {
   const { c, s } = useTheme();
+  const t = useT();
   const color = stroke ?? c.accent;
 
   const [index, select] = useState<number | null>(null);
@@ -25,8 +29,10 @@ export function Trend({
   const n = points.length,
     chosen = Math.min(n - 1, index ?? n - 1),
     ys = points.map((p) => p.y);
-  const min = Math.min(...ys),
-    max = Math.max(...ys);
+  const ticks = percentTicks ?? [];
+  const min = Math.min(...ys, ...ticks),
+    max = Math.max(...ys, ...ticks);
+  const axisWidth = ticks.length ? 52 : 0;
   const x = (i: number) => (n === 1 ? 150 : 8 + (284 * i) / (n - 1)),
     y = (v: number) =>
       max === min ? 60 : 108 - ((v - min) * 92) / (max - min);
@@ -57,8 +63,26 @@ export function Trend({
             ),
           )
         }
-        style={{ height: 132 }}
+        style={{ height: 150, marginLeft: axisWidth }}
       >
+        {ticks.map((v) => (
+          <Txt
+            key={v}
+            muted
+            maxFontSizeMultiplier={1.3}
+            style={{
+              position: "absolute",
+              width: axisWidth - 6,
+              left: -axisWidth,
+              top: (y(v) * 150) / 125 - 9,
+              lineHeight: 18,
+              textAlign: "right",
+              fontSize: 11,
+            }}
+          >
+            {t.pct(v, 1)}
+          </Txt>
+        ))}
         <Svg
           width="100%"
           height="100%"
@@ -71,7 +95,7 @@ export function Trend({
               <Stop offset="1" stopColor={color} stopOpacity="0" />
             </LinearGradient>
           </Defs>
-          {[16, 62, 108].map((v) => (
+          {(ticks.length ? ticks.map(y) : [16, 62, 108]).map((v) => (
             <Line
               key={v}
               x1={0}
@@ -116,7 +140,7 @@ export function Trend({
           ))}
         </View>
       </View>
-      <View style={s.between}>
+      <View style={[s.between, { marginLeft: axisWidth }]}>
         {points.map((p, i) =>
           n <= 6 ||
           i === 0 ||

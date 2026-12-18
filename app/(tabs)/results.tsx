@@ -5,7 +5,7 @@ import {
   useWindowDimensions,
   StyleSheet,
 } from "react-native";
-import { Check, X } from "@/components/icons";
+import { Check, X, ChevronDown, ChevronRight } from "@/components/icons";
 import Svg, { Path, Rect } from "react-native-svg";
 import { useTheme, font } from "@/theme";
 import { useFeed } from "@/services/feed";
@@ -14,6 +14,7 @@ import { useT } from "@/i18n";
 import { emptyFilter, filterMatches, stats } from "@/utils/tennis";
 import {
   resultSections,
+  visibleSections,
   sideStats,
   type TournamentSection,
 } from "@/utils/results";
@@ -84,18 +85,29 @@ function VerdictMark({
 type Columns = ReturnType<typeof useColumns>;
 function Tournament({
   section,
+  collapsed,
+  toggle,
   columns,
 }: {
   section: TournamentSection;
+  collapsed: boolean;
+  toggle: (key: string) => void;
   columns: Columns;
 }) {
   const { c, s, tint } = useTheme(),
     t = useT(),
     { percentage, score, mark } = columns;
   const court = tint(section.surface);
+  const Arrow = collapsed ? ChevronRight : ChevronDown;
   return (
     <View>
-      <View
+      <Tap
+        feedback
+        accessibilityState={{ expanded: !collapsed }}
+        accessibilityLabel={
+          section.title + ", " + t.label(section.surface) + ", " + section.year
+        }
+        onPress={() => toggle(section.key)}
         style={[
           styles.inset,
           styles.row,
@@ -123,115 +135,40 @@ function Tournament({
             {t.label(section.surface)} · {section.year}
           </Txt>
         </View>
-        <Txt
-          muted
-          bold
-          maxFontSizeMultiplier={1.25}
-          style={{ width: percentage, textAlign: "right", fontSize: 11 }}
-        >
-          {t.forecast}
-        </Txt>
-        <Txt
-          muted
-          bold
-          maxFontSizeMultiplier={1.2}
-          style={{ width: score, textAlign: "center", fontSize: 11 }}
-        >
-          {t.sets}
-        </Txt>
-        <View style={{ width: mark }} />
-      </View>
-    </View>
-  );
-}
-function Detail({ m }: { m: Result }) {
-  const t = useT(),
-    { c, s } = useTheme();
-  const { verdict } = sideStats(m);
-  const when = (v: string) =>
-    t.date(v, { year: "numeric", hour: "2-digit", minute: "2-digit" });
-  const status =
-    m.match_status === "retirement"
-      ? t.retired
-      : verdict === "void"
-        ? t.disqualified
-        : null;
-  const prior = m.round_at_prediction;
-  const sentence = (text: string) =>
-    text[0].toLocaleUpperCase(t.lang) + text.slice(1).toLocaleLowerCase(t.lang);
-  const fields = [
-    [t.match.ourPick, m.predicted_winner],
-    [sentence(t.history.confidence), t.pct(100 * m.confidence, 2)],
-    [t.match.actualResult, m.actual_winner],
-    [sentence(t.history.result), status],
-    [sentence(t.history.round), t.label(m.round)],
-    [
-      t.initialRound,
-      prior && prior !== m.round && !/^(nan|unknown|n\/a)$/i.test(prior)
-        ? t.label(prior)
-        : null,
-    ],
-    [t.played, when(m.actual_played_at_utc ?? m.start_time_utc)],
-    [
-      t.scheduled,
-      m.scheduled_start_time_utc ? when(m.scheduled_start_time_utc) : null,
-    ],
-    [t.recorded, m.captured_at_utc ? when(m.captured_at_utc) : null],
-    [t.show.data, m.state_as_of_utc ? when(m.state_as_of_utc) : null],
-  ] as const;
-  return (
-    <View
-      style={{
-        backgroundColor: c.bg,
-        borderRadius: 12,
-        padding: 14,
-        gap: 9,
-        marginBottom: 12,
-      }}
-    >
-      <View style={s.row}>
-        <VerdictMark value={verdict} small />
-        <Txt bold style={{ fontSize: 13 }}>
-          {verdict === "void"
-            ? t.history.void
-            : verdict === "correct"
-              ? t.match.correct
-              : t.match.wrong}
-        </Txt>
-      </View>
-      {fields.map(([label, value]) =>
-        value ? (
-          <View key={label} style={[s.between, { alignItems: "flex-start" }]}>
-            <Txt muted style={{ flex: 0.9, fontSize: 12 }}>
-              {label}
+        {!collapsed && (
+          <>
+            <Txt
+              muted
+              bold
+              maxFontSizeMultiplier={1.25}
+              style={{ width: percentage, textAlign: "right", fontSize: 11 }}
+            >
+              {t.forecast}
             </Txt>
             <Txt
-              style={{
-                flex: 1.1,
-                textAlign: "right",
-                fontFamily: font.medium,
-                fontSize: 12,
-              }}
+              muted
+              bold
+              maxFontSizeMultiplier={1.2}
+              style={{ width: score, textAlign: "center", fontSize: 11 }}
             >
-              {value}
+              {t.sets}
             </Txt>
-          </View>
-        ) : null,
-      )}
-      {m.round_verified_after_match && <Txt style={s.sub}>* {t.verified}</Txt>}
+          </>
+        )}
+        <View style={[styles.center, { width: mark }]}>
+          <Arrow size={18} color={c.muted} />
+        </View>
+      </Tap>
     </View>
   );
 }
 const Row = memo(function Row({
   m,
   columns,
-  expanded,
-  toggle,
 }: {
   m: Result;
-  expanded: boolean;
+
   columns: Columns;
-  toggle: (id: number) => void;
 }) {
   const { c, s } = useTheme(),
     t = useT(),
@@ -252,7 +189,7 @@ const Row = memo(function Row({
   const label = [
     date + " " + time,
     round,
-    status,
+    status === "RET" ? t.retired : status === "DQ" ? t.disqualified : null,
     ...players.map(
       (p, i) =>
         p.name +
@@ -266,17 +203,16 @@ const Row = memo(function Row({
     t.match.ourPick + " " + m.predicted_winner,
     t.match.actualResult + " " + m.actual_winner,
     t.history[verdict],
+    m.round_verified_after_match ? t.verified : null,
   ]
     .filter(Boolean)
     .join(". ");
   return (
     <View style={[styles.inset, { backgroundColor: c.panel }]}>
       <View style={[styles.line, { borderColor: c.line }]}>
-        <Tap
-          onPress={() => toggle(m.match_id)}
-          accessibilityState={{ expanded }}
+        <View
+          accessible
           accessibilityLabel={label}
-          accessibilityHint={t.viewResult}
           style={{ paddingVertical: 12, gap: 9 }}
         >
           {stacked && (
@@ -377,8 +313,7 @@ const Row = memo(function Row({
               <VerdictMark value={verdict} />
             </View>
           </View>
-        </Tap>
-        {expanded && <Detail m={m} />}
+        </View>
       </View>
     </View>
   );
@@ -468,12 +403,17 @@ export default function Results() {
     t = useT(),
     [f, set] = useState(emptyFilter),
     favs = useSettings((s) => s.favorites);
-  const [expanded, expand] = useState<number | null>(null);
-  const columns = useColumns();
+  const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
   const toggle = useCallback(
-    (id: number) => expand((old) => (old === id ? null : id)),
+    (key: string) =>
+      setCollapsed((prev) => {
+        const next = new Set(prev);
+        if (!next.delete(key)) next.add(key);
+        return next;
+      }),
     [],
   );
+  const columns = useColumns();
   const { sections, perf, count } = useMemo(() => {
     const list = filterMatches(q.data?.matches ?? [], f, Object.keys(favs));
     return {
@@ -482,24 +422,26 @@ export default function Results() {
       count: list.length,
     };
   }, [f, q.data, favs]);
+  const visible = useMemo(
+    () => visibleSections(sections, collapsed),
+    [sections, collapsed],
+  );
   return (
     <Frame>
       <SectionList<Result, TournamentSection>
-        sections={sections}
+        sections={visible}
         keyExtractor={(m) => String(m.match_id)}
-        extraData={expanded}
+        extraData={collapsed}
         stickySectionHeadersEnabled
         renderSectionHeader={({ section }) => (
-          <Tournament section={section} columns={columns} />
-        )}
-        renderItem={({ item }) => (
-          <Row
-            m={item}
-            expanded={expanded === item.match_id}
+          <Tournament
+            section={section}
             columns={columns}
+            collapsed={collapsed.has(section.key)}
             toggle={toggle}
           />
         )}
+        renderItem={({ item }) => <Row m={item} columns={columns} />}
         keyboardShouldPersistTaps="handled"
         onRefresh={() => q.refetch()}
         refreshing={q.isRefetching}
@@ -523,7 +465,7 @@ export default function Results() {
                   items={q.data.matches}
                   value={f}
                   set={(value) => {
-                    expand(null);
+                    setCollapsed(new Set());
                     set(value);
                   }}
                 />

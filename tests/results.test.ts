@@ -3,12 +3,17 @@ import assert from "node:assert/strict";
 import previous from "./previous.json";
 import { previousSchema } from "../src/schemas";
 import {
+  toggleOption,
   dateText,
   emptyFilter,
   filterMatches,
   stats,
 } from "../src/utils/tennis";
-import { resultSections, sideStats } from "../src/utils/results";
+import {
+  visibleSections,
+  resultSections,
+  sideStats,
+} from "../src/utils/results";
 const matches = previousSchema.parse(previous).matches;
 test("Group Turin aliases without losing scores, changing order inside a group, or mixing years", () => {
   const groups = resultSections(matches);
@@ -77,7 +82,7 @@ test("Retirement with tied sets keeps the declared winner, DQ has no scored resu
 test("Filtered results preserve confidence, prediction timestamps, and time zone", () => {
   const filtered = filterMatches(
     matches,
-    { ...emptyFilter, tournament: "Finals - Turin", round: "F", low: 70 },
+    { ...emptyFilter, tournaments: ["Finals - Turin"], rounds: ["F"], low: 70 },
     [],
   );
   assert.equal(filtered.length, 1);
@@ -103,4 +108,39 @@ test("Filtered results preserve confidence, prediction timestamps, and time zone
     }),
     "20:15",
   );
+});
+
+test("Choices combine within one category, intersect across categories and reset independently", () => {
+  const tournaments = toggleOption(toggleOption([], "Paris"), "Stockholm");
+  const rounds = toggleOption(["F"], "SF");
+  const chosen = filterMatches(
+    matches,
+    { ...emptyFilter, tournaments, rounds },
+    [],
+  );
+  assert.deepEqual(
+    chosen,
+    matches.filter(
+      (m) =>
+        ["Paris", "Stockholm"].includes(m.tournament_name) &&
+        ["F", "SF"].includes(m.round),
+    ),
+  );
+  assert.equal(new Set(chosen.map((m) => m.round)).size, 2);
+  assert.equal(new Set(chosen.map((m) => m.tournament_name)).size, 2);
+  assert.deepEqual(toggleOption(tournaments, "Paris"), ["Stockholm"]);
+  assert.deepEqual(toggleOption(rounds, ""), []);
+  assert.deepEqual(rounds, ["F", "SF"]);
+});
+test("Tournament visibility leaves the filtered sample unchanged", () => {
+  const groups = resultSections(matches),
+    closed = new Set([groups[0].key, groups[2].key]);
+  const shown = visibleSections(groups, closed);
+  assert.equal(shown.length, groups.length);
+  assert.equal(shown[0].data.length, 0);
+  assert.equal(shown[2].data.length, 0);
+  assert.deepEqual(shown[1], groups[1]);
+  assert.equal(groups[0].data.length, 14);
+  assert.deepEqual(visibleSections(groups, new Set()), groups);
+  assert.equal(stats(groups.flatMap((g) => g.data)).correct, 267);
 });

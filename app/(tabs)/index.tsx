@@ -42,67 +42,75 @@ function Calendar({ now }: { now: number }) {
   const perf = stats(q.data?.matches ?? []);
   return (
     <>
-      <ThemeContext.Provider value={themes.dark}>
-        <View
-          style={{
-            borderRadius: 20,
-            overflow: "hidden",
-            minHeight: Math.min(288, width * 0.52),
-            justifyContent: "center",
-            paddingHorizontal: 18,
-            paddingVertical: 19,
-            gap: 12,
-          }}
-        >
-          <Image
-            source={require("../../assets/court.png")}
-            style={fill}
-            contentPosition={{ left: "72%", top: "50%" }}
-          />
-          <LinearGradient
-            style={fill}
-            start={{ x: 0, y: 0.5 }}
-            end={{ x: 1, y: 0.5 }}
-            colors={["#020919E6", "#02091977", "transparent"]}
-            locations={[0, 0.52, 1]}
-          />
-          <View style={[s.row, { gap: 6 }]}>
-            <View
-              style={{
-                height: 2,
-                width: 19,
-                backgroundColor: themes.dark.c.accent,
-              }}
-            />
-            <Tag>{first ? t.next + "  /  " + first.tier : "ATP TOUR"}</Tag>
-          </View>
-          <Txt
-            accessibilityRole="header"
-            maxFontSizeMultiplier={1.08}
-            numberOfLines={2}
-            adjustsFontSizeToFit
-            style={[
-              s.hero,
-              {
-                width: "70%",
-                fontSize: Math.min(54, width * (width < 325 ? 0.094 : 0.099)),
-                lineHeight: Math.min(56, width * 0.103),
-              },
-            ]}
+      <View style={[s.row, { gap: 8, paddingTop: 3 }]}>
+        <CalendarDays size={16} color={c.muted} />
+        <Txt style={[s.sub, s.grow, { fontFamily: font.medium, fontSize: 13 }]}>
+          {t.match.noUpcoming}
+        </Txt>
+      </View>
+      {first && (
+        <ThemeContext.Provider value={themes.dark}>
+          <View
+            style={{
+              borderRadius: 20,
+              overflow: "hidden",
+              minHeight: Math.min(288, width * 0.52),
+              justifyContent: "center",
+              paddingHorizontal: 18,
+              paddingVertical: 19,
+              gap: 12,
+            }}
           >
-            {first?.name ?? t.match.noUpcoming}
-          </Txt>
-          {first && (
-            <View style={[s.row, { flexWrap: "wrap" }]}>
-              <CalendarDays color={themes.dark.c.ink} size={15} />
-              <Txt bold style={{ fontSize: 12 }}>
-                {t.date(first.date, { year: "numeric" }, true)}
-              </Txt>
-              <Surface name={first.surface} />
+            <Image
+              source={require("../../assets/court.png")}
+              style={fill}
+              contentPosition={{ left: "72%", top: "50%" }}
+            />
+            <LinearGradient
+              style={fill}
+              start={{ x: 0, y: 0.5 }}
+              end={{ x: 1, y: 0.5 }}
+              colors={["#020919E6", "#02091977", "transparent"]}
+              locations={[0, 0.52, 1]}
+            />
+            <View style={[s.row, { gap: 6 }]}>
+              <View
+                style={{
+                  height: 2,
+                  width: 19,
+                  backgroundColor: themes.dark.c.accent,
+                }}
+              />
+              <Tag>{first ? t.next + "  /  " + first.tier : "ATP TOUR"}</Tag>
             </View>
-          )}
-        </View>
-      </ThemeContext.Provider>
+            <Txt
+              accessibilityRole="header"
+              maxFontSizeMultiplier={1.08}
+              numberOfLines={2}
+              adjustsFontSizeToFit
+              style={[
+                s.hero,
+                {
+                  width: "70%",
+                  fontSize: Math.min(54, width * (width < 325 ? 0.094 : 0.099)),
+                  lineHeight: Math.min(56, width * 0.103),
+                },
+              ]}
+            >
+              {first.name}
+            </Txt>
+            {first && (
+              <View style={[s.row, { flexWrap: "wrap" }]}>
+                <CalendarDays color={themes.dark.c.ink} size={15} />
+                <Txt bold style={{ fontSize: 12 }}>
+                  {t.date(first.date, { year: "numeric" }, true)}
+                </Txt>
+                <Surface name={first.surface} />
+              </View>
+            )}
+          </View>
+        </ThemeContext.Provider>
+      )}
       {first && (
         <View style={{ gap: 3 }}>
           <Heading suffix={first.date.slice(0, 4)}>{t.calendar}</Heading>
@@ -142,7 +150,7 @@ function Calendar({ now }: { now: number }) {
         {t.collection}
       </Heading>
       <Duel m={prime[0]} />
-      {first && <Txt style={s.sub}>{t.match.noUpcoming}</Txt>}
+
       <Status q={q} />
       {!!q.data && (
         <Tap
@@ -215,7 +223,19 @@ export default function Matches() {
                 value={active}
                 onChange={setDate}
               />
-              <Filters items={matches} value={f} set={set} />
+              <Filters
+                items={matches}
+                value={f}
+                set={set}
+                dateLabel={
+                  active
+                    ? active === "tba"
+                      ? t.noTime
+                      : t.date(active, { weekday: "short" }, true)
+                    : undefined
+                }
+                clearDate={() => setDate("")}
+              />
               {!list.length && <Txt muted>{t.history.none}</Txt>}
               {list.map((m) => (
                 <Duel key={m.match_id} m={q.data!.predictions[m.match_id]} />

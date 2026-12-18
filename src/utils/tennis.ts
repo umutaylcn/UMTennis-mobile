@@ -82,8 +82,8 @@ export function stats(matches: Result[]) {
 }
 export const emptyFilter = {
   query: "",
-  tournament: "",
-  round: "",
+  tournaments: [] as string[],
+  rounds: [] as string[],
   surface: "",
   result: "",
   low: 50,
@@ -91,6 +91,12 @@ export const emptyFilter = {
   favorites: false,
 };
 export type Filter = typeof emptyFilter;
+export function toggleOption(values: string[], item: string) {
+  if (!item) return [];
+  return values.includes(item)
+    ? values.filter((v) => v !== item)
+    : [...values, item];
+}
 export const identity = (m: Match | Result) =>
   [
     m.match_id,
@@ -116,9 +122,9 @@ export function filterMatches<T extends Match | Result>(
             : "wrong"
         : "";
     return (
-      (!f.tournament || tour === f.tournament) &&
+      (!f.tournaments.length || f.tournaments.includes(tour)) &&
       (!f.surface || m.surface === f.surface) &&
-      (!f.round || m.round === f.round) &&
+      (!f.rounds.length || f.rounds.includes(m.round)) &&
       (!f.result || result === f.result) &&
       m.confidence * 100 >= f.low &&
       m.confidence * 100 <= f.high &&

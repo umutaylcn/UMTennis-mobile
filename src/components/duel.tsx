@@ -81,13 +81,24 @@ export function Portrait({
         </View>
       </View>
     );
-  // Keep the head and racquet in frame, even in narrow podium slots.
+  // The serve photographs have a large area above the player's face.
+  // Match by resolved asset, so these crops never apply to a fallback image.
   const serve =
-    slug === "lleyton hewitt" || (slug === "taylor fritz" && !!season);
+    source === bundled["Jannik Sinner|2026"]
+      ? { top: -27, left: -10, height: 186 }
+      : source === bundled["Taylor Fritz|2026"]
+        ? { top: -54, left: -27, height: 188 }
+        : undefined;
   const inset = typeof source === "number" ? topInsets.get(source) : undefined;
   // Anchor wide action shots to the baseline. Limit visible height to 94%
   // so even photographs with more than half of the frame empty fit the card.
-  const height = inset ? 0.94 / (1 - inset) : serve ? 1.26 : zoom;
+  const height = serve
+    ? serve.height / 100
+    : inset
+      ? 0.94 / (1 - inset)
+      : slug === "lleyton hewitt"
+        ? 1.26
+        : zoom;
   return (
     <Image
       key={source}
@@ -101,14 +112,20 @@ export function Portrait({
       onError={() => fail((old) => new Set([...old, source]))}
       style={{
         position: "absolute",
-        top: inset
-          ? undefined
-          : season && slug === "rafael nadal"
-            ? "-5%"
-            : "1%",
+        top: serve
+          ? ((serve.top + "%") as `${number}%`)
+          : inset
+            ? undefined
+            : season && slug === "rafael nadal"
+              ? "-5%"
+              : "1%",
         bottom: inset ? 0 : undefined,
-        left: inset ? "-4%" : "-10%",
-        width: inset ? "108%" : "120%",
+        left: serve
+          ? ((serve.left + "%") as `${number}%`)
+          : inset
+            ? "-4%"
+            : "-10%",
+        width: serve ? "138%" : inset ? "108%" : "120%",
         height: (height * 100 + "%") as `${number}%`,
         transform: [{ scaleX: home && side !== home ? -1 : 1 }],
       }}
@@ -148,12 +165,6 @@ export function Duel({
             style={fill}
             colors={["#040A11EE", "#060D1533", "#060D1511"]}
           />
-          <View style={[s.between, { paddingHorizontal: 14, paddingTop: 13 }]}>
-            <Txt bold numberOfLines={1} style={{ flex: 1, fontSize: 12 }}>
-              {m.tournament_name} · {t.label(m.round)}
-            </Txt>
-            <Surface name={m.surface} />
-          </View>
           <Animated.View
             entering={FadeInDown.duration(350)}
             style={[
@@ -181,8 +192,26 @@ export function Duel({
             ))}
           </Animated.View>
           <LinearGradient
+            pointerEvents="none"
+            style={{
+              position: "absolute",
+              top: 0,
+              left: 0,
+              right: 0,
+              height: 56,
+            }}
+            colors={["#050E1AE6", "#050E1A88", "#050E1A00"]}
+          />
+          <View style={[s.between, { paddingHorizontal: 14, paddingTop: 13 }]}>
+            <Txt bold numberOfLines={1} style={{ flex: 1, fontSize: 12 }}>
+              {m.tournament_name} · {t.label(m.round)}
+            </Txt>
+            <Surface name={m.surface} />
+          </View>
+
+          <LinearGradient
             style={fill}
-            locations={[0, 0.52, 1]}
+            locations={[0, 0.66, 1]}
             colors={[c.card + "00", c.card + "00", c.card]}
           />
           <View style={[fill, s.center]}>
@@ -212,10 +241,10 @@ export function Duel({
         <LinearGradient
           style={{
             position: "absolute",
-            top: -70,
+            top: -54,
             left: 0,
             right: 0,
-            height: 70,
+            height: 54,
           }}
           colors={[c.card + "00", c.card]}
         />
@@ -277,32 +306,38 @@ export function Duel({
             />
           ))}
         </View>
-        <View style={[s.between, { marginTop: 13 }]}>
-          <View
-            accessible
-            style={[
-              s.row,
-              {
-                gap: 5,
-                borderRadius: 9,
-                paddingHorizontal: 8,
-                minHeight: 27,
-                backgroundColor: themes.dark.c.raised,
-              },
-            ]}
-            accessibilityLabel={
-              t.labels.strength + " " + m.match_strength + " / 5"
-            }
-          >
-            <Star
-              size={17}
-              color={c.ratingFill}
-              fill={c.ratingFill}
-              strokeWidth={1.6}
-            />
-            <Txt bold style={{ fontSize: 13, color: themes.dark.c.ink }}>
-              {t.num(m.match_strength, 1)}
-            </Txt>
+        <View style={[s.row, { marginTop: 13, gap: 4 }]}>
+          <View style={{ width: 68, alignItems: "flex-start" }}>
+            <View
+              accessible
+              style={[
+                s.row,
+                {
+                  gap: 5,
+                  borderRadius: 9,
+                  paddingHorizontal: 8,
+                  minHeight: 27,
+                  backgroundColor: c.ratingBg,
+                },
+              ]}
+              accessibilityLabel={
+                t.labels.strength + " " + m.match_strength + " / 5"
+              }
+            >
+              <Star
+                size={17}
+                color={c.ratingFill}
+                fill={c.ratingFill}
+                strokeWidth={1.6}
+              />
+              <Txt
+                maxFontSizeMultiplier={1.2}
+                bold
+                style={{ fontSize: 13, color: c.ink }}
+              >
+                {t.num(m.match_strength, 1)}
+              </Txt>
+            </View>
           </View>
           <Txt
             style={{
@@ -314,7 +349,9 @@ export function Duel({
           >
             {m.p1_season ? t.show.badge : t.start(m)}
           </Txt>
-          {!detail && <ArrowUpRight size={17} color={c.accent} />}
+          <View style={{ width: 68, alignItems: "flex-end" }}>
+            {!detail && <ArrowUpRight size={17} color={c.accent} />}
+          </View>
         </View>
       </View>
     </View>

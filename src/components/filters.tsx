@@ -4,18 +4,22 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import Slider from "@react-native-community/slider";
 import { SlidersHorizontal, X, Star } from "@/components/icons";
 import type { Match, Result } from "../schemas";
-import { emptyFilter, type Filter } from "../utils/tennis";
+import { toggleOption, emptyFilter, type Filter } from "../utils/tennis";
 import { previousTournamentName } from "../data/tournament-display";
 import { useT } from "../i18n";
 import { useTheme } from "../theme";
 import { Txt, Tag, Tap, SearchBox, Chips, IconButton } from "./ui";
 export function Filters({
   items,
+  dateLabel,
+  clearDate,
   result = false,
   value,
   set,
 }: {
   items: (Match | Result)[];
+  dateLabel?: string;
+  clearDate?: () => void;
   result?: boolean;
   value: Filter;
   set: (v: Filter) => void;
@@ -26,10 +30,34 @@ export function Filters({
     h = t.history;
   const [open, show] = useState(false),
     [draft, change] = useState(value);
-  const active =
-    JSON.stringify({ ...value, query: "" }) !== JSON.stringify(emptyFilter);
+  const tags: { id: string; label: string; remove: () => void }[] = [];
+  const add = (id: string, label: string, patch: Partial<Filter>) =>
+    tags.push({ id, label, remove: () => set({ ...value, ...patch }) });
+  if (dateLabel && clearDate)
+    tags.push({ id: "date", label: dateLabel, remove: clearDate });
+  for (const tournament of value.tournaments)
+    add("t:" + tournament, tournament, {
+      tournaments: toggleOption(value.tournaments, tournament),
+    });
+  for (const round of value.rounds)
+    add("r:" + round, t.label(round), {
+      rounds: toggleOption(value.rounds, round),
+    });
+  if (value.surface) add("surface", t.label(value.surface), { surface: "" });
+  if (value.result)
+    add("result", h[value.result as "correct" | "wrong" | "void"], {
+      result: "",
+    });
+  if (value.favorites) add("favorites", t.favorites, { favorites: false });
+  if (value.low !== 50 || value.high !== 100)
+    add("range", value.low + "–" + value.high + "%", { low: 50, high: 100 });
+  const active = tags.length > 0;
+  const clear = () => {
+    set(emptyFilter);
+    clearDate?.();
+  };
   const group = (
-    key: "tournament" | "round" | "result" | "surface",
+    key: "tournaments" | "rounds" | "result" | "surface",
     title: string,
     values: string[],
   ) => {
@@ -39,7 +67,15 @@ export function Filters({
         <Tag color={c.muted}>{title}</Tag>
         <Chips
           value={draft[key]}
-          onChange={(v) => change({ ...draft, [key]: v })}
+          onChange={(v) =>
+            change((prev) => ({
+              ...prev,
+              [key]:
+                key === "tournaments" || key === "rounds"
+                  ? toggleOption(prev[key], v)
+                  : v,
+            }))
+          }
           options={[
             ["", t.all],
             ...unique.map((v) => [
@@ -76,12 +112,44 @@ export function Filters({
           <SlidersHorizontal color={active ? c.bg : c.ink} size={19} />
         </Tap>
       </View>
-      {active && (
-        <Tap onPress={() => set(emptyFilter)}>
-          <Txt bold style={{ color: c.accent, fontSize: 12 }}>
-            {h.clear} ×
-          </Txt>
-        </Tap>
+      {(active || value.query.trim().length > 0) && (
+        <View style={[s.row, { flexWrap: "wrap", columnGap: 7, rowGap: 4 }]}>
+          {tags.map((tag) => (
+            <Tap
+              key={tag.id}
+              feedback
+              accessibilityLabel={tag.label + ", " + t.remove}
+              onPress={tag.remove}
+              style={[
+                s.row,
+                {
+                  maxWidth: "100%",
+                  backgroundColor: c.wash,
+                  borderRadius: 14,
+                  minHeight: 34,
+                  paddingHorizontal: 10,
+                  gap: 5,
+                },
+              ]}
+            >
+              <Txt
+                bold
+                style={{ fontSize: 12, color: c.accent, flexShrink: 1 }}
+              >
+                {tag.label}
+              </Txt>
+              <X color={c.accent} size={14} />
+            </Tap>
+          ))}
+          <Tap
+            style={[s.center, { minHeight: 36, paddingHorizontal: 3 }]}
+            onPress={clear}
+          >
+            <Txt bold style={{ color: c.accent, fontSize: 12 }}>
+              {h.clear}
+            </Txt>
+          </Tap>
+        </View>
       )}
       <Modal
         transparent
@@ -123,7 +191,7 @@ export function Filters({
                 />
               </View>
               {group(
-                "tournament",
+                "tournaments",
                 h.tournament,
                 items
                   .map((m) =>
@@ -138,12 +206,11 @@ export function Filters({
                 t.elo.surface,
                 items.map((m) => m.surface),
               )}
-              {result &&
-                group(
-                  "round",
-                  h.round,
-                  items.map((m) => m.round),
-                )}
+              {group(
+                "rounds",
+                h.round,
+                items.map((m) => m.round),
+              )}
               {result &&
                 group("result", h.result, ["correct", "wrong", "void"])}
               <Tag color={c.muted}>{h.confidence}</Tag>
@@ -192,7 +259,7 @@ export function Filters({
               <View style={s.between}>
                 <Tap
                   onPress={() => {
-                    set(emptyFilter);
+                    clear();
                     show(false);
                   }}
                   style={[s.center, s.grow, { minHeight: 48 }]}

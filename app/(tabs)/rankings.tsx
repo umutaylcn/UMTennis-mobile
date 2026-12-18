@@ -1,7 +1,7 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useRef } from "react";
 import { View, FlatList } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { router } from "expo-router";
+import { router, useScrollToTop } from "expo-router";
 import { ChevronRight, Crown } from "@/components/icons";
 import { useT } from "@/i18n";
 import {
@@ -32,6 +32,8 @@ export default function Rankings() {
     () => (data ? rank(data, period, surface, query) : []),
     [query, period, surface, data],
   );
+  const listRef = useRef<FlatList<(typeof all)[number]>>(null);
+  useScrollToTop(listRef);
   const podium = !query.trim() && all.length >= 3,
     peaks = period === "peaks";
   const columns = [
@@ -46,6 +48,7 @@ export default function Rankings() {
   return (
     <Frame>
       <FlatList
+        ref={listRef}
         keyboardShouldPersistTaps="handled"
         onRefresh={() => q.refetch()}
         refreshing={q.isRefetching}

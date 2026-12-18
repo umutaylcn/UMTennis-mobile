@@ -1,5 +1,31 @@
 # UMTennis mobil doğrulama raporu
 
+## 1.3.0 · Filtreler, turnuva listeleri ve görsel düzen
+
+18 Aralık 2026'da Windows ve Android 14 emülatöründe 390 × 844 ve 320 × 568 boyutlarında kontrol edildi. Türkçe ve İngilizce kullanıldı. Emülatör ilk açılırken sistem arayüzü yanıt süresi uyarısı verdi. Sistem açıldıktan sonra uygulama yeniden başlatılarak testlere devam edildi.
+
+| Kontrol | Sonuç |
+|---|---|
+| TypeScript, ESLint, testler | Hata yok. 19/19 birim testi geçti. |
+| Canlı veri | Fikstür boş. 412 geçmiş maç, 411 geçerli tahmin, 267 doğru, %64,96 isabet. |
+| Çoklu seçim | Almaty ve Basel ile F ve SF seçildi. Altı maç, üç doğru. F kaldırılınca dört maç, iki doğru. Tüm seçimler temizlenince 412 kayıt geri geldi. |
+| Turnuvalar | Turin kapatıldığında Stockholm açık kaldı. Sadece maçların görünürlüğü değişti, isabet hesabı değişmedi. Maç satırı ayrıntı açmıyor. |
+| Sıralama | 150. oyuncu görünürken seçili Sıralama sekmesine yeniden dokunuldu ve podyuma dönüldü. |
+| Model | Dekoratif simge kaldırıldı. Yıllık isabet grafiği %65,8 ile %66,6 arasında 0,2 yüzde puanı aralıklı etiketler gösteriyor. |
+| Fotoğraflar | Dokuz düello incelendi. Sinner ve Fritz için fotoğrafa özgü kadraj uygulandı. Kolun kart içinde aniden kesildiği ilk sürüm düzeltilerek iki portre yeniden kontrol edildi. |
+| Karşılaştırma | Galibiyet ve mağlubiyet aynı yuvarlak biçimde. Çift hata çubuğu sayıyla orantılı. Düşük sayı avantajlı. Sıralamalar çubuksuz. |
+| Paket | Android ve iOS Expo dışa aktarımı tamamlandı. ARM64 ve x86_64 test APK'sının v2 imzası ve 209 portre dosyası doğrulandı. |
+
+Canlı fikstür boş olduğu için turnuva ve tur filtreleri, ortak filtre bileşeninin sonuç ekranında ve birim testlerinde kontrol edildi. Gerçek iOS cihazı ve simülatörü kullanılmadı.
+
+[Ana ekran](screenshots/v130-home.png) · [İngilizce](screenshots/v130-home-en.png) · [Kapalı turnuva](screenshots/v130-closed.png) · [Çoklu seçim](screenshots/v130-multi.png) · [Koyu tema](screenshots/v130-filtered.png) · [Küçük ekran](screenshots/v130-filter-small.png)
+
+[Düellolar](screenshots/v130-duels.png) · [Sinner](screenshots/v130-sinner.png) · [Fritz, ilk deneme](screenshots/v130-before-fritz.png) · [Fritz, son kadraj](screenshots/v130-fritz.png) · [Dar ekran](screenshots/v130-small.png) · [Form ve çift hata](screenshots/v130-career.png)
+
+[150. sıra](screenshots/v130-ranks-scroll.png) · [Podyum](screenshots/v130-ranks-top.png) · [Model](screenshots/v130-model.png) · [Yıllık grafik](screenshots/v130-accuracy.png) · [Ayarlar](screenshots/v130-settings.png)
+
+APK SHA-256 değeri a2fa3a30cf11bda4ea1434cedbdddb099aaf974cf42f647f794b908c46dc1350.
+
 ## 1.2.0 · Geçmiş maçlar ve oyuncu karşılaştırması
 
 18 Aralık 2026'da Windows ve Android 14 emülatöründe denendi. İlk kurulum sırasında Android sistem arayüzü yanıt süresi uyarısı verdi. Paket yöneticisi güncellemeyi tamamladıktan sonra uygulama açıldı. Satır ayrıntıları ve filtrelenmiş özetler son APK'da yeniden denendi.

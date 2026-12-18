@@ -54,10 +54,10 @@ test("filters and typo tolerant search", () => {
     {
       ...emptyFilter,
       query: "Alcaraz",
-      round: "F",
+      rounds: ["F"],
       low: 70,
       high: 75,
-      tournament: "Finals - Turin",
+      tournaments: ["Finals - Turin"],
       surface: "Hard",
       favorites: true,
       result: "correct",

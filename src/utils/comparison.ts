@@ -15,10 +15,10 @@ export function compare(
       : left < right === lower
         ? 0
         : 1;
-  // A rank has no meaningful length. A long double-fault bar also reads like a reward.
+  // Bars show magnitude. The leading value can be the smaller one for faults.
   const scale = kind === "percent" ? 100 : Math.max(left ?? 0, right ?? 0);
   const bars =
-    lower || left === null || right === null || !scale
+    kind === "rank" || left === null || right === null || !scale
       ? null
       : [left / scale, right / scale];
   return { values, leader, bars };

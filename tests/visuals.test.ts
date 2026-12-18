@@ -9,12 +9,14 @@ import insets from "../src/data/portrait-insets.json";
 import historical from "../src/data/showroom-portraits.json";
 import { prime } from "../src/schemas";
 
-test("Ranks and double faults prefer lower values and have no bars", () => {
+test("Rank and fault advantages favor lower values. Only faults have bars", () => {
   for (const kind of ["rank", "faults"] as const) {
     assert.equal(compare(kind, 1, 25).leader, 0);
     assert.equal(compare(kind, 8, 1).leader, 1);
-    assert.equal(compare(kind, 1, 25).bars, null);
   }
+  assert.equal(compare("rank", 1, 25).bars, null);
+  assert.deepEqual(compare("faults", 2.5, 1.5).bars, [1, 0.6]);
+  assert.deepEqual(compare("faults", 0, 1).bars, [0, 1]);
   assert.equal(compare("faults", 0, 1).leader, 0);
   assert.deepEqual(compare("rank", 0, 1), {
     values: [null, 1],
@@ -151,7 +153,8 @@ test("All bundled portraits decode to nonempty images and all nine duels have bo
 
 test("Stars keep their bright fill in both themes without lightening text", () => {
   assert.equal(lightColors.favoriteFill, darkColors.favoriteFill);
-  assert.equal(lightColors.ratingFill, darkColors.ratingFill);
+  assert.ok(luminance(lightColors.ratingBg) > 0.7);
+  assert.ok(luminance(darkColors.ratingBg) < 0.1);
   assert.ok(
     luminance(lightColors.favoriteFill) > luminance(lightColors.accent),
   );

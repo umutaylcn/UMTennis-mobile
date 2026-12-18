@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { BrainCircuit } from "@/components/icons";
+
 import { Frame, Page, Tag, Txt, Heading, Chips, Meter } from "@/components/ui";
 import { Trend } from "@/charts/Trend";
 import { useT } from "@/i18n";
@@ -35,9 +35,6 @@ export default function Model() {
           end={{ x: 1, y: 0 }}
           colors={[c.panel, c.wash]}
         >
-          <View style={{ position: "absolute", right: -24, top: -10 }}>
-            <BrainCircuit color={c.accent + "25"} strokeWidth={1} size={160} />
-          </View>
           <Tag>{t.about}</Tag>
           <Txt
             style={{ fontFamily: font.italic, fontSize: 61, lineHeight: 69 }}
@@ -121,6 +118,7 @@ export default function Model() {
         <Heading>{m.accuracyYear}</Heading>
         <View style={s.panel}>
           <Trend
+            percentTicks={[65.8, 66, 66.2, 66.4, 66.6]}
             points={[66.01, 66.48, 66.09, 65.96].map((y, i) => ({
               x: String(2023 + i) + (i === 3 ? "*" : ""),
               y,
