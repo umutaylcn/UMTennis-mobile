@@ -1,79 +1,145 @@
 # UMTennis Mobile
 
-React Native 0.88, Expo SDK 58 ve TypeScript ile iOS ve Android uygulaması. Kod, fontlar, marka görselleri ve senaryo verileri bu dizinde bağımsızdır. Çalıştırmak için web veya Python servisi kurmak gerekmez.
+**ATP match predictions, player comparisons, and Elo rankings for iOS and Android.**
 
-[Test raporu ve ekran görüntüleri](TESTS.md) · [Görsel kaynakları](ART.md)
+[Live Web App](https://prediction.umtennis.workers.dev) · [Frontend Repository](https://github.com/umutaylcn/UMTennis) · [Machine Learning API](https://github.com/umutaylcn/umtennis-api)
 
-## Geçmiş maçlar · 1.3.0
+| Tournament calendar | Showroom | Previous matches |
+| --- | --- | --- |
+| ![Upcoming ATP tournaments](screenshots/v130-home-en.png) | ![Sinner and Alcaraz in a hypothetical matchup](screenshots/v130-small.png) | ![Results filtered by tournament and round](screenshots/v130-filter-small.png) |
 
-| Açık tema | Koyu tema |
-|---|---|
-| ![Açık tema](screenshots/v130-closed.png) | ![Koyu tema](screenshots/v130-filtered.png) |
+## What it does
 
-Sonuçlar turnuvaya, sezona ve zemine göre gruplanır. Model sütununda her oyuncunun maç öncesi kazanma olasılığı, Set sütununda kazandığı set sayısı gösterilir. Renkli yüzde modelin seçimini, kalın isim gerçek kazananı belirtir. Sağdaki simge tahminin doğru, yanlış veya geçersiz olduğunu gösterir. RET çekilme, DQ diskalifiye anlamına gelir.
+Compare two players before an ATP match, then check the original prediction against the result.
 
-Turnuva başlığına dokununca o turnuvanın maçları gizlenir. Yeniden dokununca açılır. Maç satırları sabittir. Bir turnuvayı kapatmak isabet oranını değiştirmez.
+- **Matches** — Browse fixtures by day, search for a player or tournament, and filter by round, surface, or model confidence. When the schedule is empty, the app shows the next tournaments on the calendar.
+- **Results** — Review pre-match probabilities, set totals, and prediction accuracy. Tap a tournament heading to collapse or expand its matches.
+- **Showroom** — Explore nine hypothetical matchups between players from selected seasons. These matches stay separate from the live schedule and accuracy calculations.
+- **Rankings** — Compare current, season-end, and all-time peak Elo ratings across hard, clay, and grass courts. Open a player profile to see how their ratings changed over time.
+- **Model** — Explore yearly accuracy, feature importance, calibration, and the trade-off between confidence and coverage.
 
-Yaklaşan ve geçmiş maçlarda birden fazla turnuva ve tur seçilebilir. Örneğin Paris ve Stockholm ile final ve yarı final seçilirse iki turnuvadaki final ve yarı final maçları gösterilir. Etiketlerdeki çarpı tek bir seçimi, filtreleri temizle düğmesi tüm seçimleri kaldırır. Saatler seçili saat dilimine göre gösterilir. Filtreler ve arama, listedeki maçlarla birlikte üstteki performans özetini de günceller. Kaynak yalnızca toplam set sayılarını sağlar.
+The app supports English, Turkish, French, Spanish, German, and Italian, with 19 time zone options including device time. It follows the system appearance by default. You can switch to light or dark mode in Settings. Favorites, saved matches, and preferences stay on the device.
 
-## Görünüm ve maç analizi
+## Match analysis
 
-Ayarlar ekranında Sistem, Açık veya Koyu seçilebilir. İlk açılışta cihazın görünümü izlenir. Tercih, dil ve favorilerle birlikte cihazda tutulur.
+Each matchup includes win probabilities, model confidence, a match quality rating, and side-by-side comparisons of ATP rank, overall and surface Elo, recent form, head-to-head records, serve and return performance, and break points saved.
 
-Maç analizinde sıralar # ile gösterilir. ATP, genel Elo ve zemin Elo sıralamasında küçük sayı öndedir. Puanlarda ve kazanılan maç sayılarında uzun çubuk yüksek değeri, yüzdelerde tam uzunluk %100'ü ifade eder. Avantajlı değer iki punto büyük, kalın ve yeşil gösterilir. Çift hata çubuğunun uzunluğu hata sayısını gösterir. Daha az hata avantajlıdır. Eşitlikte veya eksik veride iki taraf da nötr görünür. Ekran okuyucu avantajı sesli bildirir.
+Rank positions use `#`. Bars show the size of each value, and green highlights the better result. For double faults, the shorter bar indicates fewer errors. Ties and missing values stay neutral. Screen reader labels identify the player with the advantage.
 
-Her iki temada da seçili favoriler parlak yeşil, maç kalitesi yıldızı altın rengindedir. Maç kalitesi açık temada açık gri zeminde gösterilir. Sıralama sekmesine yeniden dokununca aynı listenin başına dönülür. Yıllık isabet grafiğinde kılavuz çizgileri 0,2 yüzde puanı aralıklıdır.
+## Reading the results
 
-209 oyuncu görseli çevrimdışı kullanılabilir. Fotoğraf seçiminde önce senaryoya uygun arşiv kaydı, ardından oyuncunun genel portresi ve mevcut sunucudaki alternatifler denenir. Kaynakta fotoğrafı olmayan oyuncuların baş harfleri gösterilir. Senaryo sezonu, arşiv fotoğrafının çekildiği yıldan farklı olabilir.
+The **Model** column shows each player's pre-match win probability. The highlighted percentage marks the model's pick, and the bold player name identifies the actual winner. The **Sets** column shows total sets won. The feed does not include game scores for individual sets.
 
-## Başlangıç
+Select multiple tournaments and rounds to narrow the archive. For example, selecting Paris and Stockholm together with the semifinal and final rounds shows those two rounds from both tournaments. Remove a single filter with its × button or use **Clear filters** to reset the selection.
 
-GitHub deposunu ilk kez indirirken aşağıdaki komutu kullanabilirsiniz.
+Search and filters update the accuracy summary. Collapsing a tournament only hides its rows. The archive excludes the Laver Cup, counts retirements (`RET`) using the recorded winner, and excludes disqualifications (`DQ`) from the accuracy denominator.
 
-```sh
+## Model results
+
+The production model combines **60% XGBoost and 40% Logistic Regression** using **119 pre-match features**. The [machine learning repository](https://github.com/umutaylcn/umtennis-api) documents feature engineering, time-ordered validation, and leakage prevention.
+
+| Evaluation period | Accuracy | ROC-AUC | Log loss | Brier score |
+| --- | ---: | ---: | ---: | ---: |
+| 2023–2025 held-out test set | 66.2% | 0.726 | 0.608 | 0.211 |
+| 2026 partial backtest | 66.0% | 0.733 | 0.602 | 0.208 |
+
+These figures come from historical evaluations. The **Results** tab calculates accuracy from the published predictions that match the current filters.
+
+## Tech stack
+
+- **Mobile** — React Native 0.88, Expo SDK 58, TypeScript, Expo Router
+- **Data** — TanStack Query, Zod, Expo FileSystem
+- **Local state** — Zustand, AsyncStorage
+- **Interface** — Reanimated, Gesture Handler, React Native SVG, Expo Image, Expo Haptics
+
+## Data flow
+
+The app reads three public JSON feeds served by Cloudflare Workers. No API key, user account, or local Python service is required.
+
+| Feed | Contents |
+| --- | --- |
+| [upcoming.json](https://prediction.umtennis.workers.dev/data/upcoming.json) | Scheduled matches and precomputed player comparisons |
+| [previous.json](https://prediction.umtennis.workers.dev/data/previous.json) | Recorded predictions, winners, match status, and set totals |
+| [elo-archive.json](https://prediction.umtennis.workers.dev/data/elo-archive.json) | Current ratings, historical seasons, and career peaks |
+
+The app refreshes upcoming matches every minute while active and loads the results and Elo archives on demand. Pull down to refresh manually. Zod validates each response before it replaces the last successful copy on the device. That copy remains available offline.
+
+The server supplies predictions, confidence scores, match quality, and Elo ratings. The app bundles the Showroom scenarios, 2027 tournament calendar, and historical model metrics.
+
+## Local development
+
+Use Node.js 24 and npm.
+
+```bash
 git clone https://github.com/umutaylcn/UMTennis-mobile.git
 cd UMTennis-mobile
-```
-
-Node.js 24 ve npm ile uygulamanın kök dizininde çalışın.
-
-```sh
 npm ci
 npm start
 ```
 
-Expo Go'nun SDK 58 destekleyen sürümünde QR kodunu açın. Yerel Android geliştirme derlemesi için Android Studio SDK, JDK 21 ve çalışan bir emülatör ile `npm run android` kullanılabilir. iOS simülatörü için macOS ve Xcode ile `npm run ios` çalıştırın. Android test APK'sı Metro gerektirmez.
+Scan the QR code with a version of Expo Go that supports SDK 58. To run a local native build, use the command for your platform.
 
-Bu bilgisayarda bağımlılıklar zaten kuruluysa uygulamanın kök dizininde `node node_modules/expo/bin/cli start` komutu da kullanılabilir. Windows'taki uzun dosya yolları için APK oluştururken aşağıdaki PowerShell betiğini tercih edin.
+| Platform | Requirements | Command |
+| --- | --- | --- |
+| Android | Android SDK, JDK 21, and a running emulator or connected device | `npm run android` |
+| iOS | macOS, Xcode, and the iOS Simulator | `npm run ios` |
 
-## Doğrulama
+### Android test APK
 
-```sh
+On Windows, run the build script from the repository root in PowerShell.
+
+```powershell
+./scripts/test-apk.ps1
+```
+
+The script generates the Android project if needed and applies the Windows build path settings. It writes an ARM64 and x86_64 APK to `artifacts/UMTennis-test.apk`. The APK runs without Metro and uses a development signing key for local testing only.
+
+## Tests
+
+```bash
 npm run check
 npm run lint
 npm test
-npx tsx tests/live.ts
+npm run test:live
 npx expo-doctor
 npx expo export --platform android --platform ios --max-workers 2
 ```
 
-Birim testleri sabit verilerle ve çevrimdışı çalışır. `tests/live.ts` üç genel HTTPS kaynağına salt okunur istek yapar. `expo export` platformların JavaScript ve görsellerini paketler. iOS cihazında çalıştırma ve imzalama ayrı adımlardır.
+Unit tests use local fixtures and run offline. The live test makes read-only requests to all three feeds. Expo export bundles JavaScript and assets for each platform. Native signing and on-device testing are separate steps.
 
-Windows'ta yerel test paketi için PowerShell'de `./scripts/test-apk.ps1` çalıştırın. Script gerekirse Android projesini oluşturur ve Windows dosya yollarını kısaltan Gradle ayarını uygular. Hedef dosya `artifacts/UMTennis-test.apk`. ARM64 ve x86_64 içerir. Expo şablonunun geliştirme imzası yalnızca yerel test içindir.
+See the [test report and screenshots](TESTS.md) for Android emulator checks, screen sizes, and the scope of iOS verification.
 
-## Veri akışı
+## Repository structure
 
-- `src/services/feed.ts` yalnızca https://prediction.umtennis.workers.dev üzerindeki `/data/upcoming.json`, `/data/previous.json` ve `/data/elo-archive.json` dosyalarını kullanır. Aynı alan adındaki oyuncu fotoğrafları ihtiyaç halinde yüklenir.
-- Veri doğrulaması Zod ile yapılır. Son geçerli yanıt cihazda tutulur. Uygulama açıkken fikstür dakikada bir, arşivler gerektiğinde yenilenir. Listeyi aşağı çekerek yenilemek mümkündür.
-- Maç detayları yayımlanan tahminlerden gelir. Sunucudaki Elo, tahmin, güven ve maç kalitesi değerleri korunur. İstatistik arşivi Laver Cup'ı dışarıda bırakır. Diskalifiye geçersizdir ve isabet paydasına girmez. Yarıda bırakılan maçlarda kayıttaki sonuç esas alınır.
-- `src/data/prime.json` tarihsel Showroom seçkisidir. Bu dokuz kurgu eşleşme, takvim ve model metrikleri uygulamada sürümlenir. Web bunları değiştirdiğinde mobil içerik ayrı güncellenir. Mevcut takvim 2027 tarihlerini kapsar.
-- Tercihler, favoriler ve kayıtlı analizler cihazdadır. Kullanıcı hesabı, bildirim altyapısı, harici takip veya API anahtarı gerekmez.
+```text
+app/              Expo Router tabs, match analysis, player profiles, and settings
+src/components/   Shared controls, player portraits, and matchup cards
+src/charts/       Interactive Elo and accuracy charts
+src/data/         Showroom scenarios, tournament calendar, and player mappings
+src/i18n/         Language selection and localized formatting
+src/schemas/      Zod schemas for public feeds
+src/services/     Fetching, refresh intervals, and offline storage
+src/store/        Preferences, favorite players, and saved matches
+src/theme/        Colors, typography, and shared styles
+src/utils/        Search filters, comparisons, and result grouping
+assets/           Fonts, court visuals, app icons, and player portraits
+scripts/          Local Android build tools
+tests/            Offline fixtures, unit tests, and live feed checks
+screenshots/      Android emulator captures
+```
 
-## Kaynaklar
+## Data attribution and licensing
 
-UMTennis web ve ML kaynakları Umut Ali Yalçın'a aittir. Tarihsel ATP verileri [Jeff Sackmann](https://github.com/JeffSackmann/tennis_atp) ve [Aneeshers arşivinden](https://github.com/Aneeshers/tennis-sackmann-archive) gelir. Projenin veri notlarında [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) belirtilir. Kaynak kod lisansı veri ve portrelerin kullanımını kapsamaz.
+The [MIT License](licenses/UMTennis.txt) covers the project source code. Historical ATP data comes from [Jeff Sackmann](https://github.com/JeffSackmann/tennis_atp) through the [Aneeshers archive](https://github.com/Aneeshers/tennis-sackmann-archive). The datasets retain their original license, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 
-Oyuncu görselleri mevcut UMTennis kaynaklarından alınan, arka planı temizlenmiş ve mobil kullanım için boyutlandırılmış fotoğraflardır. [Fotoğraf kaynakları](PLAYER_PHOTO_SOURCES.md), [ek fotoğraf atıfları](PHOTO_CREDITS.md) ve uygulama içindeki katkılar bölümüne bakın. Mağaza yayını öncesinde veri, oyuncu görselleri ve atıflar ayrıca incelenmelidir. [Görsel üretim kaydı](ART.md).
+The app includes 209 player portraits for offline use. It tries a season-specific portrait first, then the player's standard portrait and available remote images. If no image loads, the app displays the player's initials. A Showroom season refers to the player's statistics and may differ from the year of the photograph.
 
-Tahminler olasılıksaldır. Sonuç garantisi veya bahis tavsiyesi verilmez.
+Player images belong to their respective rights holders. Review the [portrait sources](PLAYER_PHOTO_SOURCES.md), [additional photo credits](PHOTO_CREDITS.md), and [artwork notes](ART.md) before any store release.
 
+## Disclaimer
+
+UMTennis is an educational portfolio project. Match probabilities do not guarantee outcomes and should not be used as financial or betting advice.
+
+## Author
+
+Developed by [Umut Ali Yalçın](https://github.com/umutaylcn).
