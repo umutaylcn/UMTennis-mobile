@@ -21,7 +21,6 @@ import { useSettings } from "@/store";
 import { identity } from "@/utils/tennis";
 import { useState } from "react";
 import { compare, type ComparisonKind } from "@/utils/comparison";
-import { Check } from "@/components/icons";
 
 function Compare({
   title,
@@ -45,31 +44,19 @@ function Compare({
   const formatted = values.map((value) =>
     value == null ? "—" : (rank ? "#" : "") + t.num(value, decimals) + suffix,
   );
-  const valueAt = (i: number) => {
-    const best = leader === i;
-    return (
-      <View
-        style={{
-          flexDirection: i ? "row-reverse" : "row",
-          alignItems: "center",
-          minWidth: rank || kind === "points" ? "24%" : undefined,
-          gap: 3,
-        }}
-      >
-        <Txt
-          bold
-          style={{ color: best ? c.leader : c.ink, fontSize: rank ? 16 : 15 }}
-        >
-          {formatted[i]}
-        </Txt>
-        {best ? (
-          <Check color={c.leader} size={14} strokeWidth={3} />
-        ) : leader !== null ? (
-          <View style={{ width: 14 }} />
-        ) : null}
-      </View>
-    );
-  };
+  const valueAt = (i: number) => (
+    <Txt
+      bold
+      style={{
+        color: leader === i ? c.leader : c.ink,
+        fontSize: rank ? 16 : 15,
+        minWidth: rank || kind === "points" ? "24%" : undefined,
+        textAlign: i ? "right" : "left",
+      }}
+    >
+      {formatted[i]}
+    </Txt>
+  );
   return (
     <View
       accessible
@@ -225,10 +212,6 @@ function Analysis({ m }: { m: Prediction }) {
         </View>
       </View>
 
-      <View style={[s.row, { gap: 5, justifyContent: "center" }]}>
-        <Check color={c.leader} size={15} strokeWidth={3} />
-        <Txt style={s.sub}>{t.advantage}</Txt>
-      </View>
       <View style={s.panel}>
         <Tag color={c.muted}>{t.ranks}</Tag>
         <Compare title="ATP" a={a.atp_rank} b={b.atp_rank} kind="rank" />

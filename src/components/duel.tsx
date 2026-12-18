@@ -284,7 +284,12 @@ export function Duel({
               t.labels.strength + " " + m.match_strength + " / 5"
             }
           >
-            <Star size={14} color={c.gold} fill={c.gold} />
+            <Star
+              size={15}
+              color={c.ratingEdge}
+              fill={c.ratingFill}
+              strokeWidth={1.6}
+            />
             <Txt bold style={{ fontSize: 12 }}>
               {t.num(m.match_strength, 1)}
             </Txt>

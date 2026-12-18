@@ -185,7 +185,7 @@ export function Filters({
                 <Star
                   size={20}
                   color={c.accent}
-                  fill={draft.favorites ? c.accent : "transparent"}
+                  fill={draft.favorites ? c.favoriteFill : "transparent"}
                 />
                 <Txt bold>{t.favorites}</Txt>
               </Tap>

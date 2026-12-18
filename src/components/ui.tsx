@@ -92,12 +92,14 @@ export function IconButton({
   icon: Icon,
   label,
   active,
+  activeFill,
   onPress,
   round = false,
 }: {
   icon: LucideIcon;
   label: string;
   active?: boolean;
+  activeFill?: string;
   onPress: () => void;
   round?: boolean;
 }) {
@@ -113,7 +115,7 @@ export function IconButton({
       <Icon
         size={21}
         color={active ? c.accent : c.ink}
-        fill={active ? c.accent : "transparent"}
+        fill={active ? (activeFill ?? c.accent) : "transparent"}
         strokeWidth={1.8}
       />
     </Tap>
@@ -133,12 +135,14 @@ export function Save({ m }: { m: Prediction }) {
   );
 }
 export function Favorite({ name }: { name: string }) {
+  const { c } = useTheme();
   const t = useT(),
     { favorites, star } = useSettings(),
     active = !!favorites[normalizeSearchText(name)];
   return (
     <IconButton
       icon={Star}
+      activeFill={c.favoriteFill}
       label={(active ? t.remove : t.add) + " " + name}
       active={active}
       onPress={() => star(name)}

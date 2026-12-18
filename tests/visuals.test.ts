@@ -148,3 +148,12 @@ test("All bundled portraits decode to nonempty images and all nine duels have bo
   );
   assert.deepEqual(insets, expected);
 });
+
+test("Stars keep their bright fill in both themes without lightening text", () => {
+  assert.equal(lightColors.favoriteFill, darkColors.favoriteFill);
+  assert.equal(lightColors.ratingFill, darkColors.ratingFill);
+  assert.ok(
+    luminance(lightColors.favoriteFill) > luminance(lightColors.accent),
+  );
+  assert.ok(luminance(lightColors.ratingFill) > luminance(lightColors.gold));
+});

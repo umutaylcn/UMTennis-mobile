@@ -4,17 +4,26 @@ React Native 0.88, Expo SDK 58 ve TypeScript ile iOS ve Android uygulaması. Kod
 
 [Test raporu ve ekran görüntüleri](TESTS.md) · [Görsel kaynakları](ART.md)
 
-## Görünüm ve maç analizi · 1.1.0
+## Görünüm ve maç analizi · 1.1.1
 
 Ayarlar ekranında Sistem, Açık veya Koyu seçilebilir. İlk açılışta cihazın görünümü izlenir. Tercih, dil ve favorilerle birlikte cihazda tutulur.
 
-Maç analizinde sıralar # ile gösterilir. ATP, genel Elo ve zemin Elo sıralamasında küçük sayı öndedir. Puanlarda ve kazanılan maç sayılarında uzun çubuk yüksek değeri, yüzdelerde tam uzunluk %100'ü ifade eder. Yeşil onay işareti avantajlı taraftadır. Çift hatada az hata avantajlıdır. Eşitlikte veya eksik veride işaret gösterilmez.
+Maç analizinde sıralar # ile gösterilir. ATP, genel Elo ve zemin Elo sıralamasında küçük sayı öndedir. Puanlarda ve kazanılan maç sayılarında uzun çubuk yüksek değeri, yüzdelerde tam uzunluk %100'ü ifade eder. Avantajlı değer yeşil renkle vurgulanır. Çift hatada daha az hata avantajlıdır. Eşitlikte veya eksik veride iki taraf da nötr görünür. Ekran okuyucu avantajı sesli bildirir.
+
+Her iki temada da seçili favoriler parlak yeşil, maç kalitesi yıldızı altın rengindedir. Açık zeminde simgelerin kenarları daha koyu çizilir.
 
 209 oyuncu görseli çevrimdışı kullanılabilir. Fotoğraf seçiminde önce senaryoya uygun arşiv kaydı, ardından oyuncunun genel portresi ve mevcut sunucudaki alternatifler denenir. Kaynakta fotoğrafı olmayan oyuncuların baş harfleri gösterilir. Senaryo sezonu, arşiv fotoğrafının çekildiği yıldan farklı olabilir.
 
 ## Başlangıç
 
-Node.js 24 ve npm ile bu klasörde çalışın.
+GitHub deposunu ilk kez indirirken aşağıdaki komutu kullanabilirsiniz.
+
+```sh
+git clone https://github.com/umutaylcn/UMTennis-mobile.git
+cd UMTennis-mobile
+```
+
+Node.js 24 ve npm ile uygulamanın kök dizininde çalışın.
 
 ```sh
 npm ci
@@ -23,7 +32,7 @@ npm start
 
 Expo Go'nun SDK 58 destekleyen sürümünde QR kodunu açın. Yerel Android geliştirme derlemesi için Android Studio SDK, JDK 21 ve çalışan bir emülatör ile `npm run android` kullanılabilir. iOS simülatörü için macOS ve Xcode ile `npm run ios` çalıştırın. Android test APK'sı Metro gerektirmez.
 
-Bu bilgisayarda bağımlılıklar zaten kuruluysa `mobile` klasöründe `node node_modules/expo/bin/cli start` komutu da kullanılabilir. Windows'taki uzun dosya yolları için APK oluştururken aşağıdaki PowerShell betiğini tercih edin.
+Bu bilgisayarda bağımlılıklar zaten kuruluysa uygulamanın kök dizininde `node node_modules/expo/bin/cli start` komutu da kullanılabilir. Windows'taki uzun dosya yolları için APK oluştururken aşağıdaki PowerShell betiğini tercih edin.
 
 ## Doğrulama
 
