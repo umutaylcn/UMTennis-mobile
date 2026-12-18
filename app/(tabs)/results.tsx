@@ -28,7 +28,6 @@ const styles = StyleSheet.create({
   inset: { paddingHorizontal: 18 },
   line: { borderBottomWidth: StyleSheet.hairlineWidth },
   center: { alignItems: "center", justifyContent: "center" },
-  tabular: { textAlign: "right", fontVariant: ["tabular-nums"] },
 });
 function useColumns() {
   const { width, fontScale } = useWindowDimensions();
@@ -39,9 +38,14 @@ function useColumns() {
       compact,
       stacked,
       dateWidth: compact ? 52 : 63,
-      percentage: Math.round(
-        (compact ? 54 : 64) * Math.min(1.25, Math.max(1, fontScale)),
-      ),
+      // Keep the label and every probability on the same left edge.
+      percentage: {
+        width: Math.round(
+          (compact ? 54 : 64) * Math.min(1.25, Math.max(1, fontScale)),
+        ),
+        paddingLeft: compact ? 4 : 10,
+        textAlign: "left" as const,
+      },
       score: compact ? 32 : 38,
       mark: compact ? 24 : 29,
     }),
@@ -141,7 +145,7 @@ function Tournament({
               muted
               bold
               maxFontSizeMultiplier={1.25}
-              style={{ width: percentage, textAlign: "right", fontSize: 11 }}
+              style={[percentage, { fontSize: 11 }]}
             >
               {t.forecast}
             </Txt>
@@ -284,9 +288,8 @@ const Row = memo(function Row({
                   <Txt
                     maxFontSizeMultiplier={1.25}
                     style={[
-                      styles.tabular,
+                      percentage,
                       {
-                        width: percentage,
                         fontFamily: p.predicted ? font.bold : font.body,
                         fontSize: compact ? 12 : 13,
                         color: p.predicted ? c.accent : c.muted,

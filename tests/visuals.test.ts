@@ -54,7 +54,7 @@ test("Appearance follows the device unless explicitly overridden and text stays 
   assert.equal(resolveMode("dark", "light"), "dark");
   assert.equal(resolveMode("light", "dark"), "light");
   for (const c of [darkColors, lightColors]) {
-    for (const bg of [c.bg, c.panel, c.raised, c.nav]) {
+    for (const bg of [c.bg, c.panel, c.card, c.raised, ...c.nav]) {
       for (const color of [
         c.ink,
         c.muted,

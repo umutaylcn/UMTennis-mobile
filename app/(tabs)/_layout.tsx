@@ -8,6 +8,7 @@ import {
   BrainCircuit,
 } from "@/components/icons";
 import { View, useWindowDimensions } from "react-native";
+import { NavigationGradient } from "@/components/ui";
 import { useT } from "@/i18n";
 import { useTheme, font } from "@/theme";
 export default function MainTabs() {
@@ -42,9 +43,11 @@ export default function MainTabs() {
         tabBarLabelPosition: "below-icon",
         tabBarActiveTintColor: c.accent,
         tabBarInactiveTintColor: c.muted,
+        tabBarBackground: () => <NavigationGradient />,
         tabBarStyle: {
           height: 65 + bottom,
-          backgroundColor: c.nav,
+          backgroundColor: "transparent",
+          elevation: 0,
           borderTopColor: c.line,
           paddingTop: 5,
           paddingBottom: bottom + 7,

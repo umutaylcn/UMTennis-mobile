@@ -1,5 +1,23 @@
 # UMTennis mobil doğrulama raporu
 
+## 1.3.1 · Görünüm ve Sonuçlar sütunları
+
+18 Aralık 2026'da Android 14 emülatöründe 390 × 844 ve 320 × 568 boyutlarında kontrol edildi. Emülatör açılırken sistem arayüzü yanıt süresi uyarısı verdi. Sistem açıldıktan sonra uygulama ekranları incelendi.
+
+- Açık üst çubuğun mavi gri ve mint tonları korundu. Alt çubuk aynı renkleri kullanıyor. Koyu temada iki çubukta da lacivertten koyu turkuaza geçiş var.
+- Açık tema zemini #E8EEF3, kart ve maç satırları #F4F7FA oldu. Birim testindeki metin renkleri ile zeminler ve geçişlerin üç renk noktası arasındaki en düşük kontrast 4,76:1.
+- Model başlığı ile olasılık değerleri aynı sol hizayı paylaşıyor. İngilizce Sets sütunu iki ekran genişliğinde de ayrı okunuyor.
+- TypeScript, ESLint, 19 birim testi ve canlı veri kontrolü geçti. Android ve iOS Expo paketlemeleri tamamlandı. ARM64 ve x86_64 test APK'sının v2 imzası ve 209 portre dosyası doğrulandı. Fiziksel cihaz ve iOS simülatörü kullanılmadı.
+
+| Boyut | Açık | Koyu |
+|---|---|---|
+| 390 × 844 | [Sonuçlar](screenshots/v131-light.png) | [Sonuçlar](screenshots/v131-dark.png) |
+| 320 × 568 | [Sonuçlar](screenshots/v131-small-light.png) | [Sonuçlar](screenshots/v131-small-dark.png) |
+
+[Ana ekran](screenshots/v131-home.png)
+
+APK SHA-256 değeri 4becdd76ae45f71befeb7a2b41529343b901acbdfb7fe74a6fbfac3869b6fe11.
+
 ## 1.3.0 · Filtreler, turnuva listeleri ve görsel düzen
 
 18 Aralık 2026'da Windows ve Android 14 emülatöründe 390 × 844 ve 320 × 568 boyutlarında kontrol edildi. Türkçe ve İngilizce kullanıldı. Emülatör ilk açılırken sistem arayüzü yanıt süresi uyarısı verdi. Sistem açıldıktan sonra uygulama yeniden başlatılarak testlere devam edildi.

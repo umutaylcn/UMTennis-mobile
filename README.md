@@ -28,6 +28,8 @@ Rank positions use `#`. Bars show the size of each value, and green highlights t
 
 ## Reading the results
 
+[Light mode](screenshots/v131-light.png) · [Dark mode](screenshots/v131-dark.png)
+
 The **Model** column shows each player's pre-match win probability. The highlighted percentage marks the model's pick, and the bold player name identifies the actual winner. The **Sets** column shows total sets won. The feed does not include game scores for individual sets.
 
 Select multiple tournaments and rounds to narrow the archive. For example, selecting Paris and Stockholm together with the semifinal and final rounds shows those two rounds from both tournaments. Remove a single filter with its × button or use **Clear filters** to reset the selection.

@@ -153,6 +153,34 @@ export function Favorite({ name }: { name: string }) {
     />
   );
 }
+export function NavigationGradient({
+  headerHeight,
+}: {
+  headerHeight?: number;
+}) {
+  const { c } = useTheme();
+  return (
+    <LinearGradient
+      pointerEvents="none"
+      colors={c.nav}
+      start={{ x: 0, y: headerHeight ? 0 : 1 }}
+      end={{ x: 1, y: headerHeight ? 0.65 : 0.35 }}
+      style={
+        headerHeight
+          ? {
+              position: "absolute",
+              left: 0,
+              right: 0,
+              top: 0,
+              height: headerHeight,
+              borderBottomWidth: StyleSheet.hairlineWidth,
+              borderColor: c.line,
+            }
+          : StyleSheet.absoluteFill
+      }
+    />
+  );
+}
 export function Frame({
   title,
   action,
@@ -162,7 +190,7 @@ export function Frame({
   action?: ReactNode;
   children: ReactNode;
 }) {
-  const { c, s, light } = useTheme();
+  const { c, s } = useTheme();
   const { top } = useSafeAreaInsets();
   const t = useT();
   return (
@@ -172,23 +200,7 @@ export function Frame({
       }
       style={s.page}
     >
-      {light && (
-        <LinearGradient
-          pointerEvents="none"
-          colors={["#DCE5EE", "#E7EEF4", "#E0EFEA"]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 0.65 }}
-          style={{
-            position: "absolute",
-            left: 0,
-            right: 0,
-            top: 0,
-            height: top + (title ? 54 : 60),
-            borderBottomWidth: StyleSheet.hairlineWidth,
-            borderColor: c.line,
-          }}
-        />
-      )}
+      <NavigationGradient headerHeight={top + (title ? 54 : 60)} />
       <View
         style={{ width: "100%", maxWidth: 820, alignSelf: "center", flex: 1 }}
       >

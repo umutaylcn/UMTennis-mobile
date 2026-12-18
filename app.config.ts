@@ -3,13 +3,13 @@ const config: ExpoConfig = {
   name: "UMTennis",
   slug: "umtennis",
   scheme: "umtennis",
-  version: "1.3.0",
+  version: "1.3.1",
   userInterfaceStyle: "automatic",
   backgroundColor: "#080D14",
   icon: "./assets/icon.png",
   android: {
     package: "com.umtennis.mobile",
-    versionCode: 5,
+    versionCode: 6,
     adaptiveIcon: {
       foregroundImage: "./assets/mark.png",
       backgroundColor: "#080D14",
