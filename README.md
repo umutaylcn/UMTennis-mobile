@@ -6,6 +6,10 @@ React Native 0.88, Expo SDK 58 ve TypeScript ile iOS ve Android uygulaması. Kod
 
 ## Görünüm ve maç analizi · 1.1.1
 
+| Açık tema | Koyu tema |
+|---|---|
+| ![Açık tema](screenshots/v111-light-comparison.png) | ![Koyu tema](screenshots/v111-dark-comparison.png) |
+
 Ayarlar ekranında Sistem, Açık veya Koyu seçilebilir. İlk açılışta cihazın görünümü izlenir. Tercih, dil ve favorilerle birlikte cihazda tutulur.
 
 Maç analizinde sıralar # ile gösterilir. ATP, genel Elo ve zemin Elo sıralamasında küçük sayı öndedir. Puanlarda ve kazanılan maç sayılarında uzun çubuk yüksek değeri, yüzdelerde tam uzunluk %100'ü ifade eder. Avantajlı değer yeşil renkle vurgulanır. Çift hatada daha az hata avantajlıdır. Eşitlikte veya eksik veride iki taraf da nötr görünür. Ekran okuyucu avantajı sesli bildirir.

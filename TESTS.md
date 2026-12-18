@@ -1,5 +1,22 @@
 # UMTennis mobil doğrulama raporu
 
+## 1.1.1 · Yıldızlar ve maç istatistikleri
+
+18 Aralık 2026'da Android 14 emülatöründe 1.1.0 üzerine kuruldu. Favori oyuncu ve kayıtlı maç korundu. 390 × 844 çözünürlükte Federer–Nadal analizi açıkken sistem teması değiştirildi. İki temada da seçili yıldız parlak yeşil, maç kalitesi yıldızı altın rengiyle gösterildi. Açık zeminde yıldızlara koyu bir kenar çizgisi eklendi.
+
+Sıralama, puan, H2H ve servis istatistiklerinde onay işareti ve açıklama satırı kaldırıldı. Avantajlı sayı yeşil, eşit ATP sıraları nötr kaldı. Ekran okuyucu için avantaj bilgisi erişilebilirlik etiketinde korundu. Ekran okuyucuyla sesli doğrulama yapılmadı.
+
+| Görünüm | Açık | Koyu |
+|---|---|---|
+| Maç ve favori yıldızları | [Görsel](screenshots/v111-light-stars.png) | [Görsel](screenshots/v111-dark-stars.png) |
+| Karşılaştırma | [Görsel](screenshots/v111-light-comparison.png) | [Görsel](screenshots/v111-dark-comparison.png) |
+
+[Form ve servis istatistikleri](screenshots/v111-career.png)
+
+TypeScript ve ESLint başarılı. 13/13 test geçti. Canlı veri kontrolünde 411 tahminin 267'si doğru (%64,96). Android ve iOS Expo paketlemesi tamamlandı. Android test APK'sının v2 imzası ve 209 portrenin dosya bütünlüğü doğrulandı. Emülatör ilk açılırken Android sistem arayüzü yanıt süresi uyarısı verdi. Sistem açıldıktan sonra kontroller tamamlandı. Fiziksel cihaz ve iOS simülatörü kullanılmadı.
+
+APK SHA-256 değeri 38bb1c4b8da54d08e5612c7c9b7738bab9bca6bb4b95d157c91ed37b2ba1cb75.
+
 ## 1.1.0 · Görünüm, karşılaştırmalar ve portreler
 
 18 Aralık 2026 tarihinde Windows üzerinde çalışıldı. Arşivdeki 404 aktif oyuncunun 192'si için portre pakete dahil. Genel Elo sıralamasının ilk 100 oyuncusu bu grubun içinde. 209 dosya, farklı dönemlerde çekilmiş fotoğrafları ve güncel listede bulunmayan tarihsel oyuncuları da içerir.
