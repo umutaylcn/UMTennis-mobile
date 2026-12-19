@@ -102,6 +102,14 @@ On Windows, run the build script from the repository root in PowerShell.
 
 The script generates the Android project if needed and applies the Windows build path settings. It writes an ARM64 and x86_64 APK to `artifacts/UMTennis-test.apk`. The APK runs without Metro and uses a development signing key for local testing only.
 
+### Offline fixture demo
+
+Run `./scripts/test-apk.ps1 -Demo` on Windows to build `artifacts/UMTennis-demo.apk`. Install **UMTennis Demo** alongside the regular app. The demo has its own storage and opens directly on 12 sample matches. Dates advance at midnight UTC so the schedule stays usable.
+
+Try **Grass + R32** for a half-star match, **Hard + F** for a five-star final, or **Clay + QF** for two quarterfinals. The schedule also covers group matches (RR), unknown start times and matches with no previous meetings. Tap any card to inspect the comparison.
+
+All match details marked **DEMO** are fictional, including ranks, probabilities and player statistics. The regular build excludes the fixture module. Results, rankings and accuracy still use their usual sources in both apps.
+
 ## Tests
 
 ```bash

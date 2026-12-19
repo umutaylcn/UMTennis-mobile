@@ -1,7 +1,10 @@
 # Build an installable local APK with the Expo template's development signing key.
+param([switch]$Demo)
 $ErrorActionPreference = 'Stop'
+$previousDemo = $env:UMTENNIS_DEMO
 Push-Location (Split-Path -Parent $PSScriptRoot)
 try {
+    $env:UMTENNIS_DEMO = if ($Demo) { '1' } else { '0' }
     if (-not $env:ANDROID_HOME) { $env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk" }
     if (-not $env:JAVA_HOME -and (Test-Path 'C:\Program Files\Android\Android Studio\jbr')) {
         $env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr'
@@ -23,7 +26,11 @@ try {
         if ($LASTEXITCODE) { throw 'Android build failed' }
     } finally { Pop-Location }
     New-Item -ItemType Directory -Force artifacts | Out-Null
-    Copy-Item android/app/build/outputs/apk/release/app-release.apk artifacts/UMTennis-test.apk
-    Get-FileHash artifacts/UMTennis-test.apk -Algorithm SHA256
-} finally { Pop-Location }
+    $apk = if ($Demo) { 'artifacts/UMTennis-demo.apk' } else { 'artifacts/UMTennis-test.apk' }
+    Copy-Item android/app/build/outputs/apk/release/app-release.apk $apk
+    Get-FileHash $apk -Algorithm SHA256
+} finally {
+    $env:UMTENNIS_DEMO = $previousDemo
+    Pop-Location
+}
 

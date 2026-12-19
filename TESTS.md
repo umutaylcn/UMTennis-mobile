@@ -1,5 +1,18 @@
 # UMTennis mobil doğrulama raporu
 
+## 1.4.0 · İsteğe bağlı test fikstürü
+
+19 Aralık 2026'da Android 14 emülatörüne (390 × 844) normal uygulamanın yanına UMTennis Demo kuruldu. Emülatör açılırken Android sistemi, Quickstep ve sistem arayüzü yanıt süresi uyarısı verdi. Uyarılar geçtikten sonra aşağıdaki kontroller tamamlandı.
+
+- [12 örnek maç](screenshots/demo-upcoming.png) açılışta göründü. [Filtreler](screenshots/demo-filters.png) temizlendiğinde tüm liste geri geldi.
+- [Çim ve R32](screenshots/demo-grass.png) tek maç getirdi. [0,5 yıldızlı maçın analizi](screenshots/demo-analysis.png) açıldı. [Toprak ve QF](screenshots/demo-clay.png) ile [sert kort ve RR](screenshots/demo-rr.png) ikişer maç getirdi.
+- [Sonuçlar](screenshots/demo-results.png) canlı arşivden 412 kayıt, 411 geçerli tahmin ve 267 doğru tahmin gösterdi. Örnek maçlar isabet oranına dahil edilmedi.
+- 24/24 birim testi, ESLint ve TypeScript kontrolleri geçti. Android test paketinin v2 imzası ve ayrı uygulama kimliği (`com.umtennis.mobile.demo`) doğrulandı. Normal APK'nın SHA-256 değeri değişmedi.
+
+Demo APK SHA-256
+
+    956f558f931de120900dfe6ca8fcb0df832085085f035e1b1edf2570b127d3e5
+
 ## 1.4.0 · Sekmeler ve kaydırma
 
 19 Aralık 2026'da Android 14 emülatöründe yerel test APK'sı ile kontrol edildi. Uygulama ortadaki Maçlar sekmesinde açıldı. Açık sekmeye tekrar dokununca beş ekranın tamamında listenin başına dönüldü.

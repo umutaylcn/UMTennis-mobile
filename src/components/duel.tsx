@@ -10,7 +10,7 @@ import { normalizeSearchText } from "../data/search";
 import { sides, remote, bundled } from "../data/portraits";
 import insets from "../data/portrait-insets.json";
 import historical from "../data/showroom-portraits.json";
-import { origin } from "../services/feed";
+import { demoSchedule, origin } from "../services/feed";
 import { portraitKeys, portraitSources } from "../utils/portraits";
 import { useTheme, font, ThemeContext, themes } from "../theme";
 import { useT } from "../i18n";
@@ -349,7 +349,14 @@ export function Duel({
           >
             {m.p1_season ? t.show.badge : t.start(m)}
           </Txt>
-          <View style={{ width: 68, alignItems: "flex-end" }}>
+          <View
+            style={[s.row, { width: 68, justifyContent: "flex-end", gap: 5 }]}
+          >
+            {demoSchedule && !m.p1_season && (
+              <Txt bold style={{ fontSize: 10, color: c.accent }}>
+                DEMO
+              </Txt>
+            )}
             {!detail && <ArrowUpRight size={17} color={c.accent} />}
           </View>
         </View>

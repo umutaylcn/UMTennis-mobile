@@ -21,5 +21,14 @@ if (process.platform === "win32") {
 }
 const { getDefaultConfig } = require("expo/metro-config");
 const config = getDefaultConfig(__dirname);
+// Only the opt-in demo build resolves the offline fixture module.
+if (process.env.UMTENNIS_DEMO === "1") {
+  config.resolver.resolveRequest = (context, name, platform) =>
+    context.resolveRequest(
+      context,
+      name === "./previewSchedule" ? "../../tests/previewSchedule" : name,
+      platform,
+    );
+}
 config.resolver.blockList = /[\\/]\.local[\\/]|[\\/]screenshots[\\/]/;
 module.exports = config;

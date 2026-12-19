@@ -4,6 +4,8 @@ import { focusManager, QueryClient, useQuery } from "@tanstack/react-query";
 import { File, Paths } from "expo-file-system";
 import { eloSchema, previousSchema, upcomingSchema } from "../schemas";
 import type { z } from "zod";
+import { previewSchedule } from "./previewSchedule";
+export const demoSchedule = !!previewSchedule;
 export const origin = "https://prediction.umtennis.workers.dev";
 export const client = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 300000, gcTime: 1800000 } },
@@ -55,11 +57,13 @@ async function load<K extends Key>(
   }
 }
 export function useFeed<K extends Key>(key: K, enabled = true) {
+  const preview = key === "upcoming" ? previewSchedule : undefined;
+  const sample = preview ? () => preview(Date.now()) as Data<K> : undefined;
   return useQuery<Data<K>>({
-    queryKey: [key],
+    queryKey: [preview ? "demo-upcoming" : key],
     enabled,
-    queryFn: ({ signal }) => load(key, signal),
-    initialData: () => (enabled ? read(key) : undefined),
+    queryFn: sample ?? (({ signal }) => load(key, signal)),
+    initialData: sample ?? (() => (enabled ? read(key) : undefined)),
     initialDataUpdatedAt: 0,
     staleTime: key === "upcoming" ? 0 : 300000,
     refetchInterval: key === "upcoming" ? 60000 : false,

@@ -24,7 +24,7 @@ import {
 import { Duel } from "@/components/duel";
 import { Filters } from "@/components/filters";
 import { useT } from "@/i18n";
-import { client, useFeed, useClock } from "@/services/feed";
+import { client, demoSchedule, useFeed, useClock } from "@/services/feed";
 import { useSettings } from "@/store";
 import { prime } from "@/schemas";
 import { stats, day, emptyFilter, filterMatches } from "@/utils/tennis";
@@ -207,7 +207,7 @@ export default function Matches() {
         {q.data &&
           (matches.length ? (
             <>
-              <Heading suffix={"ATP TOUR  /  " + list.length}>
+              <Heading suffix={(demoSchedule ? "DEMO" : "ATP TOUR") + "  /  " + list.length}>
                 {t.match.upcoming}
               </Heading>
               <Chips
@@ -244,7 +244,7 @@ export default function Matches() {
           ) : (
             <Calendar now={now} />
           ))}
-        {q.data && (
+        {q.data && !demoSchedule && (
           <Txt style={s.sub}>
             {t.updated} ·{" "}
             {t.date(q.data.generated_at_utc, {

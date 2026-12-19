@@ -3,6 +3,21 @@ allprojects { project ->
     // OneDrive reparse points cannot be snapshotted by Gradle. Always regenerate
     // the JS bundle on Windows so a stale bundle cannot end up in the APK.
     if (project.path == ":app" && System.getProperty("os.name").startsWith("Windows")) {
+        if (System.getenv("UMTENNIS_DEMO") == "1") {
+            project.pluginManager.withPlugin("com.android.application") {
+                project.androidComponents.finalizeDsl { dsl ->
+                    // Give the demo its own app storage, launcher name and link scheme.
+                    dsl.buildTypes.release.applicationIdSuffix = ".demo"
+                    def source = dsl.sourceSets.main.manifest.srcFile
+                    def demo = project.file("build/generated/umtennisDemo/AndroidManifest.xml")
+                    demo.parentFile.mkdirs()
+                    demo.setText(source.getText("UTF-8")
+                        .replace('android:label="@string/app_name"', 'android:label="UMTennis Demo"')
+                        .replace('android:scheme="umtennis"', 'android:scheme="umtennis-demo"'), "UTF-8")
+                    dsl.sourceSets.main.manifest.srcFile(demo)
+                }
+            }
+        }
         project.tasks.configureEach { task ->
             if (task.name == "createBundleReleaseJsAndAssets") {
                 task.doNotTrackState("OneDrive file placeholders in the React Native source tree")
