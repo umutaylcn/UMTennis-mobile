@@ -198,7 +198,13 @@ export default function Matches() {
     }
   }
   const matches = visibleUpcomingMatches(q.data?.matches ?? [], [], now);
-  const days = matchDays(matches, t.zone);
+  const filtered = filterMatches(matches, f, Object.keys(favorites));
+  // Keep the selected day reachable even when a new filter has no matches on it.
+  const filteredDays = matchDays(filtered, t.zone);
+  const days =
+    !filteredDays.length || (date && !filteredDays.includes(date))
+      ? matchDays(matches, t.zone)
+      : filteredDays;
   const ref = useRef<FlatList<Match>>(null);
   useScrollToTop(ref);
   const onScroll = useTabMotion();
@@ -206,7 +212,7 @@ export default function Matches() {
   const insets = useSafeAreaInsets();
   const rowHeight = fixtureHeight(height - insets.top - insets.bottom);
   const active = days.includes(date) ? date : "";
-  const list = filterMatches(matches, f, Object.keys(favorites))
+  const list = filtered
     .filter((m) => !active || day(m, t.zone) === active)
     .sort((a, b) => b.match_strength - a.match_strength);
   const updated =

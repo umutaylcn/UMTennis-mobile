@@ -1,13 +1,20 @@
-import { memo, useRef, type ComponentRef } from "react";
-import { ScrollView, View } from "react-native";
+import { memo, useRef, useContext, type ComponentRef } from "react";
+import {
+  ScrollView as NativeScrollView,
+  View,
+  useWindowDimensions,
+} from "react-native";
+import { ScrollView } from "react-native-gesture-handler";
+import { TabSwipe } from "./motion";
 import { LinearGradient } from "expo-linear-gradient";
 import { CalendarDays, Star, Clock } from "./icons";
 import { Txt, Tap, fill, useWidth } from "./ui";
 import { openMatch, Portrait } from "./duel";
+import { RoundBadge, RoundEdge } from "./round";
 import { font, useTheme } from "../theme";
 import { useT } from "../i18n";
 import type { Prediction } from "../schemas";
-import { shortName } from "../utils/schedule";
+import { dayOffset, shortName, stackNames } from "../utils/schedule";
 
 export function DayRail({
   days,
@@ -20,10 +27,43 @@ export function DayRail({
 }) {
   const t = useT();
   const { s, c } = useTheme();
-  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const scroll = useRef<ComponentRef<typeof NativeScrollView>>(null);
+  const tabSwipe = useContext(TabSwipe);
   const width = useWidth() + 10;
+  if (days.length === 1) {
+    const d = days[0],
+      pending = d === "tba";
+    const Icon = pending ? Clock : CalendarDays;
+    return (
+      <View
+        style={[
+          s.row,
+          {
+            backgroundColor: c.panel,
+            borderRadius: 14,
+            minHeight: 44,
+            paddingHorizontal: 14,
+            gap: 12,
+          },
+        ]}
+      >
+        <Icon size={19} color={c.accent} />
+        <View style={{ width: 1, height: 19, backgroundColor: c.line }} />
+        <Txt bold style={{ fontSize: 14, flex: 1, color: c.ink }}>
+          {pending
+            ? t.noTime
+            : t.date(
+                d,
+                { weekday: "long", month: "long", year: "numeric" },
+                true,
+              )}
+        </Txt>
+      </View>
+    );
+  }
   const slots = Math.max(1, Math.floor((width - 56) / 47));
   const slot = Math.min(74, (width - 56) / Math.min(days.length, slots));
+  const offset = (index: number) => dayOffset(days.length, slots, index) * slot;
   const allColor = value ? c.muted : c.accent;
   return (
     <View
@@ -75,6 +115,15 @@ export function DayRail({
       </Tap>
       <View style={{ height: 32, width: 1, backgroundColor: c.line }} />
       <ScrollView
+        key={days.join("|") + ":" + slots}
+        block={tabSwipe}
+        onContentSizeChange={() => {
+          // A filter can remove dates to the left of the current scroll offset.
+          scroll.current?.scrollTo({
+            x: offset(days.indexOf(value)),
+            animated: false,
+          });
+        }}
         horizontal
         ref={scroll}
         showsHorizontalScrollIndicator={false}
@@ -112,9 +161,7 @@ export function DayRail({
                     )
               }
               onPress={() => {
-                scroll.current?.scrollTo({
-                  x: Math.max(0, (i + 0.5) * slot - (width - 56) / 2),
-                });
+                scroll.current?.scrollTo({ x: offset(i) });
                 onChange(d);
               }}
               style={{ width: slot, paddingHorizontal: 3 }}
@@ -199,6 +246,14 @@ export const Fixture = memo(function Fixture({
     { name: m.p1_name, rank: m.p1_rank, id: m.p1_id, p: m.p1_win_probability },
     { name: m.p2_name, rank: m.p2_rank, id: m.p2_id, p: m.p2_win_probability },
   ];
+  const { fontScale } = useWindowDimensions();
+  const nameSize = width < 330 ? 17 : 19;
+  const labels = players.map((p) => shortName(p.name));
+  const stacked = stackNames(
+    labels,
+    nameSize * Math.min(fontScale, 1.6),
+    width - 2 * wing,
+  );
   const score = t.num(m.match_strength, 1);
   const round = t.label(m.round);
   const label = [
@@ -247,22 +302,12 @@ export const Fixture = memo(function Fixture({
               start={{ x: right ? 1 : 0, y: 1 }}
               end={{ x: right ? 0 : 1, y: 0.6 }}
             />
-            <View
-              style={{
-                position: "absolute",
-                width: wing * 1.3,
-                top: 5,
-                bottom: -4,
-                ...(right ? { right: -wing * 0.18 } : { left: -wing * 0.18 }),
-              }}
-            >
-              <Portrait
-                name={p.name}
-                id={p.id}
-                side={right ? "right" : "left"}
-                zoom={1.56}
-              />
-            </View>
+            <Portrait
+              name={p.name}
+              id={p.id}
+              side={right ? "right" : "left"}
+              fixtureHeight={height}
+            />
             <LinearGradient
               style={fill}
               colors={[c.panel + "00", c.panel + "00", c.panel]}
@@ -304,33 +349,35 @@ export const Fixture = memo(function Fixture({
           >
             {m.tournament_name}
           </Txt>
-          <Txt bold muted style={{ fontSize: 11 }}>
-            · {round}
-          </Txt>
+          <RoundBadge round={m.round} />
           <View style={s.grow} />
           <Star size={13} color={c.ratingFill} fill={c.ratingFill} />
           <Txt bold style={{ fontSize: 11 }}>
             {score}
           </Txt>
         </View>
-        <View style={[s.between, { gap: 6 }]}>
+        <View style={stacked ? undefined : [s.between, { gap: 8 }]}>
           {players.map((p, i) => (
             <View
               key={p.name}
-              style={[s.grow, { alignItems: i ? "flex-end" : "flex-start" }]}
+              style={{
+                flexShrink: 1,
+                flexDirection: stacked ? (i ? "row-reverse" : "row") : "column",
+                alignItems: stacked ? "center" : i ? "flex-end" : "flex-start",
+                gap: stacked ? 7 : 0,
+              }}
             >
               <Txt
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                minimumFontScale={0.75}
                 style={{
+                  flexShrink: 1,
                   fontFamily: font.title,
                   textTransform: "uppercase",
-                  fontSize: width < 330 ? 17 : 19,
-                  lineHeight: compact ? 20 : 22,
+                  textAlign: i ? "right" : "left",
+                  fontSize: nameSize,
+                  lineHeight: compact || stacked ? 20 : 22,
                 }}
               >
-                {shortName(p.name)}
+                {labels[i]}
               </Txt>
               <Txt
                 bold
@@ -386,6 +433,7 @@ export const Fixture = memo(function Fixture({
           </Txt>
         </View>
       </View>
+      <RoundEdge round={m.round} radius={15} />
     </Tap>
   );
 });

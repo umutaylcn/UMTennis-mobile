@@ -1,5 +1,23 @@
 import { normalizeSearchText } from "../data/search";
 
+// Each bundled photo is measured with contain fit on a 100 × 100 square.
+// The three coordinates mark horizontal focus, crown and head height.
+export function fixtureCrop(
+  [focus, crown, head]: number[],
+  rowHeight: number,
+  mirrored: boolean,
+) {
+  const size = (rowHeight * 25) / head;
+  const x = mirrored ? 100 - focus : focus;
+  return {
+    width: size,
+    height: size,
+    top: rowHeight * 0.08 - (size * crown) / 100,
+    left: "50%" as const,
+    marginLeft: -(size * x) / 100,
+  };
+}
+
 export function portraitKeys(
   name: string,
   season: number | undefined,

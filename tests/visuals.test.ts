@@ -3,7 +3,12 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import sharp from "sharp";
 import { compare } from "../src/utils/comparison";
-import { portraitKeys, portraitSources } from "../src/utils/portraits";
+import {
+  fixtureCrop,
+  portraitKeys,
+  portraitSources,
+} from "../src/utils/portraits";
+import focus from "../src/data/fixture-focus.json";
 import { lightColors, darkColors, resolveMode } from "../src/theme/colors";
 import insets from "../src/data/portrait-insets.json";
 import historical from "../src/data/showroom-portraits.json";
@@ -104,6 +109,10 @@ test("All bundled portraits decode to nonempty images and all nine duels have bo
   const map = new Map(entries.map(([, key, file]) => [key, file]));
   assert.ok(map.size >= 209);
   assert.deepEqual(new Set(map.values()), new Set(files));
+  assert.deepEqual(
+    new Set(Object.keys(focus).map((k) => map.get(k))),
+    new Set(files),
+  );
   for (const m of prime) {
     for (const [name, season] of [
       [m.p1_name, m.p1_season],
@@ -149,6 +158,32 @@ test("All bundled portraits decode to nonempty images and all nine duels have bo
       .map(([key, file]) => [key, top.get(file)]),
   );
   assert.deepEqual(insets, expected);
+});
+
+test("Fixture framing keeps the head inside both edges for every local portrait", () => {
+  for (const [key, anchor] of Object.entries(focus)) {
+    const [center, crown, head] = anchor;
+    assert.ok(
+      center > 0 &&
+        center < 100 &&
+        crown >= 0 &&
+        head > 0 &&
+        crown + head <= 100,
+      key,
+    );
+    for (const height of [85, 100, 110]) {
+      for (const flipped of [true, false]) {
+        const crop = fixtureCrop(anchor, height, flipped);
+        const x =
+          crop.marginLeft +
+          (crop.width * (flipped ? 100 - center : center)) / 100;
+        const top = crop.top + (crop.height * crown) / 100;
+        const bottom = top + (crop.height * head) / 100;
+        assert.ok(Math.abs(x) < 0.01, key);
+        assert.ok(top >= height * 0.07 && bottom <= height * 0.34, key);
+      }
+    }
+  }
 });
 
 test("Stars keep their bright fill in both themes without lightening text", () => {

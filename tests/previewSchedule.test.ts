@@ -4,12 +4,50 @@ import test from "node:test";
 import { normalizeSearchText } from "../src/data/search";
 import { visibleUpcomingMatches } from "../src/data/upcoming-filter";
 import { previewSchedule as production } from "../src/services/previewSchedule";
-import { matchDays, shortName, fixtureHeight } from "../src/utils/schedule";
+import {
+  matchDays,
+  shortName,
+  fixtureHeight,
+  dayOffset,
+  stackNames,
+} from "../src/utils/schedule";
 import { day, emptyFilter, filterMatches } from "../src/utils/tennis";
 import { previewSchedule } from "./previewSchedule";
 
 const now = Date.parse("2026-12-31T23:59:59Z");
 const { matches, predictions } = previewSchedule(now);
+
+test("A shorter filtered calendar resets the scroll offset to show all dates", () => {
+  assert.equal(dayOffset(8, 6, 7), 2);
+  assert.equal(dayOffset(4, 6, 3), 0);
+  assert.equal(dayOffset(8, 6, -1), 0);
+  assert.equal(dayOffset(10, 5, 6), 4);
+});
+
+test("Compact match cards share the name row or stack long names at the same size", () => {
+  assert.equal(stackNames(["J. Sinner", "C. Alcaraz"], 19, 198), false);
+  assert.equal(stackNames(["B. Nakashima", "J. Lehecka"], 19, 216), false);
+  assert.equal(
+    stackNames(["F. Auger-Aliassime", "K. Khachanov"], 19, 216),
+    true,
+  );
+  assert.equal(
+    stackNames(["F. Auger-Aliassime", "K. Khachanov"], 19, 390),
+    false,
+  );
+  assert.equal(stackNames(["J. Sinner", "C. Alcaraz"], 19 * 1.6, 198), true);
+});
+
+test("A tournament filter can reduce the rail to a single date or an unscheduled group", () => {
+  const days = (tournament: string) =>
+    matchDays(
+      filterMatches(matches, { ...emptyFilter, tournaments: [tournament] }, []),
+      "Europe/Istanbul",
+    );
+  assert.deepEqual(days("Rotterdam"), ["2027-01-01"]);
+  assert.deepEqual(days("Basel"), ["tba"]);
+  assert.equal(days("Roland Garros").length, 2);
+});
 
 test("Only the demo has fixtures, with a complete analysis and local portraits", async () => {
   assert.equal(production, undefined);

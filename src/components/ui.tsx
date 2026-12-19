@@ -11,7 +11,6 @@ import {
   Pressable,
   StyleSheet,
   ScrollView,
-  TextInput,
   RefreshControl,
   useWindowDimensions,
   type TextProps,
@@ -21,7 +20,11 @@ import {
 } from "react-native";
 import { Image } from "expo-image";
 import { router, useScrollToTop } from "expo-router";
-import { BarMotion, useTabMotion } from "./motion";
+import { BarMotion, TabSwipe, useTabMotion } from "./motion";
+import {
+  ScrollView as GestureScrollView,
+  TextInput,
+} from "react-native-gesture-handler";
 import {
   ChevronLeft,
   Settings2,
@@ -450,6 +453,7 @@ export function Chips({
 }) {
   const { c, s } = useTheme();
 
+  const tabSwipe = useContext(TabSwipe);
   const selected = (k: string) =>
     Array.isArray(value)
       ? k
@@ -457,7 +461,8 @@ export function Chips({
         : value.length === 0
       : k === value;
   return (
-    <ScrollView
+    <GestureScrollView
+      block={tabSwipe}
       horizontal
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={{ gap: 7 }}
@@ -488,7 +493,7 @@ export function Chips({
           </View>
         </Tap>
       ))}
-    </ScrollView>
+    </GestureScrollView>
   );
 }
 export function SearchBox({
@@ -506,6 +511,7 @@ export function SearchBox({
 }) {
   const { c, s } = useTheme();
 
+  const tabSwipe = useContext(TabSwipe);
   const t = useT();
   return (
     <View
@@ -522,6 +528,7 @@ export function SearchBox({
     >
       <Search size={18} color={c.muted} />
       <TextInput
+        block={tabSwipe}
         autoFocus={autoFocus}
         accessibilityLabel={placeholder}
         placeholder={placeholder}

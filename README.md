@@ -12,7 +12,7 @@
 
 Compare two players before an ATP match, then check the original prediction against the result.
 
-- **Matches** — Swipe across the calendar to select a match day. Each row shows both portraits, ATP rankings, win probabilities, tournament, round, surface, time and match quality. Tap a row for the full comparison. Use the magnifier to search for a player or tournament and the sliders to filter. When the schedule is empty, the app shows the next tournaments on the calendar.
+- **Matches** — Swipe across the calendar to select a match day. When only one date remains, the calendar becomes a simple date label. Each row shows both portraits, ATP rankings, win probabilities, tournament, round, surface, time and match quality. Tap a row for the full comparison. Use the magnifier to search for a player or tournament and the sliders to filter. When the schedule is empty, the app shows the next tournaments on the calendar.
 - **Results** — Review pre-match probabilities, set totals, and prediction accuracy. Tap a tournament heading to collapse or expand its matches.
 - **Showroom** — Explore nine hypothetical matchups between players from selected seasons. These matches stay separate from the live schedule and accuracy calculations.
 - **Rankings** — Compare current, season-end, and all-time peak Elo ratings across hard, clay, and grass courts. Open a player profile to see how their ratings changed over time.
@@ -22,9 +22,11 @@ The app supports English, Turkish, French, Spanish, German, and Italian, with 19
 
 ## Navigation
 
-The app opens on **Matches** in the center of the tab bar. From left to right, the tabs are Showroom, Results, Matches, Rankings, and Model. Switch tabs to keep your place, or tap the active tab again to return to the top with your search and filters intact.
+The app opens on **Matches** in the center of the tab bar. From left to right, the tabs are Showroom, Results, Matches, Rankings, and Model. Swipe left for the next tab or right for the previous one. The calendar and horizontal filters scroll independently. Switch tabs to keep your place, or tap the active tab again to return to the top with your search and filters intact.
 
 Scroll down to make more room for the list. The header shows the current section and the tab bar keeps all five labels visible. Scroll back up to expand both bars. With Reduce Motion enabled, both bars stay expanded.
+
+Gold with a trophy marks the final, silver marks semifinals, and bronze marks quarterfinals. The round label remains visible alongside the color.
 
 ## Match analysis
 
@@ -148,7 +150,7 @@ screenshots/      Android emulator captures
 
 The [MIT License](licenses/UMTennis.txt) covers the project source code. Historical ATP data comes from [Jeff Sackmann](https://github.com/JeffSackmann/tennis_atp) through the [Aneeshers archive](https://github.com/Aneeshers/tennis-sackmann-archive). The datasets retain their original license, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 
-The app includes 209 player portraits for offline use. It tries a season-specific portrait first, then the player's standard portrait and available remote images. If no image loads, the app displays the player's initials. A Showroom season refers to the player's statistics and may differ from the year of the photograph.
+The app includes 209 player portraits for offline use. The compact match list frames each photo using its own focal point. Long names keep the same text size and move to separate lines with their respective probabilities when needed. It tries a season-specific portrait first, then the player's standard portrait and available remote images. If no image loads, the app displays the player's initials. A Showroom season refers to the player's statistics and may differ from the year of the photograph.
 
 Player images belong to their respective rights holders. Review the [portrait sources](PLAYER_PHOTO_SOURCES.md), [additional photo credits](PHOTO_CREDITS.md), and [artwork notes](ART.md) before any store release.
 

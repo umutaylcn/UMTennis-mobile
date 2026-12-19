@@ -9,13 +9,15 @@ import type { Prediction } from "../schemas";
 import { normalizeSearchText } from "../data/search";
 import { sides, remote, bundled } from "../data/portraits";
 import insets from "../data/portrait-insets.json";
+import focus from "../data/fixture-focus.json";
 import historical from "../data/showroom-portraits.json";
 import { demoSchedule, origin } from "../services/feed";
-import { portraitKeys, portraitSources } from "../utils/portraits";
+import { fixtureCrop, portraitKeys, portraitSources } from "../utils/portraits";
 import { useTheme, font, ThemeContext, themes } from "../theme";
 import { useT } from "../i18n";
 import { Tap, Txt, fill, Tag, Surface, useWidth } from "./ui";
 import { identity } from "../utils/tennis";
+import { RoundBadge, RoundEdge } from "./round";
 const courts: Record<string, number> = {
   Hard: require("../../assets/hard.webp"),
   Clay: require("../../assets/clay.webp"),
@@ -27,6 +29,9 @@ const archive = Object.keys(historical);
 const topInsets = new Map(
   Object.entries(insets).map(([key, percent]) => [bundled[key], percent / 100]),
 );
+const fixtureFocus = new Map(
+  Object.entries(focus).map(([key, coords]) => [bundled[key], coords]),
+);
 
 export function Portrait({
   name,
@@ -34,12 +39,14 @@ export function Portrait({
   id,
   side = "left",
   zoom = 1.55,
+  fixtureHeight,
 }: {
   name: string;
   season?: number;
   id?: number | null;
   side?: string;
   zoom?: number;
+  fixtureHeight?: number;
 }) {
   const slug = normalizeSearchText(name);
   const keys = portraitKeys(name, season, archive);
@@ -69,13 +76,16 @@ export function Portrait({
             justifyContent: "center",
             backgroundColor: c.raised,
             borderRadius: 50,
-            width: 65,
-            height: 65,
+            width: fixtureHeight ? 42 : 65,
+            height: fixtureHeight ? 42 : 65,
             borderWidth: 1,
             borderColor: c.line,
           }}
         >
-          <Txt bold style={{ color: c.muted, fontSize: 21 }}>
+          <Txt
+            bold
+            style={{ color: c.muted, fontSize: fixtureHeight ? 15 : 21 }}
+          >
             {initials}
           </Txt>
         </View>
@@ -90,6 +100,9 @@ export function Portrait({
         ? { top: -54, left: -27, height: 188 }
         : undefined;
   const inset = typeof source === "number" ? topInsets.get(source) : undefined;
+  const mirrored = !!home && side !== home;
+  const target =
+    typeof source === "number" ? fixtureFocus.get(source) : undefined;
   // Anchor wide action shots to the baseline. Limit visible height to 94%
   // so even photographs with more than half of the frame empty fit the card.
   const height = serve
@@ -107,27 +120,37 @@ export function Portrait({
       accessibilityLabel={name}
       accessible={false}
       contentFit="contain"
-      contentPosition={inset ? "bottom center" : "top center"}
+      contentPosition={
+        fixtureHeight && target
+          ? "center"
+          : inset
+            ? "bottom center"
+            : "top center"
+      }
       cachePolicy="memory-disk"
       onError={() => fail((old) => new Set([...old, source]))}
       style={{
         position: "absolute",
-        top: serve
-          ? ((serve.top + "%") as `${number}%`)
-          : inset
-            ? undefined
-            : season && slug === "rafael nadal"
-              ? "-5%"
-              : "1%",
-        bottom: inset ? 0 : undefined,
-        left: serve
-          ? ((serve.left + "%") as `${number}%`)
-          : inset
-            ? "-4%"
-            : "-10%",
-        width: serve ? "138%" : inset ? "108%" : "120%",
-        height: (height * 100 + "%") as `${number}%`,
-        transform: [{ scaleX: home && side !== home ? -1 : 1 }],
+        ...(fixtureHeight && target
+          ? fixtureCrop(target, fixtureHeight, mirrored)
+          : {
+              top: serve
+                ? ((serve.top + "%") as `${number}%`)
+                : inset
+                  ? undefined
+                  : season && slug === "rafael nadal"
+                    ? "-5%"
+                    : "1%",
+              bottom: inset ? 0 : undefined,
+              left: serve
+                ? ((serve.left + "%") as `${number}%`)
+                : inset
+                  ? "-4%"
+                  : "-10%",
+              width: serve ? "138%" : inset ? "108%" : "120%",
+              height: (height * 100 + "%") as `${number}%`,
+            }),
+        transform: [{ scaleX: mirrored ? -1 : 1 }],
       }}
     />
   );
@@ -203,9 +226,16 @@ export function Duel({
             colors={["#050E1AE6", "#050E1A88", "#050E1A00"]}
           />
           <View style={[s.between, { paddingHorizontal: 14, paddingTop: 13 }]}>
-            <Txt bold numberOfLines={1} style={{ flex: 1, fontSize: 12 }}>
-              {m.tournament_name} · {t.label(m.round)}
-            </Txt>
+            <View style={[s.row, s.grow, { gap: 6 }]}>
+              <Txt
+                bold
+                numberOfLines={1}
+                style={{ flexShrink: 1, fontSize: 12 }}
+              >
+                {m.tournament_name}
+              </Txt>
+              <RoundBadge round={m.round} />
+            </View>
             <Surface name={m.surface} />
           </View>
 
@@ -361,6 +391,7 @@ export function Duel({
           </View>
         </View>
       </View>
+      <RoundEdge round={m.round} radius={20} />
     </View>
   );
   return detail ? body : <Tap onPress={() => openMatch(m)}>{body}</Tap>;

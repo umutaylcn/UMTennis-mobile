@@ -1,5 +1,15 @@
 # UMTennis mobil doğrulama raporu
 
+## 1.4.0 · Portreler, tur rozetleri ve sekme geçişleri
+
+19 Aralık 2026'da Android 14 emülatöründe 360 × 800 ve 390 × 844 boyutlarında kontrol edildi. Emülatörde Android sistem arayüzü yanıt süresi uyarısı verdi. Sistem toparlandıktan sonra testler sürdürüldü.
+
+- Yaklaşan maç kartları için 209 yerel fotoğrafın her birine kadraj tanımlandı. [Rotterdam](screenshots/tour-rotterdam.png) aramasında Khachanov ve Nakashima, [Stuttgart](screenshots/tour-stuttgart.png) aramasında Griekspoor kontrol edildi. İsimler aynı yazı boyutunda kaldı. İki uzun isim gerektiğinde yüzdeleriyle ayrı satırlara geçti.
+- Web projesinin Git geçmişindeki 65 farklı fikstür sürümünden 63'ünde görünür maç vardı. Güncelleme anında mevcut görünürlük kuralları ve İstanbul saati esas alındığında 26 sürüm bir gün, 34 sürüm iki gün, 3 sürüm üç gün içeriyordu. Tek tarih kaldığında kaydırma alanı sade bir tarih satırına dönüyor.
+- [Maçlar](screenshots/tour-dark.png), [Sonuçlar](screenshots/tour-results.png) ve [Düellolar](screenshots/tour-showroom.png) ekranlarında tur rozetleri kontrol edildi. [Final, çeyrek final ve yarı final](screenshots/tour-rounds.png) birlikte filtrelendi. [Kompakt ekranda](screenshots/tour-360.png) beş maç görünür kaldı.
+- Beş sekme arasında iki yönde geçiş, maç takvimini kaydırma, sıralama yıllarını kaydırma ve birden fazla tur seçimi denendi. Takvim filtreyle kısaldığında yatay konumun yeniden hesaplanması için bir test eklendi.
+- 31 birim testi ile TypeScript ve ESLint kontrolleri geçti. Android test paketleri mevcut yerel Android derlemesi ve güncel Hermes paketiyle hazırlandı. Fiziksel telefon ve iOS denemesi yapılmadı.
+
 ## 1.4.0 · Maç takvimi ve kompakt liste
 
 19 Aralık 2026'da Android 14 emülatöründe varsayılan yazı boyutuyla denendi. İlk açılışta Android sistem arayüzü ve Quickstep yanıt süresi uyarısı verdi. Sistem toparlandıktan sonra testler tamamlandı.

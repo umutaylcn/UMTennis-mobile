@@ -22,6 +22,7 @@ import {
 } from "@/utils/results";
 import { Frame, Txt, Tap, Status } from "@/components/ui";
 import { Filters } from "@/components/filters";
+import { RoundBadge } from "@/components/round";
 import type { Result } from "@/schemas";
 
 type Verdict = ReturnType<typeof sideStats>["verdict"];
@@ -250,17 +251,24 @@ const Row = memo(function Row({
                 <Txt muted style={{ fontSize: 11 }}>
                   {time}
                 </Txt>
-                <Txt
-                  bold
-                  style={{
-                    fontSize: 10,
-                    color: status ? c.clay : c.muted,
-                    textAlign: "center",
-                  }}
-                >
-                  {round}
-                  {status ? " · " + status : ""}
-                </Txt>
+                {status ? (
+                  <Txt
+                    bold
+                    style={{
+                      fontSize: 10,
+                      color: c.clay,
+                      textAlign: "center",
+                    }}
+                  >
+                    {round} · {status}
+                  </Txt>
+                ) : (
+                  <RoundBadge
+                    small
+                    round={m.round}
+                    verified={m.round_verified_after_match}
+                  />
+                )}
               </View>
             )}
             <View

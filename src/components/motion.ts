@@ -7,6 +7,9 @@ import {
   type SharedValue,
 } from "react-native-reanimated";
 import { initialScroll, updateScroll } from "@/utils/scroll";
+import type { PanGesture } from "react-native-gesture-handler";
+
+export const TabSwipe = createContext<PanGesture | undefined>(undefined);
 
 export const BarMotion = createContext<SharedValue<number> | null>(null);
 
