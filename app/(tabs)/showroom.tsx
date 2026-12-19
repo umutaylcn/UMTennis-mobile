@@ -1,3 +1,6 @@
+import { useRef } from "react";
+import { useScrollToTop } from "expo-router";
+import { useTabMotion } from "@/components/motion";
 import { FlatList, View } from "react-native";
 import { useT } from "@/i18n";
 import { prime } from "@/schemas";
@@ -8,9 +11,15 @@ export default function Showroom() {
   const { s } = useTheme();
 
   const t = useT();
+  const ref = useRef<FlatList<(typeof prime)[number]>>(null);
+  useScrollToTop(ref);
+  const onScroll = useTabMotion();
   return (
-    <Frame>
+    <Frame section={t.labels.showroom}>
       <FlatList
+        ref={ref}
+        onScroll={onScroll}
+        scrollEventThrottle={32}
         data={prime}
         initialNumToRender={3}
         showsVerticalScrollIndicator={false}

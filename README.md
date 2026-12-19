@@ -6,7 +6,7 @@
 
 | Tournament calendar | Showroom | Previous matches |
 | --- | --- | --- |
-| ![Upcoming ATP tournaments](screenshots/v130-home-en.png) | ![Sinner and Alcaraz in a hypothetical matchup](screenshots/v130-small.png) | ![Results filtered by tournament and round](screenshots/v130-filter-small.png) |
+| ![Upcoming ATP tournaments](screenshots/v140-light-en.png) | ![Federer and Nadal in a hypothetical Wimbledon final](screenshots/v140-showroom-en.png) | ![Model probabilities, set totals and accuracy](screenshots/v140-results-en.png) |
 
 ## What it does
 
@@ -19,6 +19,12 @@ Compare two players before an ATP match, then check the original prediction agai
 - **Model** — Explore yearly accuracy, feature importance, calibration, and the trade-off between confidence and coverage.
 
 The app supports English, Turkish, French, Spanish, German, and Italian, with 19 time zone options including device time. It follows the system appearance by default. You can switch to light or dark mode in Settings. Favorites, saved matches, and preferences stay on the device.
+
+## Navigation
+
+The app opens on **Matches** in the center of the tab bar. From left to right, the tabs are Showroom, Results, Matches, Rankings, and Model. Switch tabs to keep your place, or tap the active tab again to return to the top with your search and filters intact.
+
+Scroll down to make more room for the list. The header shows the current section and the tab bar keeps all five labels visible. Scroll back up to expand both bars. With Reduce Motion enabled, both bars stay expanded.
 
 ## Match analysis
 

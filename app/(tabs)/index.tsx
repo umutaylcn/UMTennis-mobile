@@ -201,7 +201,7 @@ export default function Matches() {
     .filter((m) => !active || day(m, t.zone) === active)
     .sort((a, b) => b.match_strength - a.match_strength);
   return (
-    <Frame>
+    <Frame section={t.match.matches}>
       <Page refresh={refresh} refreshing={pulling}>
         <Status q={q} />
         {q.data &&

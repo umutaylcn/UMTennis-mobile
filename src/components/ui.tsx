@@ -1,4 +1,10 @@
-import { useEffect, type ReactNode } from "react";
+import {
+  useContext,
+  useRef,
+  useEffect,
+  type ComponentRef,
+  type ReactNode,
+} from "react";
 import {
   View,
   Text,
@@ -14,7 +20,8 @@ import {
   type ViewStyle,
 } from "react-native";
 import { Image } from "expo-image";
-import { router } from "expo-router";
+import { router, useScrollToTop } from "expo-router";
+import { BarMotion, useTabMotion } from "./motion";
 import {
   ChevronLeft,
   Settings2,
@@ -153,45 +160,53 @@ export function Favorite({ name }: { name: string }) {
     />
   );
 }
-export function NavigationGradient({
-  headerHeight,
-}: {
-  headerHeight?: number;
-}) {
+export function NavigationGradient({ header = false }: { header?: boolean }) {
   const { c } = useTheme();
   return (
     <LinearGradient
       pointerEvents="none"
       colors={c.nav}
-      start={{ x: 0, y: headerHeight ? 0 : 1 }}
-      end={{ x: 1, y: headerHeight ? 0.65 : 0.35 }}
-      style={
-        headerHeight
-          ? {
-              position: "absolute",
-              left: 0,
-              right: 0,
-              top: 0,
-              height: headerHeight,
-              borderBottomWidth: StyleSheet.hairlineWidth,
-              borderColor: c.line,
-            }
-          : StyleSheet.absoluteFill
-      }
+      start={{ x: 0, y: header ? 0 : 1 }}
+      end={{ x: 1, y: header ? 0.65 : 0.35 }}
+      style={StyleSheet.absoluteFill}
     />
   );
 }
 export function Frame({
+  section,
   title,
   action,
   children,
 }: {
+  section?: string;
   title?: string;
   action?: ReactNode;
   children: ReactNode;
 }) {
   const { c, s } = useTheme();
   const { top } = useSafeAreaInsets();
+  const compact = useContext(BarMotion);
+  const height = useAnimatedStyle(() => ({
+    height: 60 - 12 * (compact?.value ?? 0),
+  }));
+  const backdrop = useAnimatedStyle(() => ({
+    height: top + (title ? 54 : 60 - 12 * (compact?.value ?? 0)),
+  }));
+  const mark = useAnimatedStyle(() => ({
+    transform: [
+      { rotate: (compact?.value ?? 0) * -42 + "deg" },
+      { scale: 1 - 0.18 * (compact?.value ?? 0) },
+    ],
+  }));
+  const brand = useAnimatedStyle(() => ({
+    opacity: 1 - (compact?.value ?? 0),
+    transform: [{ translateY: -9 * (compact?.value ?? 0) }],
+  }));
+  const label = useAnimatedStyle(() => ({
+    opacity: compact?.value ?? 0,
+    transform: [{ translateY: 9 * (1 - (compact?.value ?? 0)) }],
+  }));
+  const localized = useHeadingText(section);
   const t = useT();
   return (
     <SafeAreaView
@@ -200,7 +215,22 @@ export function Frame({
       }
       style={s.page}
     >
-      <NavigationGradient headerHeight={top + (title ? 54 : 60)} />
+      <Animated.View
+        pointerEvents="none"
+        style={[
+          {
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            borderBottomWidth: StyleSheet.hairlineWidth,
+            borderColor: c.line,
+          },
+          backdrop,
+        ]}
+      >
+        <NavigationGradient header />
+      </Animated.View>
       <View
         style={{ width: "100%", maxWidth: 820, alignSelf: "center", flex: 1 }}
       >
@@ -219,37 +249,57 @@ export function Frame({
             <View style={{ minWidth: 44 }}>{action}</View>
           </View>
         ) : (
-          <View
-            style={[
-              s.between,
-              { paddingLeft: 18, paddingRight: 8, height: 60 },
-            ]}
+          <Animated.View
+            style={[s.between, { paddingLeft: 18, paddingRight: 8 }, height]}
           >
-            <View style={[s.row, { gap: 7 }]}>
-              <Image
-                source={require("../../assets/ball.png")}
-                style={{ width: 29, height: 29 }}
-              />
-              <Txt
-                maxFontSizeMultiplier={1.15}
-                style={{
-                  fontFamily: font.italic,
-                  fontSize: 27,
-                  letterSpacing: -0.5,
-                  paddingRight: 4,
-                }}
-              >
-                UM
-                <Txt
-                  style={{
-                    fontFamily: font.italic,
-                    fontSize: 27,
-                    color: c.accent,
-                  }}
+            <View
+              style={[s.row, s.grow, { gap: 7 }]}
+              accessible
+              accessibilityLabel={section ? "UMTennis, " + section : "UMTennis"}
+            >
+              <Animated.View style={mark}>
+                <Image
+                  source={require("../../assets/ball.png")}
+                  style={{ width: 29, height: 29 }}
+                />
+              </Animated.View>
+              <View style={[s.grow, { justifyContent: "center" }]}>
+                <Animated.View style={brand}>
+                  <Txt
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    maxFontSizeMultiplier={1.15}
+                    style={{
+                      fontFamily: font.italic,
+                      fontSize: 27,
+                      letterSpacing: -0.5,
+                      paddingRight: 4,
+                    }}
+                  >
+                    UM
+                    <Txt
+                      style={{
+                        fontFamily: font.italic,
+                        fontSize: 27,
+                        color: c.accent,
+                      }}
+                    >
+                      TENNIS
+                    </Txt>
+                  </Txt>
+                </Animated.View>
+                <Animated.View
+                  style={[{ position: "absolute", left: 0, right: 0 }, label]}
                 >
-                  TENNIS
-                </Txt>
-              </Txt>
+                  <Txt
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    style={[s.head, { fontSize: 23, lineHeight: 28 }]}
+                  >
+                    {localized}
+                  </Txt>
+                </Animated.View>
+              </View>
             </View>
             <View style={[s.row, { gap: 0 }]}>
               <IconButton
@@ -263,7 +313,7 @@ export function Frame({
                 onPress={() => router.push("/settings")}
               />
             </View>
-          </View>
+          </Animated.View>
         )}
         {children}
       </View>
@@ -283,8 +333,14 @@ export function Page({
 }) {
   const { c, s } = useTheme();
 
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  useScrollToTop(scrollRef);
+  const onScroll = useTabMotion();
   return (
     <ScrollView
+      ref={scrollRef}
+      onScroll={onScroll}
+      scrollEventThrottle={32}
       stickyHeaderIndices={stickyHeaderIndices}
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}

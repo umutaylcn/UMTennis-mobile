@@ -1,3 +1,4 @@
+import { useTabMotion } from "@/components/motion";
 import { useMemo, useState, useRef } from "react";
 import { View, FlatList } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
@@ -34,6 +35,7 @@ export default function Rankings() {
   );
   const listRef = useRef<FlatList<(typeof all)[number]>>(null);
   useScrollToTop(listRef);
+  const onScroll = useTabMotion();
   const podium = !query.trim() && all.length >= 3,
     peaks = period === "peaks";
   const columns = [
@@ -46,9 +48,11 @@ export default function Rankings() {
   const show = (name: string) =>
     router.push({ pathname: "/player/[name]", params: { name } });
   return (
-    <Frame>
+    <Frame section={t.labels.rankings}>
       <FlatList
         ref={listRef}
+        onScroll={onScroll}
+        scrollEventThrottle={32}
         keyboardShouldPersistTaps="handled"
         onRefresh={() => q.refetch()}
         refreshing={q.isRefetching}

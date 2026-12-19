@@ -1,4 +1,6 @@
-import { memo, useMemo, useState, useCallback } from "react";
+import { useScrollToTop } from "expo-router";
+import { useTabMotion } from "@/components/motion";
+import { useRef, memo, useMemo, useState, useCallback } from "react";
 import {
   View,
   SectionList,
@@ -406,6 +408,13 @@ export default function Results() {
     t = useT(),
     [f, set] = useState(emptyFilter),
     favs = useSettings((s) => s.favorites);
+  const ref = useRef<SectionList<Result, TournamentSection>>(null);
+  const scrollTarget = useRef({
+    scrollToTop: () =>
+      ref.current?.getScrollResponder()?.scrollTo({ y: 0, animated: true }),
+  });
+  useScrollToTop(scrollTarget);
+  const onScroll = useTabMotion();
   const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
   const toggle = useCallback(
     (key: string) =>
@@ -430,8 +439,11 @@ export default function Results() {
     [sections, collapsed],
   );
   return (
-    <Frame>
+    <Frame section={t.results}>
       <SectionList<Result, TournamentSection>
+        ref={ref}
+        onScroll={onScroll}
+        scrollEventThrottle={32}
         sections={visible}
         keyExtractor={(m) => String(m.match_id)}
         extraData={collapsed}

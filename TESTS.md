@@ -1,5 +1,27 @@
 # UMTennis mobil doğrulama raporu
 
+## 1.4.0 · Sekmeler ve kaydırma
+
+19 Aralık 2026'da Android 14 emülatöründe yerel test APK'sı ile kontrol edildi. Uygulama ortadaki Maçlar sekmesinde açıldı. Açık sekmeye tekrar dokununca beş ekranın tamamında listenin başına dönüldü.
+
+| Soldan sağa | Kaydırma sonrası | Tekrar dokununca |
+| --- | --- | --- |
+| Düellolar | [Sonraki eşleşmeler](screenshots/v140-showroom-down.png) | [İlk düello](screenshots/v140-showroom-top.png) |
+| Sonuçlar | [Turin araması](screenshots/v140-results-down.png) | [Arama ve 14 sonuç korundu](screenshots/v140-results-top.png) |
+| Maçlar | [Daralan çubuklar](screenshots/v140-home-compact.png) | [Turnuva takvimi](screenshots/v140-home.png) |
+| Sıralama | [115. oyuncu](screenshots/v140-ranking-down.png) | [Podyum](screenshots/v140-ranking-top.png) |
+| Model | [İstatistikler](screenshots/v140-model-down.png) | [Model özeti](screenshots/v140-model-top.png) |
+
+- 390 × 844 boyutunda [açık](screenshots/v140-light-en.png) ve [koyu](screenshots/v140-dark.png) görünüm incelendi. Açık temada beyaza yakın kartların arkasında hafif nane tonlu bir zemin var. Seçili sekme yazısının seçim zeminiyle kontrastı açık temada 5,44:1, koyu temada 9,27:1.
+- 320 × 568 boyutunda [Türkçe](screenshots/v140-small.png) ve [İngilizce](screenshots/v140-matches-en.png) sekme adları sığdı. [Çubuklar daraldığında](screenshots/v140-small-compact.png) da beş etiket okunuyor.
+- TypeScript ve ESLint kontrolleri ile 21 birim testi geçti. İki yeni test kaydırma yönünü, kısa sayfaları ve listenin sınırlarında çubukların davranışını kapsıyor. Canlı kaynak testinde 412 maçtan 411'i değerlendirildi. 267 doğru tahminle isabet oranı %64,96 oldu.
+- Emülatör açılırken Android sistem arayüzü yanıt süresi uyarısı verdi. Sıralama hızlı kaydırıldığında React Native bir VirtualizedList güncelleme uyarısı kaydetti. Uygulama çökmedi. Fiziksel cihazda kaydırma performansı ölçülmedi.
+- Android ve iOS için Expo paketlemesi tamamlandı. iOS simülatörü veya fiziksel iPhone üzerinde çalıştırılmadı. Android 1.4.0 (7) test APK'sının v2 imzası ve iki işlemci mimarisi (arm64-v8a, x86_64) doğrulandı. 209 yerel oyuncu fotoğrafı pakette kaynak dosyalarıyla birebir eşleşti.
+
+APK SHA-256
+
+    d835502d71761b8868fc5087e1ff37cead93c3b85a1799f9dfec5af54d4c643f
+
 ## 1.3.1 · Görünüm ve Sonuçlar sütunları
 
 18 Aralık 2026'da Android 14 emülatöründe 390 × 844 ve 320 × 568 boyutlarında kontrol edildi. Emülatör açılırken sistem arayüzü yanıt süresi uyarısı verdi. Sistem açıldıktan sonra uygulama ekranları incelendi.

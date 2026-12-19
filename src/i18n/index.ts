@@ -4,6 +4,7 @@ import type { Lang } from "../store";
 import { dateText } from "../utils/tennis";
 import type { Match } from "../schemas";
 const text = {
+  modelTab: ["Model", "Model", "Modèle", "Modelo", "Modell", "Modello"],
   forecast: ["Model", "Model", "Modèle", "Modelo", "Modell", "Modello"],
   sets: ["Sets", "Set", "Sets", "Sets", "Sätze", "Set"],
   retired: [
