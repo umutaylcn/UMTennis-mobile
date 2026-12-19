@@ -495,10 +495,14 @@ export function SearchBox({
   value,
   placeholder,
   onChange,
+  autoFocus,
+  onClose,
 }: {
   value: string;
   placeholder: string;
   onChange: (s: string) => void;
+  autoFocus?: boolean;
+  onClose?: () => void;
 }) {
   const { c, s } = useTheme();
 
@@ -518,6 +522,7 @@ export function SearchBox({
     >
       <Search size={18} color={c.muted} />
       <TextInput
+        autoFocus={autoFocus}
         accessibilityLabel={placeholder}
         placeholder={placeholder}
         value={value}
@@ -535,8 +540,12 @@ export function SearchBox({
         selectionColor={c.accent}
         returnKeyType="search"
       />
-      {!!value && (
-        <IconButton label={t.close} icon={X} onPress={() => onChange("")} />
+      {(!!value || onClose) && (
+        <IconButton
+          label={t.close}
+          icon={X}
+          onPress={onClose ?? (() => onChange(""))}
+        />
       )}
     </View>
   );

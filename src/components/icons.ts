@@ -26,3 +26,4 @@ export { default as Moon } from "lucide-react-native/icons/moon";
 export { default as Sun } from "lucide-react-native/icons/sun";
 export { default as Monitor } from "lucide-react-native/icons/monitor";
 export type { LucideIcon } from "lucide-react-native";
+export { default as Clock } from "lucide-react-native/icons/clock";

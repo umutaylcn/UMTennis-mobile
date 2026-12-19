@@ -12,7 +12,7 @@
 
 Compare two players before an ATP match, then check the original prediction against the result.
 
-- **Matches** — Browse fixtures by day, search for a player or tournament, and filter by round, surface, or model confidence. When the schedule is empty, the app shows the next tournaments on the calendar.
+- **Matches** — Swipe across the calendar to select a match day. Each row shows both portraits, ATP rankings, win probabilities, tournament, round, surface, time and match quality. Tap a row for the full comparison. Use the magnifier to search for a player or tournament and the sliders to filter. When the schedule is empty, the app shows the next tournaments on the calendar.
 - **Results** — Review pre-match probabilities, set totals, and prediction accuracy. Tap a tournament heading to collapse or expand its matches.
 - **Showroom** — Explore nine hypothetical matchups between players from selected seasons. These matches stay separate from the live schedule and accuracy calculations.
 - **Rankings** — Compare current, season-end, and all-time peak Elo ratings across hard, clay, and grass courts. Open a player profile to see how their ratings changed over time.
@@ -104,7 +104,7 @@ The script generates the Android project if needed and applies the Windows build
 
 ### Offline fixture demo
 
-Run `./scripts/test-apk.ps1 -Demo` on Windows to build `artifacts/UMTennis-demo.apk`. Install **UMTennis Demo** alongside the regular app. The demo has its own storage and opens directly on 12 sample matches. Dates advance at midnight UTC so the schedule stays usable.
+Run `./scripts/test-apk.ps1 -Demo` on Windows to build `artifacts/UMTennis-demo.apk`. Install **UMTennis Demo** alongside the regular app. The demo has its own storage and opens on 28 sample matches. Select the first date to test a [20-match schedule](screenshots/calendar-day.png) in the Istanbul time zone. Tap **All** to return to the full list. Dates advance at midnight UTC so the schedule stays usable.
 
 Try **Grass + R32** for a half-star match, **Hard + F** for a five-star final, or **Clay + QF** for two quarterfinals. The schedule also covers group matches (RR), unknown start times and matches with no previous meetings. Tap any card to inspect the comparison.
 

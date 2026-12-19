@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Modal, View, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Slider from "@react-native-community/slider";
-import { SlidersHorizontal, X, Star } from "@/components/icons";
+import { SlidersHorizontal, X, Star, Search } from "@/components/icons";
 import type { Match, Result } from "../schemas";
 import { toggleOption, emptyFilter, type Filter } from "../utils/tennis";
 import { previousTournamentName } from "../data/tournament-display";
@@ -11,14 +11,14 @@ import { useTheme } from "../theme";
 import { Txt, Tag, Tap, SearchBox, Chips, IconButton } from "./ui";
 export function Filters({
   items,
-  dateLabel,
+  heading,
   clearDate,
   result = false,
   value,
   set,
 }: {
   items: (Match | Result)[];
-  dateLabel?: string;
+  heading?: React.ReactNode;
   clearDate?: () => void;
   result?: boolean;
   value: Filter;
@@ -28,13 +28,12 @@ export function Filters({
 
   const t = useT(),
     h = t.history;
-  const [open, show] = useState(false),
+  const [search, showSearch] = useState(false),
+    [open, show] = useState(false),
     [draft, change] = useState(value);
   const tags: { id: string; label: string; remove: () => void }[] = [];
   const add = (id: string, label: string, patch: Partial<Filter>) =>
     tags.push({ id, label, remove: () => set({ ...value, ...patch }) });
-  if (dateLabel && clearDate)
-    tags.push({ id: "date", label: dateLabel, remove: clearDate });
   for (const tournament of value.tournaments)
     add("t:" + tournament, tournament, {
       tournaments: toggleOption(value.tournaments, tournament),
@@ -54,6 +53,7 @@ export function Filters({
   const active = tags.length > 0;
   const clear = () => {
     set(emptyFilter);
+    showSearch(false);
     clearDate?.();
   };
   const group = (
@@ -91,12 +91,32 @@ export function Filters({
   };
   return (
     <View style={{ gap: 8 }}>
-      <View style={s.row}>
-        <SearchBox
-          placeholder={h.search}
-          value={value.query}
-          onChange={(query) => set({ ...value, query })}
-        />
+      <View style={[s.row, !!heading && { gap: 2 }]}>
+        {heading && !search && !value.query ? (
+          <>
+            {heading}
+            <IconButton
+              label={h.search}
+              icon={Search}
+              onPress={() => showSearch(true)}
+            />
+          </>
+        ) : (
+          <SearchBox
+            autoFocus={!!heading && search}
+            onClose={
+              heading
+                ? () => {
+                    showSearch(false);
+                    set({ ...value, query: "" });
+                  }
+                : undefined
+            }
+            placeholder={h.search}
+            value={value.query}
+            onChange={(query) => set({ ...value, query })}
+          />
+        )}
         <Tap
           feedback
           accessibilityLabel={t.filters}
@@ -106,7 +126,14 @@ export function Filters({
           }}
           style={[
             s.icon,
-            { borderRadius: 12, backgroundColor: active ? c.accent : c.panel },
+            {
+              borderRadius: 12,
+              backgroundColor: active
+                ? c.accent
+                : heading
+                  ? "transparent"
+                  : c.panel,
+            },
           ]}
         >
           <SlidersHorizontal color={active ? c.bg : c.ink} size={19} />

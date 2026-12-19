@@ -1,5 +1,15 @@
 # UMTennis mobil doğrulama raporu
 
+## 1.4.0 · Maç takvimi ve kompakt liste
+
+19 Aralık 2026'da Android 14 emülatöründe varsayılan yazı boyutuyla denendi. İlk açılışta Android sistem arayüzü ve Quickstep yanıt süresi uyarısı verdi. Sistem toparlandıktan sonra testler tamamlandı.
+
+- Demoda 28 maç var. İstanbul saatine göre ilk tarih seçilince 20 maç listeleniyor. Yatay kaydırmayla son tarihe ve saati beklenen maça ulaşıldı. Tümü seçeneği 28 maçı geri getirdi.
+- [390 × 844](screenshots/calendar-day.png) ve [360 × 800](screenshots/calendar-360.png) boyutlarında başlık ve takvimle birlikte beş tam maç görüldü. İlk denemede 360 × 800 boyutunda beşinci satır kesiliyordu. Kart içi boşluklar ve kenarlardaki portrelerin kırpılması düzeltildi.
+- [320 × 568](screenshots/calendar-small.png) boyutunda takvimle iki tam maç ve üçüncü maçın bir bölümü, [kaydırıldığında](screenshots/calendar-small-scroll.png) dört tam maç göründü. Maçlar sekmesine tekrar dokununca takvime dönüldü.
+- [Türkçe ve koyu görünümde](screenshots/calendar-tr-dark.png) ilk kart açıldı. [Analizde](screenshots/calendar-analysis.png) iki oyuncunun adı, büyük fotoğrafları ve kazanma olasılıkları doğrulandı.
+- TypeScript, ESLint ve 25 birim testi geçti. Yerel test APK'larında mevcut Android derlemesinin Hermes paketi yenilendi. İki APK da yeniden test anahtarıyla imzalandı ve hizalamaları kontrol edildi. Normal pakette demo verisi bulunmadığı kaynak eşlemelerinden doğrulandı. Bu değişiklikler iOS'ta veya fiziksel telefonda denenmedi.
+
 ## 1.4.0 · İsteğe bağlı test fikstürü
 
 19 Aralık 2026'da Android 14 emülatörüne (390 × 844) normal uygulamanın yanına UMTennis Demo kuruldu. Emülatör açılırken Android sistemi, Quickstep ve sistem arayüzü yanıt süresi uyarısı verdi. Uyarılar geçtikten sonra aşağıdaki kontroller tamamlandı.

@@ -1,6 +1,6 @@
-import { useState } from "react";
-import { View } from "react-native";
-import { router } from "expo-router";
+import { useState, useRef } from "react";
+import { View, FlatList, useWindowDimensions } from "react-native";
+import { router, useScrollToTop } from "expo-router";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import {
@@ -17,16 +17,19 @@ import {
   Tap,
   Surface,
   Status,
-  Chips,
   useWidth,
   fill,
 } from "@/components/ui";
 import { Duel } from "@/components/duel";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { DayRail, Fixture } from "@/components/fixture";
+import { useTabMotion } from "@/components/motion";
+import { fixtureHeight, matchDays } from "@/utils/schedule";
 import { Filters } from "@/components/filters";
 import { useT } from "@/i18n";
 import { client, demoSchedule, useFeed, useClock } from "@/services/feed";
 import { useSettings } from "@/store";
-import { prime } from "@/schemas";
+import { prime, type Match } from "@/schemas";
 import { stats, day, emptyFilter, filterMatches } from "@/utils/tennis";
 import { visibleUpcomingMatches } from "@/data/upcoming-filter";
 import { nextTournaments } from "@/data/tournament-calendar";
@@ -195,66 +198,97 @@ export default function Matches() {
     }
   }
   const matches = visibleUpcomingMatches(q.data?.matches ?? [], [], now);
-  const days = Array.from(new Set(matches.map((m) => day(m, t.zone))));
+  const days = matchDays(matches, t.zone);
+  const ref = useRef<FlatList<Match>>(null);
+  useScrollToTop(ref);
+  const onScroll = useTabMotion();
+  const { height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const rowHeight = fixtureHeight(height - insets.top - insets.bottom);
   const active = days.includes(date) ? date : "";
   const list = filterMatches(matches, f, Object.keys(favorites))
     .filter((m) => !active || day(m, t.zone) === active)
     .sort((a, b) => b.match_strength - a.match_strength);
+  const updated =
+    q.data && !demoSchedule ? (
+      <Txt style={s.sub}>
+        {t.updated} ·{" "}
+        {t.date(q.data.generated_at_utc, {
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+        })}
+      </Txt>
+    ) : undefined;
   return (
-    <Frame section={t.match.matches}>
-      <Page refresh={refresh} refreshing={pulling}>
-        <Status q={q} />
-        {q.data &&
-          (matches.length ? (
-            <>
-              <Heading suffix={(demoSchedule ? "DEMO" : "ATP TOUR") + "  /  " + list.length}>
-                {t.match.upcoming}
-              </Heading>
-              <Chips
-                options={[
-                  ["", t.all],
-                  ...days.map((d) => [
-                    d,
-                    d === "tba"
-                      ? t.noTime
-                      : t.date(d, { weekday: "short" }, true),
-                  ]),
-                ]}
-                value={active}
-                onChange={setDate}
-              />
+    <Frame
+      section={demoSchedule ? "DEMO · " + t.match.matches : t.match.matches}
+    >
+      {!q.data || !matches.length ? (
+        <Page refresh={refresh} refreshing={pulling}>
+          <Status q={q} />
+          {!!q.data && <Calendar now={now} />}
+          {updated}
+        </Page>
+      ) : (
+        <FlatList
+          ref={ref}
+          data={list}
+          onScroll={onScroll}
+          scrollEventThrottle={32}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          onRefresh={refresh}
+          refreshing={pulling}
+          initialNumToRender={7}
+          windowSize={5}
+          keyExtractor={(m) => String(m.match_id)}
+          contentContainerStyle={{ paddingHorizontal: 13, paddingBottom: 28 }}
+          ListHeaderComponent={
+            <View style={{ gap: 4, paddingBottom: 8 }}>
+              {(q.isError || q.isPending) && <Status q={q} />}
               <Filters
                 items={matches}
                 value={f}
                 set={set}
-                dateLabel={
-                  active
-                    ? active === "tba"
-                      ? t.noTime
-                      : t.date(active, { weekday: "short" }, true)
-                    : undefined
+                heading={
+                  <View style={[s.row, s.grow, { paddingLeft: 4, gap: 7 }]}>
+                    <Txt
+                      accessibilityRole="header"
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                      style={[s.head, { fontSize: 23, flexShrink: 1 }]}
+                    >
+                      {t.match.upcoming}
+                    </Txt>
+                    <Txt bold muted style={{ fontSize: 11 }}>
+                      {demoSchedule ? "DEMO · " : ""}
+                      {list.length}
+                    </Txt>
+                  </View>
                 }
                 clearDate={() => setDate("")}
               />
-              {!list.length && <Txt muted>{t.history.none}</Txt>}
-              {list.map((m) => (
-                <Duel key={m.match_id} m={q.data!.predictions[m.match_id]} />
-              ))}
-            </>
-          ) : (
-            <Calendar now={now} />
-          ))}
-        {q.data && !demoSchedule && (
-          <Txt style={s.sub}>
-            {t.updated} ·{" "}
-            {t.date(q.data.generated_at_utc, {
-              year: "numeric",
-              hour: "2-digit",
-              minute: "2-digit",
-            })}
-          </Txt>
-        )}
-      </Page>
+              <DayRail days={days} value={active} onChange={setDate} />
+            </View>
+          }
+          ListEmptyComponent={<Txt muted>{t.history.none}</Txt>}
+          renderItem={({ item }) => (
+            <Fixture
+              m={q.data!.predictions[item.match_id]}
+              height={rowHeight}
+            />
+          )}
+          ItemSeparatorComponent={Gap}
+          ListFooterComponent={updated}
+          ListFooterComponentStyle={{ paddingTop: 10 }}
+        />
+      )}
     </Frame>
   );
+}
+
+function Gap() {
+  return <View style={{ height: 7 }} />;
 }

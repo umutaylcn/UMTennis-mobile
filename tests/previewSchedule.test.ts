@@ -4,6 +4,7 @@ import test from "node:test";
 import { normalizeSearchText } from "../src/data/search";
 import { visibleUpcomingMatches } from "../src/data/upcoming-filter";
 import { previewSchedule as production } from "../src/services/previewSchedule";
+import { matchDays, shortName, fixtureHeight } from "../src/utils/schedule";
 import { day, emptyFilter, filterMatches } from "../src/utils/tennis";
 import { previewSchedule } from "./previewSchedule";
 
@@ -12,7 +13,7 @@ const { matches, predictions } = previewSchedule(now);
 
 test("Only the demo has fixtures, with a complete analysis and local portraits", async () => {
   assert.equal(production, undefined);
-  assert.equal(matches.length, 12);
+  assert.equal(matches.length, 28);
   assert.equal(Object.keys(predictions).length, matches.length);
   const portraits = await readFile("src/data/portraits.ts", "utf8");
   for (const match of matches) {
@@ -40,7 +41,7 @@ test("Only the demo has fixtures, with a complete analysis and local portraits",
 });
 
 test("Mock dates roll across years, survive refresh, and support all timing states", () => {
-  assert.equal(visibleUpcomingMatches(matches, [], now).length, 12);
+  assert.equal(visibleUpcomingMatches(matches, [], now).length, 28);
   assert.deepEqual(previewSchedule(now - 60000).matches, matches);
   assert.equal(day(matches[0], "UTC"), "2027-01-01");
   assert.equal(
@@ -54,10 +55,14 @@ test("Mock dates roll across years, survive refresh, and support all timing stat
 });
 
 test("Upcoming filters cover surfaces, quality extremes, rounds and confidence", () => {
-  for (const surface of ["Hard", "Clay", "Grass"]) {
+  for (const [surface, count] of Object.entries({
+    Hard: 11,
+    Clay: 9,
+    Grass: 8,
+  })) {
     assert.equal(
       filterMatches(matches, { ...emptyFilter, surface }, []).length,
-      4,
+      count,
     );
   }
   assert.equal(Math.max(...matches.map((m) => m.match_strength)), 5);
@@ -84,4 +89,27 @@ test("Upcoming filters cover surfaces, quality extremes, rounds and confidence",
     filterMatches(matches, { ...emptyFilter, low: 90 }, [])[0].p2_name,
     "Tommy Paul",
   );
+});
+
+test("The rail orders days, keeps unknown times separate and shows a busy day", () => {
+  const keys = matchDays([...matches].reverse(), "Europe/Istanbul");
+  assert.deepEqual(keys, [
+    "2027-01-01",
+    "2027-01-02",
+    "2027-01-03",
+    "2027-01-04",
+    "2027-01-05",
+    "2027-01-06",
+    "2027-01-07",
+    "tba",
+  ]);
+  assert.equal(
+    matches.filter((m) => day(m, "Europe/Istanbul") === keys[0]).length,
+    20,
+  );
+  assert.equal(shortName("Alex de Minaur"), "A. de Minaur");
+  assert.equal(shortName("Sinner"), "Sinner");
+  assert.equal(fixtureHeight(844 - 72), 100);
+  assert.equal(fixtureHeight(800 - 98), 86);
+  assert.ok(fixtureHeight(568 - 72) >= 85);
 });
