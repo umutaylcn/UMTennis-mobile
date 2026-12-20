@@ -6,7 +6,9 @@ export function fixtureNames(first: string, second: string) {
   const full = [first, second].map((name) => name.trim().replace(/\s+/g, " "));
   const names = full.map((name) => {
     const words = name.replace(/^Jan Lennard /i, "Jan-Lennard ").split(" ");
-    return words.length > 1 ? words.slice(1).join(" ") : words[0];
+    if (words.length === 1) return words[0];
+    const initial = Array.from(words[0])[0].toUpperCase();
+    return initial + "." + words.slice(1).join(" ");
   });
   return names[0].toLowerCase() === names[1].toLowerCase() ? full : names;
 }

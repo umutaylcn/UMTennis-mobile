@@ -25,23 +25,37 @@ test("A shorter filtered calendar resets the scroll offset to show all dates", (
 
 test("Fixture names retain compound surnames, distinguish namesakes and preserve player order", () => {
   assert.deepEqual(fixtureNames("Felix Auger-Aliassime", "Karen Khachanov"), [
-    "Auger-Aliassime",
-    "Khachanov",
+    "F.Auger-Aliassime",
+    "K.Khachanov",
   ]);
   assert.deepEqual(
     fixtureNames("Botic van de Zandschulp", "Jan Lennard Struff"),
-    ["van de Zandschulp", "Struff"],
+    ["B.van de Zandschulp", "J.Struff"],
   );
   assert.deepEqual(fixtureNames("Juan Cerundolo", "Francisco Cerundolo"), [
-    "Juan Cerundolo",
-    "Francisco Cerundolo",
+    "J.Cerundolo",
+    "F.Cerundolo",
   ]);
   assert.deepEqual(fixtureNames("Sinner", "Alex de Minaur"), [
     "Sinner",
-    "de Minaur",
+    "A.de Minaur",
   ]);
 });
 
+test("Initials appear once and ambiguous labels fall back to full names", () => {
+  assert.deepEqual(fixtureNames(" Carlos   Alcaraz ", "J. Sinner"), [
+    "C.Alcaraz",
+    "J.Sinner",
+  ]);
+  assert.deepEqual(fixtureNames("Alex Smith", "Adam Smith"), [
+    "Alex Smith",
+    "Adam Smith",
+  ]);
+  assert.deepEqual(fixtureNames("Édouard Roger-Vasselin", "Fritz"), [
+    "É.Roger-Vasselin",
+    "Fritz",
+  ]);
+});
 test("A tournament filter can reduce the rail to a single date or an unscheduled group", () => {
   const days = (tournament: string) =>
     matchDays(

@@ -6,13 +6,16 @@ import {
   dragPage,
   pageOffset,
   settleMillis,
+  tabWeight,
 } from "../src/utils/tabSwipe";
 
-test("A half drag shows adjacent pages and places the footer between tabs", () => {
+test("A half drag shows adjacent pages and fades both fixed tab highlights equally", () => {
   for (const width of [320, 360, 390, 430, 768]) {
     for (const direction of [-1, 1]) {
       const position = dragPage(2, 2, (direction * width) / 2, width);
       assert.equal(position, 2 - direction / 2);
+      assert.equal(tabWeight(2, position, 2, 2), 0.5);
+      assert.equal(tabWeight(2 - direction, position, 2, 2), 0.5);
       assert.equal(
         pageOffset(2, position, 2, 2) * width,
         (direction * width) / 2,
@@ -20,6 +23,24 @@ test("A half drag shows adjacent pages and places the footer between tabs", () =
       assert.equal(
         pageOffset(2 - direction, position, 2, 2) * width,
         (-direction * width) / 2,
+      );
+    }
+  }
+});
+
+test("Jumping across the bar only highlights the departing and arriving tabs", () => {
+  for (const [from, to] of [
+    [0, 4],
+    [4, 1],
+  ]) {
+    for (const fraction of [0, 0.25, 0.5, 0.75, 1]) {
+      const position = from + (to - from) * fraction;
+      const weights = tabRoutes.map((_, i) => tabWeight(i, position, from, to));
+      assert.equal(weights[from], 1 - fraction);
+      assert.equal(weights[to], fraction);
+      assert.equal(
+        weights.reduce((a, b) => a + b),
+        1,
       );
     }
   }

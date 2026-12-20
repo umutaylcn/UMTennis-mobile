@@ -69,3 +69,14 @@ export function pageOffset(
   if (index === to || index === from) return (index - position) / span;
   return index < to ? -2 : 2;
 }
+
+// Fade the two fixed tab highlights in sync with their pages, even on a long jump.
+export function tabWeight(
+  index: number,
+  position: number,
+  from: number,
+  to: number,
+) {
+  "worklet";
+  return Math.max(0, 1 - Math.abs(pageOffset(index, position, from, to)));
+}

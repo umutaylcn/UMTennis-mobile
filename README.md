@@ -22,7 +22,7 @@ The app supports English, Turkish, French, Spanish, German, and Italian, with 19
 
 ## Navigation
 
-The app opens on **Matches** in the center of the tab bar. From left to right, the tabs are Showroom, Results, Matches, Rankings, and Model. Drag left for the next tab or right for the previous one. The two pages and the tab indicator follow your finger. Release a short drag to return to the current page or flick to switch tabs. The calendar and horizontal filters scroll independently. Switch tabs to keep your place, or tap the active tab again to return to the top with your search and filters intact.
+The app opens on **Matches** in the center of the tab bar. From left to right, the tabs are Showroom, Results, Matches, Rankings, and Model. Drag left for the next tab or right for the previous one. The pages track your finger as the highlight fades between stationary tabs. The expanded bar shows a rounded background behind the active tab. When the bar contracts, a short line above the icon replaces the background. Release a short drag to return to the current page or flick to switch tabs. The calendar and horizontal filters scroll independently. Switch tabs to keep your place, or tap the active tab again to return to the top with your search and filters intact.
 
 Scroll down to make more room for the list. The header shows the current section and the tab bar keeps all five labels visible. Scroll back up to expand both bars. With Reduce Motion enabled, both bars stay expanded.
 
@@ -150,7 +150,7 @@ screenshots/      Android emulator captures
 
 The [MIT License](licenses/UMTennis.txt) covers the project source code. Historical ATP data comes from [Jeff Sackmann](https://github.com/JeffSackmann/tennis_atp) through the [Aneeshers archive](https://github.com/Aneeshers/tennis-sackmann-archive). The datasets retain their original license, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 
-The app includes 209 player portraits for offline use. The compact match list frames each photo using its own focal point. Each player's surname and win probability stay in the same column next to their portrait. Compound names wrap within that column. Namesakes get full names, and the analysis screen always shows both full names. It tries a season-specific portrait first, then the player's standard portrait and available remote images. If no image loads, the app displays the player's initials. A Showroom season refers to the player's statistics and may differ from the year of the photograph.
+The app includes 209 player portraits for offline use. The compact match list frames each photo using its own focal point. Each player's first initial, surname and win probability stay in the same column next to their portrait. Compound names wrap within that column. Players with identical abbreviated names get full names, and the analysis screen always shows both full names. It tries a season-specific portrait first, then the player's standard portrait and available remote images. If no image loads, the app displays the player's initials. A Showroom season refers to the player's statistics and may differ from the year of the photograph.
 
 Player images belong to their respective rights holders. Review the [portrait sources](PLAYER_PHOTO_SOURCES.md), [additional photo credits](PHOTO_CREDITS.md), and [artwork notes](ART.md) before any store release.
 

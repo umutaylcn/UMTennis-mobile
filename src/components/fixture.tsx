@@ -234,7 +234,12 @@ export const Fixture = memo(function Fixture({
   const { s, c, tint, light } = useTheme();
   const t = useT();
   const width = useWidth() + 10;
-  const wing = Math.min(105, Math.floor(width * (width < 330 ? 0.18 : 0.205)));
+  // Reserve room for the initial while keeping both probabilities under their names.
+  const wing = Math.min(
+    105,
+    Math.floor(width * 0.205),
+    Math.max(51, Math.floor((width - 214) / 2)),
+  );
   const color = tint(m.surface);
   const compact = height < 93;
   const start = t.start(m);
@@ -345,7 +350,7 @@ export const Fixture = memo(function Fixture({
             {score}
           </Txt>
         </View>
-        <View style={{ flexDirection: "row", alignItems: "stretch", gap: 12 }}>
+        <View style={{ flexDirection: "row", alignItems: "stretch", gap: 10 }}>
           {players.map((p, i) => (
             <View key={p.name} style={{ flex: 1, justifyContent: "flex-end" }}>
               <Txt

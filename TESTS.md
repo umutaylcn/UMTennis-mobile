@@ -1,5 +1,15 @@
 # UMTennis mobil doğrulama raporu
 
+## 1.4.0 · Oyuncu baş harfleri ve sade alt çubuk
+
+20 Aralık 2026'da Android 14 emülatöründe demo paketiyle kontrol edildi.
+
+- [Normal görünümde](screenshots/initials-full.png) seçili sekmenin yuvarlatılmış zemini korundu. [Küçük görünümde](screenshots/initials-compact.png) yalnızca renkli simge, yazı ve üst çizgi göründü.
+- Maçlar ile Sıralama arasında kaydırma yarıda tutulduğunda sayfalar parmağı takip etti. Seçim rengi iki sabit sekme arasında geçiş yaptı. Maçlar'a dönünce Rotterdam araması korundu.
+- [360 × 800](screenshots/initials-360.png) ve [320 × 568](screenshots/initials-320.png) boyutlarında F.Auger-Aliassime iki satıra yayıldı. İki oyuncunun kazanma yüzdeleri aynı hizada kaldı.
+- 36 birim testi, TypeScript ve ESLint kontrolleri geçti. Kısaltmalar aynı olduğunda tam isim kullanımı ve uzak sekme geçişinde ara sekmelerin vurgulanmaması test edildi.
+- İki Android paketinin imzası ve hizalaması doğrulandı. Örnek fikstür yalnızca demo paketinde bulunuyor. Emülatör açılırken Android sistem arayüzü yanıt süresi uyarısı verdi. Bu turda fiziksel cihaz ve iOS denemesi veya kare hızı ölçümü yapılmadı.
+
 ## 1.4.0 · Etkileşimli sekmeler ve sabit oyuncu sütunları
 
 20 Aralık 2026'da Android 14 emülatöründe kontrol edildi. Emülatör açılırken Android sistem arayüzü ve Quickstep yanıt süresi uyarısı verdi. Bu ortamda fiziksel telefondaki kare hızı ölçülmedi. iOS ve fiziksel cihaz denemesi yapılmadı.

@@ -212,6 +212,8 @@ export default function MainTabs() {
                 )}
               </View>
               <TabBar
+                from={from}
+                to={to}
                 tabs={tabs}
                 selected={position}
                 active={active}
