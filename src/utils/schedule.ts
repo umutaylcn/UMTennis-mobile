@@ -1,27 +1,14 @@
 import type { Match } from "../schemas";
 import { day } from "./tennis";
 
-export function shortName(name: string) {
-  const [first, ...rest] = name.trim().split(/\s+/);
-  return rest.length ? first[0] + ". " + rest.join(" ") : first;
-}
-
-// Uppercase advance widths in the bundled Barlow Condensed 800 (1000 units/em).
-// Estimate the pair, not two equal columns. Text can still wrap with font scaling.
-const advances = "ABCDEFGHIJKLMNOPQRSTUVWXYZ .-’";
-const widths = [
-  508, 477, 470, 480, 441, 427, 473, 483, 235, 462, 505, 437, 558, 522, 479,
-  474, 467, 481, 454, 485, 480, 506, 707, 490, 492, 419, 200, 235, 337, 211,
-];
-export function stackNames(labels: string[], fontSize: number, space: number) {
-  const letters = labels
-    .join("")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toUpperCase();
-  let total = 0;
-  for (const ch of letters) total += widths[advances.indexOf(ch)] ?? 1000;
-  return (total * fontSize) / 1000 + 14 > space;
+// Keep compound surnames intact. Feed entries can omit the hyphen in Jan-Lennard.
+export function fixtureNames(first: string, second: string) {
+  const full = [first, second].map((name) => name.trim().replace(/\s+/g, " "));
+  const names = full.map((name) => {
+    const words = name.replace(/^Jan Lennard /i, "Jan-Lennard ").split(" ");
+    return words.length > 1 ? words.slice(1).join(" ") : words[0];
+  });
+  return names[0].toLowerCase() === names[1].toLowerCase() ? full : names;
 }
 
 // All scheduled dates first, followed by the separate time-pending group.

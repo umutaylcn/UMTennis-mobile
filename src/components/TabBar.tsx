@@ -7,24 +7,107 @@ import {
   View,
   useWindowDimensions,
 } from "react-native";
-import type { BottomTabBarProps } from "expo-router/js-tabs";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import type { LucideIcon } from "./icons";
 import Animated, {
   useAnimatedStyle,
   useReducedMotion,
-  useSharedValue,
-  withTiming,
+  type SharedValue,
+  interpolateColor,
 } from "react-native-reanimated";
-import { NavigationGradient, Txt } from "./ui";
+import { NavigationGradient } from "./ui";
 import { BarMotion } from "./motion";
 import { useTheme, font } from "@/theme";
 
+type Item = { title: string; Icon: LucideIcon };
+type Props = {
+  tabs: Item[];
+  selected: SharedValue<number>;
+  active: number;
+  onPress: (i: number) => void;
+  onLongPress: (i: number) => void;
+};
+
+function TabItem({
+  item,
+  selected,
+  index,
+  focused,
+  onPress,
+  onLongPress,
+}: Pick<Props, "selected" | "onPress" | "onLongPress"> & {
+  item: Item;
+  index: number;
+  focused: boolean;
+}) {
+  const { c } = useTheme();
+  const { width } = useWindowDimensions();
+  const { title, Icon } = item;
+  const motion = useAnimatedStyle(() => {
+    const amount = Math.max(0, 1 - Math.abs(selected.value - index));
+    return {
+      transform: [{ translateY: -1.6 * amount }, { scale: 1 + amount * 0.085 }],
+    };
+  });
+  const accent = useAnimatedStyle(() => ({
+    opacity: Math.max(0, 1 - Math.abs(selected.value - index)),
+  }));
+  const text = useAnimatedStyle(() => ({
+    color: interpolateColor(
+      Math.min(1, Math.abs(selected.value - index)),
+      [0, 1],
+      [c.accent, c.muted],
+    ),
+  }));
+  return (
+    <Pressable
+      accessibilityRole="tab"
+      accessibilityState={{ selected: focused }}
+      accessibilityLabel={title}
+      onPress={() => onPress(index)}
+      onLongPress={() => onLongPress(index)}
+      style={({ pressed }) => ({
+        flex: 1,
+        minHeight: 48,
+        gap: 3,
+        alignItems: "center",
+        justifyContent: "center",
+        opacity: pressed ? 0.65 : 1,
+      })}
+    >
+      <Animated.View style={motion}>
+        <Icon size={22} color={c.muted} strokeWidth={1.85} />
+        <Animated.View style={[StyleSheet.absoluteFill, accent]}>
+          <Icon size={22} color={c.accent} strokeWidth={2.5} />
+        </Animated.View>
+      </Animated.View>
+      <Animated.Text
+        maxFontSizeMultiplier={1.2}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        style={[
+          {
+            fontSize: width < 360 ? 9 : 10.5,
+            fontFamily: font.bold,
+            includeFontPadding: false,
+          },
+          text,
+        ]}
+      >
+        {title}
+      </Animated.Text>
+    </Pressable>
+  );
+}
+
 export function TabBar({
-  state,
-  descriptors,
-  emitter,
-  navigateToTab,
-  insets,
-}: BottomTabBarProps) {
+  tabs,
+  active,
+  selected,
+  onPress,
+  onLongPress,
+}: Props) {
+  const insets = useSafeAreaInsets();
   const { c } = useTheme();
   const compact = useContext(BarMotion);
   const reduced = useReducedMotion();
@@ -45,14 +128,8 @@ export function TabBar({
     };
   }, []);
   const side = Math.max(insets.left, insets.right, 4);
-  const slot = Math.min(820, width - 2 * side) / state.routes.length;
+  const slot = Math.min(820, width - 2 * side) / tabs.length;
   const markerWidth = Math.min(84, slot - 6);
-  const selected = useSharedValue(state.index);
-  useEffect(() => {
-    selected.value = reduced
-      ? state.index
-      : withTiming(state.index, { duration: 225 });
-  }, [selected, reduced, state.index]);
   const size = useAnimatedStyle(() => ({
     height: 66 - 14 * (compact?.value ?? 0),
   }));
@@ -63,7 +140,14 @@ export function TabBar({
   }));
   const fill = useAnimatedStyle(() => ({
     opacity: 1 - 0.8 * (compact?.value ?? 0),
-    transform: [{ scaleY: 1 - 0.22 * (compact?.value ?? 0) }],
+    transform: [
+      { scaleY: 1 - 0.22 * (compact?.value ?? 0) },
+      {
+        scaleX: reduced
+          ? 1
+          : 1 + 0.2 * Math.sin(Math.PI * (selected.value % 1)),
+      },
+    ],
   }));
   const underline = useAnimatedStyle(() => ({
     opacity: compact?.value ?? 0,
@@ -132,54 +216,17 @@ export function TabBar({
             ]}
           />
         </Animated.View>
-        {state.routes.map((route, i) => {
-          const focused = i === state.index;
-          const { options } = descriptors[route.key];
-          const title = options.title ?? route.name;
-          const color = focused ? c.accent : c.muted;
-          return (
-            <Pressable
-              key={route.key}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: focused }}
-              accessibilityLabel={title}
-              style={({ pressed }) => ({
-                flex: 1,
-                minHeight: 48,
-                gap: 3,
-                alignItems: "center",
-                justifyContent: "center",
-                opacity: pressed ? 0.65 : 1,
-              })}
-              onLongPress={() =>
-                emitter.emit({ type: "tabLongPress", target: route.key })
-              }
-              onPress={() => {
-                const event = emitter.emit({
-                  type: "tabPress",
-                  target: route.key,
-                  canPreventDefault: true,
-                });
-                if (!focused && !event.defaultPrevented)
-                  navigateToTab(route.key);
-              }}
-            >
-              {options.tabBarIcon?.({ focused, color, size: 22 })}
-              <Txt
-                maxFontSizeMultiplier={1.2}
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                style={{
-                  color,
-                  fontFamily: focused ? font.bold : font.medium,
-                  fontSize: width < 360 ? 9 : 10.5,
-                }}
-              >
-                {title}
-              </Txt>
-            </Pressable>
-          );
-        })}
+        {tabs.map((item, i) => (
+          <TabItem
+            key={i}
+            item={item}
+            index={i}
+            focused={i === active}
+            selected={selected}
+            onPress={onPress}
+            onLongPress={onLongPress}
+          />
+        ))}
       </Animated.View>
     </View>
   );

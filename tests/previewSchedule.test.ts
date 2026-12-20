@@ -6,10 +6,9 @@ import { visibleUpcomingMatches } from "../src/data/upcoming-filter";
 import { previewSchedule as production } from "../src/services/previewSchedule";
 import {
   matchDays,
-  shortName,
+  fixtureNames,
   fixtureHeight,
   dayOffset,
-  stackNames,
 } from "../src/utils/schedule";
 import { day, emptyFilter, filterMatches } from "../src/utils/tennis";
 import { previewSchedule } from "./previewSchedule";
@@ -24,18 +23,23 @@ test("A shorter filtered calendar resets the scroll offset to show all dates", (
   assert.equal(dayOffset(10, 5, 6), 4);
 });
 
-test("Compact match cards share the name row or stack long names at the same size", () => {
-  assert.equal(stackNames(["J. Sinner", "C. Alcaraz"], 19, 198), false);
-  assert.equal(stackNames(["B. Nakashima", "J. Lehecka"], 19, 216), false);
-  assert.equal(
-    stackNames(["F. Auger-Aliassime", "K. Khachanov"], 19, 216),
-    true,
+test("Fixture names retain compound surnames, distinguish namesakes and preserve player order", () => {
+  assert.deepEqual(fixtureNames("Felix Auger-Aliassime", "Karen Khachanov"), [
+    "Auger-Aliassime",
+    "Khachanov",
+  ]);
+  assert.deepEqual(
+    fixtureNames("Botic van de Zandschulp", "Jan Lennard Struff"),
+    ["van de Zandschulp", "Struff"],
   );
-  assert.equal(
-    stackNames(["F. Auger-Aliassime", "K. Khachanov"], 19, 390),
-    false,
-  );
-  assert.equal(stackNames(["J. Sinner", "C. Alcaraz"], 19 * 1.6, 198), true);
+  assert.deepEqual(fixtureNames("Juan Cerundolo", "Francisco Cerundolo"), [
+    "Juan Cerundolo",
+    "Francisco Cerundolo",
+  ]);
+  assert.deepEqual(fixtureNames("Sinner", "Alex de Minaur"), [
+    "Sinner",
+    "de Minaur",
+  ]);
 });
 
 test("A tournament filter can reduce the rail to a single date or an unscheduled group", () => {
@@ -145,8 +149,6 @@ test("The rail orders days, keeps unknown times separate and shows a busy day", 
     matches.filter((m) => day(m, "Europe/Istanbul") === keys[0]).length,
     20,
   );
-  assert.equal(shortName("Alex de Minaur"), "A. de Minaur");
-  assert.equal(shortName("Sinner"), "Sinner");
   assert.equal(fixtureHeight(844 - 72), 100);
   assert.equal(fixtureHeight(800 - 98), 86);
   assert.ok(fixtureHeight(568 - 72) >= 85);

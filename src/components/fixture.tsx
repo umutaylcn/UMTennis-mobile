@@ -1,9 +1,5 @@
 import { memo, useRef, useContext, type ComponentRef } from "react";
-import {
-  ScrollView as NativeScrollView,
-  View,
-  useWindowDimensions,
-} from "react-native";
+import { ScrollView as NativeScrollView, View } from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
 import { TabSwipe } from "./motion";
 import { LinearGradient } from "expo-linear-gradient";
@@ -14,7 +10,7 @@ import { RoundBadge, RoundEdge } from "./round";
 import { font, useTheme } from "../theme";
 import { useT } from "../i18n";
 import type { Prediction } from "../schemas";
-import { dayOffset, shortName, stackNames } from "../utils/schedule";
+import { dayOffset, fixtureNames } from "../utils/schedule";
 
 export function DayRail({
   days,
@@ -246,14 +242,7 @@ export const Fixture = memo(function Fixture({
     { name: m.p1_name, rank: m.p1_rank, id: m.p1_id, p: m.p1_win_probability },
     { name: m.p2_name, rank: m.p2_rank, id: m.p2_id, p: m.p2_win_probability },
   ];
-  const { fontScale } = useWindowDimensions();
-  const nameSize = width < 330 ? 17 : 19;
-  const labels = players.map((p) => shortName(p.name));
-  const stacked = stackNames(
-    labels,
-    nameSize * Math.min(fontScale, 1.6),
-    width - 2 * wing,
-  );
+  const labels = fixtureNames(m.p1_name, m.p2_name);
   const score = t.num(m.match_strength, 1);
   const round = t.label(m.round);
   const label = [
@@ -356,32 +345,24 @@ export const Fixture = memo(function Fixture({
             {score}
           </Txt>
         </View>
-        <View style={stacked ? undefined : [s.between, { gap: 8 }]}>
+        <View style={{ flexDirection: "row", alignItems: "stretch", gap: 12 }}>
           {players.map((p, i) => (
-            <View
-              key={p.name}
-              style={{
-                flexShrink: 1,
-                flexDirection: stacked ? (i ? "row-reverse" : "row") : "column",
-                alignItems: stacked ? "center" : i ? "flex-end" : "flex-start",
-                gap: stacked ? 7 : 0,
-              }}
-            >
+            <View key={p.name} style={{ flex: 1, justifyContent: "flex-end" }}>
               <Txt
                 style={{
-                  flexShrink: 1,
+                  textAlign: i ? "right" : "left",
                   fontFamily: font.title,
                   textTransform: "uppercase",
-                  textAlign: i ? "right" : "left",
-                  fontSize: nameSize,
-                  lineHeight: compact || stacked ? 20 : 22,
+                  fontSize: width < 330 ? 17 : 19,
+                  lineHeight: compact ? 20 : 22,
                 }}
               >
-                {labels[i]}
+                {labels[i].replace(/-/g, "-\u200b")}
               </Txt>
               <Txt
                 bold
                 style={{
+                  textAlign: i ? "right" : "left",
                   fontSize: 15,
                   color: p.name === m.predicted_winner ? c.leader : c.ink,
                 }}

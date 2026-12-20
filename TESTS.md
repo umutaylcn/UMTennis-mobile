@@ -1,5 +1,15 @@
 # UMTennis mobil doğrulama raporu
 
+## 1.4.0 · Etkileşimli sekmeler ve sabit oyuncu sütunları
+
+20 Aralık 2026'da Android 14 emülatöründe kontrol edildi. Emülatör açılırken Android sistem arayüzü ve Quickstep yanıt süresi uyarısı verdi. Bu ortamda fiziksel telefondaki kare hızı ölçülmedi. iOS ve fiziksel cihaz denemesi yapılmadı.
+
+- Sayfalar ve alt gösterge aynı konum değerini kullanıyor. Komşu ekranlar önceden hazırlanıyor. Hızlı kaydırma, kısa hareketten geri dönme, yön değiştirme, ilk ve son sekmede durma ve uzak sekmeye dokunma davranışları için birim testleri var.
+- Oyuncunun soyadı ve kazanma olasılığı aynı sütunda gösteriliyor. Uzun soyadları satıra sarılıyor. İki oyuncu aynı soyadı taşıyorsa tam adları kullanılıyor.
+- 360 × 800 boyutunda [beş maç](screenshots/glide-matches.png) aynı anda görüldü. [Kaydırmanın ortasında](screenshots/glide-halfway.png) ekranda Maçlar ile Sıralama yan yana göründü ve alt gösterge iki simgenin arasına geldi. Parmağı başlangıca yaklaştırıp bırakmak Maçlar ekranına geri döndürdü. Sekmeler arası kaydırma, uzak bir sekmeye dokunma ve açık sekmeye tekrar dokunarak başa dönme denendi.
+- [Rotterdam araması](screenshots/glide-names.png) sekme değiştirip geri dönünce korundu. [320 × 568 boyutunda](screenshots/glide-small.png) Auger-Aliassime iki satırda ve iki yüzde aynı hizada göründü.
+- 34 birim testi ile TypeScript ve ESLint kontrolleri geçti. İki Android test paketinde imza ve dosya hizalaması kontrol edildi. Normal paketin kaynak eşlemesinde demo fikstürü bulunmuyor.
+
 ## 1.4.0 · Portreler, tur rozetleri ve sekme geçişleri
 
 19 Aralık 2026'da Android 14 emülatöründe 360 × 800 ve 390 × 844 boyutlarında kontrol edildi. Emülatörde Android sistem arayüzü yanıt süresi uyarısı verdi. Sistem toparlandıktan sonra testler sürdürüldü.
