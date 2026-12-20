@@ -7,6 +7,7 @@ import {
   toggleOption,
   dateText,
   emptyFilter,
+  favoriteSides,
   filterMatches,
   stats,
 } from "../src/utils/tennis";
@@ -16,6 +17,30 @@ import {
   sideStats,
 } from "../src/utils/results";
 const matches = previousSchema.parse(previous).matches;
+test("Favorite markers follow player names on either side, independent of winners and predictions", () => {
+  const alcaraz = { "carlos alcaraz": "Carlos Alcaraz" };
+  const both = { ...alcaraz, "alexander zverev": "Alexander Zverev" };
+  assert.deepEqual(favoriteSides(matches[0], {}), [false, false]);
+  assert.deepEqual(favoriteSides(matches[0], alcaraz), [false, true]);
+  assert.deepEqual(favoriteSides(matches[1], alcaraz), [true, false]);
+  assert.deepEqual(favoriteSides(matches[0], both), [true, true]);
+  const marked = matches.filter((m) => favoriteSides(m, both).some(Boolean));
+  assert.deepEqual(
+    marked,
+    filterMatches(
+      matches,
+      { ...emptyFilter, favorites: true },
+      Object.keys(both),
+    ),
+  );
+  assert.deepEqual(
+    favoriteSides(
+      { p1_name: "João Fonseca", p2_name: "Carlos Alcaraz" },
+      { "joao fonseca": "Joao Fonseca" },
+    ),
+    [true, false],
+  );
+});
 test("Results options share the match filters, unify Turin and match the applied count", () => {
   const all = filterOptions(matches, emptyFilter, []);
   assert.equal(all.count, 412);

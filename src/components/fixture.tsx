@@ -16,7 +16,8 @@ import { useT } from "../i18n";
 import type { Prediction } from "../schemas";
 import { PlayerName } from "./PlayerName";
 import { fixtureColumns } from "../utils/playerNames";
-import { normalizeSearchText } from "../data/search";
+import { FavoriteBadge, FavoriteEdge } from "./FavoriteMarkers";
+import { favoriteSides } from "../utils/tennis";
 import { useSettings } from "../store";
 import { dayOffset, fixtureNames } from "../utils/schedule";
 
@@ -232,54 +233,6 @@ export function DayRail({
   );
 }
 
-// Paint only in the gutter. The favorite marker travels with its row and
-// stays outside both the round border and the portrait.
-function FavoriteEdge({ right = false }: { right?: boolean }) {
-  const { c } = useTheme();
-  return (
-    <View
-      pointerEvents="none"
-      accessible={false}
-      style={{
-        position: "absolute",
-        top: 0,
-        bottom: 0,
-        width: 13,
-        ...(right ? { right: 0, transform: [{ scaleX: -1 }] } : { left: 0 }),
-      }}
-    >
-      <LinearGradient
-        style={fill}
-        colors={[
-          c.favoriteEdge + "70",
-          c.favoriteEdge + "28",
-          c.favoriteEdge + "00",
-        ]}
-        locations={[0, 0.5, 1]}
-        start={{ x: 0, y: 0.5 }}
-        end={{ x: 1, y: 0.5 }}
-      />
-      <LinearGradient
-        style={fill}
-        colors={[c.bg, c.bg + "00", c.bg + "00", c.bg]}
-        locations={[0, 0.33, 0.67, 1]}
-      />
-      <View
-        style={{
-          position: "absolute",
-          left: 0,
-          top: "22%",
-          bottom: "22%",
-          width: 3,
-          borderTopRightRadius: 3,
-          borderBottomRightRadius: 3,
-          backgroundColor: c.favoriteEdge,
-        }}
-      />
-    </View>
-  );
-}
-
 export const Fixture = memo(function Fixture({
   m,
   gutter,
@@ -307,7 +260,9 @@ export const Fixture = memo(function Fixture({
   ];
   const labels = fixtureNames(m.p1_name, m.p2_name);
   const favorites = useSettings((state) => state.favorites);
-  const favorite = players.map((p) => !!favorites[normalizeSearchText(p.name)]);
+  const favorite = favoriteSides(m, favorites);
+  const tight = wing < 70;
+  const badgeInset = tight ? 3 : 5;
   const { fontScale } = useWindowDimensions();
   const size = width < 330 ? 17 : 19;
   const gap = 10;
@@ -372,12 +327,20 @@ export const Fixture = memo(function Fixture({
                 start={{ x: right ? 1 : 0, y: 1 }}
                 end={{ x: right ? 0 : 1, y: 0.6 }}
               />
-              <Portrait
-                name={p.name}
-                id={p.id}
-                side={right ? "right" : "left"}
-                fixtureHeight={height}
-              />
+              <View
+                style={[
+                  fill,
+                  favorite[i] &&
+                    tight && { transform: [{ translateX: right ? -4 : 4 }] },
+                ]}
+              >
+                <Portrait
+                  name={p.name}
+                  id={p.id}
+                  side={right ? "right" : "left"}
+                  fixtureHeight={height}
+                />
+              </View>
               <LinearGradient
                 style={fill}
                 colors={[c.panel + "00", c.panel + "00", c.panel]}
@@ -385,7 +348,17 @@ export const Fixture = memo(function Fixture({
                 start={{ x: right ? 1 : 0, y: 0 }}
                 end={{ x: right ? 0 : 1, y: 0 }}
               />
-
+              {favorite[i] && (
+                <View
+                  style={{
+                    position: "absolute",
+                    top: 5,
+                    ...(right ? { right: badgeInset } : { left: badgeInset }),
+                  }}
+                >
+                  <FavoriteBadge small={tight} />
+                </View>
+              )}
               <View
                 style={{
                   position: "absolute",

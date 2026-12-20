@@ -1,4 +1,6 @@
 import { useScrollToTop } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { FavoriteBadge, FavoriteEdge } from "@/components/FavoriteMarkers";
 import { useTabMotion } from "@/components/motion";
 import { useRef, memo, useMemo, useState, useCallback } from "react";
 import {
@@ -13,7 +15,12 @@ import { useTheme, font } from "@/theme";
 import { useFeed } from "@/services/feed";
 import { useSettings } from "@/store";
 import { useT } from "@/i18n";
-import { emptyFilter, filterMatches, stats } from "@/utils/tennis";
+import {
+  emptyFilter,
+  favoriteSides,
+  filterMatches,
+  stats,
+} from "@/utils/tennis";
 import {
   resultSections,
   visibleSections,
@@ -28,17 +35,19 @@ import type { Result } from "@/schemas";
 type Verdict = ReturnType<typeof sideStats>["verdict"];
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center" },
-  inset: { paddingHorizontal: 18 },
   line: { borderBottomWidth: StyleSheet.hairlineWidth },
   center: { alignItems: "center", justifyContent: "center" },
 });
 function useColumns() {
   const { width, fontScale } = useWindowDimensions();
+  const { left, right } = useSafeAreaInsets();
+  const paddingHorizontal = 18 + Math.max(0, (width - left - right - 820) / 2);
   const compact = width < 365;
   const stacked = fontScale > 1.16 || width < 310;
   return useMemo(
     () => ({
       compact,
+      inset: { paddingHorizontal },
       stacked,
       dateWidth: compact ? 52 : 63,
       // Keep the label and every probability on the same left edge.
@@ -52,7 +61,7 @@ function useColumns() {
       score: compact ? 32 : 38,
       mark: compact ? 24 : 29,
     }),
-    [compact, stacked, fontScale],
+    [compact, stacked, fontScale, paddingHorizontal],
   );
 }
 function VerdictMark({
@@ -116,7 +125,7 @@ function Tournament({
         }
         onPress={() => toggle(section.key)}
         style={[
-          styles.inset,
+          columns.inset,
           styles.row,
           styles.line,
           {
@@ -181,6 +190,8 @@ const Row = memo(function Row({
     t = useT(),
     { compact, stacked, dateWidth, percentage, score, mark } = columns;
   const { verdict, players } = sideStats(m);
+  const favorites = useSettings((state) => state.favorites);
+  const favorite = favoriteSides(m, favorites);
   const date = t.date(m.start_time_utc);
   const time = t.date(m.start_time_utc, {
     day: undefined,
@@ -199,6 +210,7 @@ const Row = memo(function Row({
     status === "RET" ? t.retired : status === "DQ" ? t.disqualified : null,
     ...players.map(
       (p, i) =>
+        (favorite[i] ? t.favorites + ", " : "") +
         p.name +
         ", " +
         probabilities[i] +
@@ -215,7 +227,8 @@ const Row = memo(function Row({
     .filter(Boolean)
     .join(". ");
   return (
-    <View style={[styles.inset, { backgroundColor: c.panel }]}>
+    <View style={[columns.inset, { backgroundColor: c.panel }]}>
+      {(favorite[0] || favorite[1]) && <FavoriteEdge panel />}
       <View style={[styles.line, { borderColor: c.line }]}>
         <View
           accessible
@@ -284,17 +297,31 @@ const Row = memo(function Row({
             >
               {players.map((p, i) => (
                 <View key={p.side} style={[styles.row, { minHeight: 20 }]}>
-                  <Txt
-                    style={{
-                      flex: 1,
-                      fontSize: compact ? 13 : 14,
-                      fontFamily: p.won ? font.bold : font.medium,
-                      color: p.won || verdict === "void" ? c.ink : c.muted,
-                      paddingRight: 3,
-                    }}
+                  <View
+                    style={[styles.row, s.grow, { gap: 5, paddingRight: 3 }]}
                   >
-                    {p.name}
-                  </Txt>
+                    <Txt
+                      style={{
+                        flexShrink: 1,
+                        fontSize: compact ? 13 : 14,
+                        fontFamily: p.won ? font.bold : font.medium,
+                        color: p.won || verdict === "void" ? c.ink : c.muted,
+                      }}
+                    >
+                      {p.name}
+                    </Txt>
+                    {favorite[i] && (
+                      <View
+                        style={
+                          compact && !stacked
+                            ? { position: "absolute", left: -18 }
+                            : undefined
+                        }
+                      >
+                        <FavoriteBadge small />
+                      </View>
+                    )}
+                  </View>
                   <Txt
                     maxFontSizeMultiplier={1.25}
                     style={[
@@ -447,7 +474,7 @@ export default function Results() {
     [sections, collapsed],
   );
   return (
-    <Frame>
+    <Frame fullWidth>
       <SectionList<Result, TournamentSection>
         ref={ref}
         onScroll={onScroll}
@@ -470,7 +497,7 @@ export default function Results() {
         refreshing={q.isRefetching}
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={
-          <View style={[styles.inset, { paddingVertical: 12, gap: 12 }]}>
+          <View style={[columns.inset, { paddingVertical: 12, gap: 12 }]}>
             <Status q={q} />
             {q.data && (
               <>
@@ -499,7 +526,7 @@ export default function Results() {
         }
         ListFooterComponent={
           q.data ? (
-            <Txt style={[s.sub, styles.inset, { paddingVertical: 22 }]}>
+            <Txt style={[s.sub, columns.inset, { paddingVertical: 22 }]}>
               {t.updated} ·{" "}
               {t.date(q.data.generated_at_utc, { year: "numeric" })}
             </Txt>

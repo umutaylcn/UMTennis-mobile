@@ -1,5 +1,15 @@
 # UMTennis mobil doğrulama raporu
 
+## 1.4.0 · Maç ve sonuç listelerinde favori işaretleri
+
+20 Aralık 2026'da Android 14 emülatörünün demo paketiyle kontrol edildi.
+
+- [Tek favoride](screenshots/favorite-star-match.png) Sinner'ın portresindeki yıldız ve sol kenar ışığı birlikte göründü. Alcaraz da eklenince [iki portrede ve iki kenarda](screenshots/favorite-star-both.png) işaretler göründü. [320 × 568 boyutunda](screenshots/favorite-star-small.png) yıldızlar yüzleri kapatmadı.
+- [Sonuç listesinde](screenshots/favorite-star-results.png) Alcaraz birinci ve ikinci sırada göründüğü maçlarda adının yanında yıldız taşıdı. Eşleşen maçların sol kenarı aydınlandı. Tam arşiv 412 kayıt, 411 geçerli tahmin ve 267 doğru tahmin gösterdi.
+- [320 × 568 sonuç listesinde](screenshots/favorite-star-results-small.png) yıldız tarih ile isim arasındaki ayırıcıya taşındı. Carlos Alcaraz tek satırda kaldı. 46 birim testi, TypeScript, ESLint ve her iki Android paketinin imza ve hizalama kontrolleri geçti.
+- İki listede de aynı favori kaydı kullanılıyor. Testler ad normalizasyonu, oyuncuların yer değiştirmesi, tek ve çift favori ile favori filtresinin işaretli maçlarla uyuşmasını kapsıyor.
+- Emülatör açılırken Android sistem arayüzü yanıt süresi uyarısı verdi. Bu turda iOS veya fiziksel cihaz testi yapılmadı.
+
 ## 1.4.0 · 2026 portreleri ve favori maçları
 
 20 Aralık 2026'da Android 14 emülatöründe 390 × 844 boyutunda demo paketiyle kontrol edildi.

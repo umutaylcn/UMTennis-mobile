@@ -97,6 +97,16 @@ export function toggleOption(values: string[], item: string) {
     ? values.filter((v) => v !== item)
     : [...values, item];
 }
+export function favoriteSides(
+  match: Pick<Match, "p1_name" | "p2_name">,
+  favorites: Readonly<Record<string, string>>,
+) {
+  return [
+    !!favorites[normalizeSearchText(match.p1_name)],
+    !!favorites[normalizeSearchText(match.p2_name)],
+  ] as const;
+}
+
 export const identity = (m: Match | Result) =>
   [
     m.match_id,
