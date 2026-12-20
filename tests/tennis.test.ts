@@ -19,6 +19,7 @@ import {
   filterMatches,
   stats,
   rank,
+  isFavorite,
   dateText,
 } from "../src/utils/tennis";
 import copy from "../src/data/copy.json";
@@ -149,6 +150,33 @@ test("calendar, language coverage and time zones", () => {
     day(real.matches[2], "America/New_York"),
   );
 });
+test("Rankings mark a favorite by name across podium, search and historical lists", () => {
+  const favorites = { "carlos alcaraz": "Carlos Alcaraz" };
+  const archive = eloSchema.parse({
+    stateAsOf: "2026-10-10",
+    current: [
+      ["Carlos Alcaráz", 2300, 1700, 2200, 2100],
+      ["One", 2200, 2100, 1800, 1700],
+      ["Two", 2100, 2000, 1800, 1700],
+      ["Three", 2000, 1900, 1800, 1700],
+    ],
+    seasons: { 2024: [["Carlos Alcaraz", 2200, 2100, 1800, 1700]] },
+    peaks: Object.fromEntries(
+      surfaces.map((d) => [d, [["Carlos Alcaraz", 2300, 2025, 2400]]]),
+    ),
+  });
+  const marked = (period: string, surface: "Hard" | "Overall", query = "") =>
+    rank(archive, period, surface, query)
+      .filter((r) => isFavorite(r.name, favorites))
+      .map((r) => r.rank);
+  assert.deepEqual(marked("current", "Overall"), [1]);
+  assert.deepEqual(marked("current", "Hard"), [4]);
+  assert.deepEqual(marked("current", "Hard", "alcaraz"), [4]);
+  assert.deepEqual(marked("2024", "Hard"), [1]);
+  assert.deepEqual(marked("peaks", "Overall"), [1]);
+  assert.equal(isFavorite("Carlos Alcaraz", {}), false);
+});
+
 test("Elo ranks before search and excludes missing surface ratings", () => {
   const a = eloSchema.parse({
     stateAsOf: "2026-10-10",

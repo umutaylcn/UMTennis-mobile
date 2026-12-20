@@ -97,13 +97,20 @@ export function toggleOption(values: string[], item: string) {
     ? values.filter((v) => v !== item)
     : [...values, item];
 }
+export function isFavorite(
+  name: string,
+  favorites: Readonly<Record<string, string>>,
+) {
+  return Object.hasOwn(favorites, normalizeSearchText(name));
+}
+
 export function favoriteSides(
   match: Pick<Match, "p1_name" | "p2_name">,
   favorites: Readonly<Record<string, string>>,
 ) {
   return [
-    !!favorites[normalizeSearchText(match.p1_name)],
-    !!favorites[normalizeSearchText(match.p2_name)],
+    isFavorite(match.p1_name, favorites),
+    isFavorite(match.p2_name, favorites),
   ] as const;
 }
 

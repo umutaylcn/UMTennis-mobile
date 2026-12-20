@@ -16,7 +16,7 @@ import { useT } from "../i18n";
 import type { Prediction } from "../schemas";
 import { PlayerName } from "./PlayerName";
 import { fixtureColumns } from "../utils/playerNames";
-import { FavoriteBadge, FavoriteEdge } from "./FavoriteMarkers";
+import { FavoriteStar, FavoriteEdge } from "./FavoriteMarkers";
 import { favoriteSides } from "../utils/tennis";
 import { useSettings } from "../store";
 import { dayOffset, fixtureNames } from "../utils/schedule";
@@ -262,7 +262,7 @@ export const Fixture = memo(function Fixture({
   const favorites = useSettings((state) => state.favorites);
   const favorite = favoriteSides(m, favorites);
   const tight = wing < 70;
-  const badgeInset = tight ? 3 : 5;
+  const starInset = tight ? 3 : 5;
   const { fontScale } = useWindowDimensions();
   const size = width < 330 ? 17 : 19;
   const gap = 10;
@@ -353,10 +353,10 @@ export const Fixture = memo(function Fixture({
                   style={{
                     position: "absolute",
                     top: 5,
-                    ...(right ? { right: badgeInset } : { left: badgeInset }),
+                    ...(right ? { right: starInset } : { left: starInset }),
                   }}
                 >
-                  <FavoriteBadge small={tight} />
+                  <FavoriteStar small={tight} />
                 </View>
               )}
               <View

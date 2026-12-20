@@ -52,8 +52,7 @@ import Animated, {
 import { useTheme, font } from "../theme";
 import { useT } from "../i18n";
 import { useSettings } from "../store";
-import { normalizeSearchText } from "../data/search";
-import { identity } from "../utils/tennis";
+import { identity, isFavorite } from "../utils/tennis";
 import type { Prediction } from "../schemas";
 export function Txt({
   style,
@@ -151,7 +150,7 @@ export function Favorite({ name }: { name: string }) {
   const { c } = useTheme();
   const t = useT(),
     { favorites, star } = useSettings(),
-    active = !!favorites[normalizeSearchText(name)];
+    active = isFavorite(name, favorites);
   return (
     <IconButton
       icon={Star}

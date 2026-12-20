@@ -1,6 +1,6 @@
 import { useScrollToTop } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { FavoriteBadge, FavoriteEdge } from "@/components/FavoriteMarkers";
+import { FavoriteStar, FavoriteEdge } from "@/components/FavoriteMarkers";
 import { useTabMotion } from "@/components/motion";
 import { useRef, memo, useMemo, useState, useCallback } from "react";
 import {
@@ -318,7 +318,7 @@ const Row = memo(function Row({
                             : undefined
                         }
                       >
-                        <FavoriteBadge small />
+                        <FavoriteStar small />
                       </View>
                     )}
                   </View>

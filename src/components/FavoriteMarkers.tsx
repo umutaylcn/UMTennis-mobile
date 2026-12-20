@@ -3,29 +3,17 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Star } from "./icons";
 import { useTheme } from "../theme";
 
-export function FavoriteBadge({ small = false }: { small?: boolean }) {
-  const { c, s } = useTheme();
-  const diameter = small ? 16 : 20;
+export function FavoriteStar({ small = false }: { small?: boolean }) {
+  const { c } = useTheme();
   return (
-    <View
-      pointerEvents="none"
+    <Star
+      size={small ? 16 : 20}
+      color={c.accent}
+      fill={c.favoriteFill}
+      strokeWidth={1.8}
       accessible={false}
-      style={[
-        s.center,
-        {
-          borderRadius: diameter / 2,
-          width: diameter,
-          height: diameter,
-          backgroundColor: "#103B2C",
-        },
-      ]}
-    >
-      <Star
-        size={small ? 11 : 13}
-        color={c.favoriteFill}
-        fill={c.favoriteFill}
-      />
-    </View>
+      pointerEvents="none"
+    />
   );
 }
 

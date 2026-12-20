@@ -20,11 +20,15 @@ import { SeasonSelect } from "@/components/SeasonSelect";
 import { Portrait } from "@/components/duel";
 import { useTheme, font } from "@/theme";
 import { useFeed } from "@/services/feed";
-import { rank } from "@/utils/tennis";
+import { FavoriteEdge, FavoriteStar } from "@/components/FavoriteMarkers";
+import { useSettings } from "@/store";
+import { isFavorite, rank } from "@/utils/tennis";
 import { surfaces, type Surface } from "@/schemas";
 export default function Rankings() {
   const { c, s, tint } = useTheme();
 
+  const favorites = useSettings((state) => state.favorites);
+  const gutter = s.content.paddingHorizontal;
   const podiumHeight = Math.round(
     Math.max(125, Math.min(175, useWidth() * 0.39)),
   );
@@ -49,6 +53,16 @@ export default function Rankings() {
   );
   const show = (name: string) =>
     router.push({ pathname: "/player/[name]", params: { name } });
+  const playerLabel = (r: (typeof all)[number], favorite: boolean) =>
+    [
+      r.rank,
+      r.name,
+      favorite && t.favorites,
+      peaks && r.year,
+      "Elo " + Math.round(r.value),
+    ]
+      .filter(Boolean)
+      .join(", ");
   return (
     <Frame>
       <FlatList
@@ -59,11 +73,13 @@ export default function Rankings() {
         onRefresh={() => q.refetch()}
         refreshing={q.isRefetching}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[s.content, { gap: 0 }]}
+        contentContainerStyle={[s.content, { gap: 0, paddingHorizontal: 0 }]}
         keyExtractor={(row) => row.rank + "-" + row.name}
         data={podium ? all.slice(3) : all}
         ListHeaderComponent={
-          <View style={{ gap: 10, paddingBottom: 8 }}>
+          <View
+            style={{ gap: 10, paddingBottom: 8, paddingHorizontal: gutter }}
+          >
             <View style={s.between}>
               <Caps
                 accessibilityRole="header"
@@ -98,11 +114,13 @@ export default function Rankings() {
                   >
                     {[1, 0, 2].map((i) => {
                       const r = all[i],
+                        favorite = isFavorite(r.name, favorites),
                         height = podiumHeight + (i ? 0 : 20),
                         color = [c.gold, c.silver, c.bronze][i];
                       return (
                         <Tap
-                          key={i}
+                          key={r.name}
+                          accessibilityLabel={playerLabel(r, favorite)}
                           style={{ flex: 1 }}
                           onPress={() => show(r.name)}
                         >
@@ -110,6 +128,17 @@ export default function Rankings() {
                             style={[s.center, { height, overflow: "hidden" }]}
                           >
                             <Portrait name={r.name} portraitHeight={height} />
+                            {favorite && (
+                              <View
+                                style={{
+                                  position: "absolute",
+                                  left: 3,
+                                  top: 5,
+                                }}
+                              >
+                                <FavoriteStar />
+                              </View>
+                            )}
                           </View>
                           <LinearGradient
                             colors={[color + "38", c.panel]}
@@ -174,27 +203,45 @@ export default function Rankings() {
             )}
           </View>
         }
-        renderItem={({ item: r }) => (
-          <Tap
-            style={[s.row, s.divider, { minHeight: 54, paddingVertical: 10 }]}
-            onPress={() => show(r.name)}
-          >
-            <Txt
-              bold
-              style={{
-                fontSize: 13,
-                width: 37,
-                color: r.rank <= 10 ? c.accent : c.muted,
-              }}
+        renderItem={({ item: r }) => {
+          const favorite = isFavorite(r.name, favorites);
+          return (
+            <Tap
+              accessibilityLabel={playerLabel(r, favorite)}
+              style={{ paddingHorizontal: gutter }}
+              onPress={() => show(r.name)}
             >
-              {r.rank}
-            </Txt>
-            <Txt style={[s.grow, { fontFamily: font.medium }]}>{r.name}</Txt>
-            {peaks && <Txt style={s.sub}>{r.year}</Txt>}
-            <Txt bold>{Math.round(r.value)}</Txt>
-            <ChevronRight size={15} color={c.muted} />
-          </Tap>
-        )}
+              {favorite && <FavoriteEdge />}
+              <View
+                style={[
+                  s.row,
+                  s.divider,
+                  { minHeight: 54, paddingVertical: 10 },
+                ]}
+              >
+                <Txt
+                  bold
+                  style={{
+                    fontSize: 13,
+                    width: 37,
+                    color: r.rank <= 10 ? c.accent : c.muted,
+                  }}
+                >
+                  {r.rank}
+                </Txt>
+                <View style={[s.row, s.grow, { gap: 5 }]}>
+                  <Txt style={{ flexShrink: 1, fontFamily: font.medium }}>
+                    {r.name}
+                  </Txt>
+                  {favorite && <FavoriteStar small />}
+                </View>
+                {peaks && <Txt style={s.sub}>{r.year}</Txt>}
+                <Txt bold>{Math.round(r.value)}</Txt>
+                <ChevronRight size={15} color={c.muted} />
+              </View>
+            </Tap>
+          );
+        }}
       />
     </Frame>
   );

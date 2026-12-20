@@ -1,5 +1,13 @@
 # UMTennis mobil doğrulama raporu
 
+## 1.4.0 · Sıralamada favoriler ve zeminsiz yıldızlar
+
+20 Aralık 2026'da Android 14 emülatöründe 390 × 844 boyutunda demo paketiyle kontrol edildi.
+
+- [Açık](screenshots/favorite-rankings-light.png) ve [koyu](screenshots/favorite-rankings-dark.png) temada Sinner'ın podyum fotoğrafında yıldız, dördüncü sıradaki Djokovic'in adının yanında yıldız ve satırın sol kenarında ışık göründü. [Tüm zamanların zirvesine](screenshots/favorite-rankings-peaks.png) geçince yıldız Djokovic'in fotoğrafına taşındı. Profilinden geçici favoriyi kaldırınca yalnızca Sinner işaretli kaldı.
+- [Maçlar](screenshots/favorite-plain-matches.png) ve [sonuçlar](screenshots/favorite-plain-results.png) aynı yıldızı yuvarlak zemin olmadan gösterdi.
+- 47 birim testi, TypeScript, ESLint, demo ve canlı Android paketlerinin imza ve hizalama kontrolleri geçti. Canlı pakette demo maçları yok. Android sistem arayüzü açılışta yanıt süresi uyarısı verdi. Bu turda fiziksel cihaz veya iOS testi yapılmadı.
+
 ## 1.4.0 · Maç ve sonuç listelerinde favori işaretleri
 
 20 Aralık 2026'da Android 14 emülatörünün demo paketiyle kontrol edildi.
