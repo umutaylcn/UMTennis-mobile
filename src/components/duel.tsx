@@ -293,13 +293,12 @@ export function Duel({
               <Txt
                 style={{
                   fontFamily: font.title,
-                  textTransform: "uppercase",
                   fontSize: width < 330 ? 19 : 23,
                   lineHeight: 26,
                   textAlign: i ? "right" : "left",
                 }}
               >
-                {name}
+                {name.toUpperCase()}
               </Txt>
               <Txt
                 bold

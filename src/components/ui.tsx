@@ -18,16 +18,15 @@ import {
   type StyleProp,
   type ViewStyle,
 } from "react-native";
-import { Image } from "expo-image";
+import { uppercase } from "../utils/uppercase";
 import { router, useScrollToTop } from "expo-router";
-import { BarMotion, TabSwipe, useTabMotion } from "./motion";
+import { TabSwipe, useTabMotion } from "./motion";
 import {
   ScrollView as GestureScrollView,
   TextInput,
 } from "react-native-gesture-handler";
 import {
   ChevronLeft,
-  Settings2,
   Bookmark,
   Search,
   X,
@@ -168,76 +167,50 @@ export function NavigationGradient({ header = false }: { header?: boolean }) {
   return (
     <LinearGradient
       pointerEvents="none"
-      colors={c.nav}
-      start={{ x: 0, y: header ? 0 : 1 }}
-      end={{ x: 1, y: header ? 0.65 : 0.35 }}
+      colors={header ? [c.nav[2], c.nav[1], c.nav[2]] : c.nav}
+      start={{ x: 0, y: header ? 0.5 : 1 }}
+      end={{ x: 1, y: header ? 0.5 : 0.35 }}
       style={StyleSheet.absoluteFill}
     />
   );
 }
 export function Frame({
-  section,
   title,
   action,
   children,
 }: {
-  section?: string;
   title?: string;
   action?: ReactNode;
   children: ReactNode;
 }) {
-  const { c, s } = useTheme();
+  const { s, c } = useTheme();
   const { top } = useSafeAreaInsets();
-  const compact = useContext(BarMotion);
-  const height = useAnimatedStyle(() => ({
-    height: 60 - 12 * (compact?.value ?? 0),
-  }));
-  const backdrop = useAnimatedStyle(() => ({
-    height: top + (title ? 54 : 60 - 12 * (compact?.value ?? 0)),
-  }));
-  const mark = useAnimatedStyle(() => ({
-    transform: [
-      { rotate: (compact?.value ?? 0) * -42 + "deg" },
-      { scale: 1 - 0.18 * (compact?.value ?? 0) },
-    ],
-  }));
-  const brand = useAnimatedStyle(() => ({
-    opacity: 1 - (compact?.value ?? 0),
-    transform: [{ translateY: -9 * (compact?.value ?? 0) }],
-  }));
-  const label = useAnimatedStyle(() => ({
-    opacity: compact?.value ?? 0,
-    transform: [{ translateY: 9 * (1 - (compact?.value ?? 0)) }],
-  }));
-  const localized = useHeadingText(section);
   const t = useT();
   return (
     <SafeAreaView
-      edges={
-        title ? ["top", "left", "right", "bottom"] : ["top", "left", "right"]
-      }
+      edges={title ? ["top", "left", "right", "bottom"] : ["left", "right"]}
       style={s.page}
     >
-      <Animated.View
-        pointerEvents="none"
-        style={[
-          {
+      {title && (
+        <View
+          pointerEvents="none"
+          style={{
             position: "absolute",
             top: 0,
             left: 0,
             right: 0,
+            height: top + 54,
             borderBottomWidth: StyleSheet.hairlineWidth,
             borderColor: c.line,
-          },
-          backdrop,
-        ]}
-      >
-        <NavigationGradient header />
-      </Animated.View>
+          }}
+        >
+          <NavigationGradient header />
+        </View>
+      )}
       <View
         style={{ width: "100%", maxWidth: 820, alignSelf: "center", flex: 1 }}
       >
-        {title ? (
+        {title && (
           <View style={[s.between, { paddingHorizontal: 8, minHeight: 54 }]}>
             <IconButton
               label={t.back}
@@ -251,72 +224,6 @@ export function Frame({
             </Txt>
             <View style={{ minWidth: 44 }}>{action}</View>
           </View>
-        ) : (
-          <Animated.View
-            style={[s.between, { paddingLeft: 18, paddingRight: 8 }, height]}
-          >
-            <View
-              style={[s.row, s.grow, { gap: 7 }]}
-              accessible
-              accessibilityLabel={section ? "UMTennis, " + section : "UMTennis"}
-            >
-              <Animated.View style={mark}>
-                <Image
-                  source={require("../../assets/ball.png")}
-                  style={{ width: 29, height: 29 }}
-                />
-              </Animated.View>
-              <View style={[s.grow, { justifyContent: "center" }]}>
-                <Animated.View style={brand}>
-                  <Txt
-                    numberOfLines={1}
-                    adjustsFontSizeToFit
-                    maxFontSizeMultiplier={1.15}
-                    style={{
-                      fontFamily: font.italic,
-                      fontSize: 27,
-                      letterSpacing: -0.5,
-                      paddingRight: 4,
-                    }}
-                  >
-                    UM
-                    <Txt
-                      style={{
-                        fontFamily: font.italic,
-                        fontSize: 27,
-                        color: c.accent,
-                      }}
-                    >
-                      TENNIS
-                    </Txt>
-                  </Txt>
-                </Animated.View>
-                <Animated.View
-                  style={[{ position: "absolute", left: 0, right: 0 }, label]}
-                >
-                  <Txt
-                    numberOfLines={1}
-                    adjustsFontSizeToFit
-                    style={[s.head, { fontSize: 23, lineHeight: 28 }]}
-                  >
-                    {localized}
-                  </Txt>
-                </Animated.View>
-              </View>
-            </View>
-            <View style={[s.row, { gap: 0 }]}>
-              <IconButton
-                label={t.saved}
-                icon={Bookmark}
-                onPress={() => router.push("/saved")}
-              />
-              <IconButton
-                label={t.settings}
-                icon={Settings2}
-                onPress={() => router.push("/settings")}
-              />
-            </View>
-          </Animated.View>
         )}
         {children}
       </View>
@@ -364,14 +271,15 @@ export function Page({
     </ScrollView>
   );
 }
-// Apply the selected app language even on devices with another system locale.
-function useHeadingText(children: ReactNode) {
+export function Caps({ children, ...props }: React.ComponentProps<typeof Txt>) {
   const lang = useSettings((state) => state.lang);
   const localize = (value: ReactNode) =>
-    lang === "tr" && typeof value === "string"
-      ? value.replace(/i/g, "İ")
-      : value;
-  return Array.isArray(children) ? children.map(localize) : localize(children);
+    typeof value === "string" ? uppercase(value, lang) : value;
+  return (
+    <Txt {...props}>
+      {Array.isArray(children) ? children.map(localize) : localize(children)}
+    </Txt>
+  );
 }
 export function Heading({
   children,
@@ -386,9 +294,9 @@ export function Heading({
 
   const body = (
     <>
-      <Txt accessibilityRole="header" style={[s.head, s.grow]}>
-        {useHeadingText(children)}
-      </Txt>
+      <Caps accessibilityRole="header" style={[s.head, s.grow]}>
+        {children}
+      </Caps>
       {suffix && (
         <Txt bold style={{ fontSize: 12, color: c.accent }}>
           {suffix}
@@ -414,11 +322,7 @@ export function Tag({
 }) {
   const { s, c } = useTheme();
 
-  return (
-    <Txt style={[s.tag, { color: color ?? c.accent }]}>
-      {useHeadingText(children)}
-    </Txt>
-  );
+  return <Caps style={[s.tag, { color: color ?? c.accent }]}>{children}</Caps>;
 }
 export function Surface({ name }: { name: string }) {
   const { s, tint } = useTheme();

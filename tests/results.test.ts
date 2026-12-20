@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import previous from "./previous.json";
+import { filterOptions } from "../src/utils/filterOptions";
 import { previousSchema } from "../src/schemas";
 import {
   toggleOption,
@@ -15,6 +16,57 @@ import {
   sideStats,
 } from "../src/utils/results";
 const matches = previousSchema.parse(previous).matches;
+test("Results options share the match filters, unify Turin and match the applied count", () => {
+  const all = filterOptions(matches, emptyFilter, []);
+  assert.equal(all.count, 412);
+  assert.deepEqual(all.rounds, [
+    "F",
+    "SF",
+    "QF",
+    "R16",
+    "R32",
+    "R64",
+    "R128",
+    "RR",
+  ]);
+  assert.deepEqual(all.results, ["correct", "wrong", "void"]);
+  assert.deepEqual(
+    all.tournaments.filter((n) => n.includes("Turin")),
+    ["Finals - Turin"],
+  );
+  const turin = filterOptions(
+    matches,
+    { ...emptyFilter, tournaments: ["Finals - Turin"] },
+    [],
+  );
+  assert.equal(turin.count, 14);
+  assert.deepEqual(turin.surfaces, ["Hard"]);
+  assert.deepEqual(turin.rounds, ["F", "SF", "RR"]);
+  assert.deepEqual(turin.results, ["correct"]);
+  assert.equal(turin.hasFavorites, false);
+  const two = {
+    ...emptyFilter,
+    tournaments: ["Finals - Turin", "Paris"],
+    rounds: ["F", "SF"],
+    result: "correct",
+    low: 55,
+  };
+  const selected = filterOptions(matches, two, []);
+  assert.equal(selected.count, filterMatches(matches, two, []).length);
+  assert.ok(selected.tournaments.includes("Finals - Turin"));
+  assert.ok(selected.rounds.includes("QF"));
+});
+test("A void result only offers matching tournaments while the verdict remains editable", () => {
+  const draft = { ...emptyFilter, result: "void" };
+  const options = filterOptions(matches, draft, []);
+  const [voidMatch] = filterMatches(matches, draft, []);
+  assert.equal(options.count, 1);
+  assert.deepEqual(options.rounds, [voidMatch.round]);
+  assert.deepEqual(options.surfaces, [voidMatch.surface]);
+  assert.deepEqual(options.tournaments, [voidMatch.tournament_name]);
+  assert.deepEqual(options.results, ["correct", "wrong", "void"]);
+});
+
 test("Group Turin aliases without losing scores, changing order inside a group, or mixing years", () => {
   const groups = resultSections(matches);
   assert.equal(groups[0].title, "Finals - Turin");

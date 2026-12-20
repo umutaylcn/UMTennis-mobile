@@ -27,6 +27,8 @@ import {
   BrainCircuit,
 } from "@/components/icons";
 import { BarMotion, TabSwipe } from "@/components/motion";
+import { TabHeader } from "@/components/TabHeader";
+import { demoSchedule } from "@/services/feed";
 import { TabBar } from "@/components/TabBar";
 import { useT } from "@/i18n";
 import { useTheme } from "@/theme";
@@ -120,8 +122,8 @@ export default function MainTabs() {
       reduced
         ? active
         : withTiming(active, {
-            duration: 265,
-            easing: Easing.out(Easing.cubic),
+            duration: 290,
+            easing: Easing.bezier(0.23, 0.72, 0.3, 1),
           }),
     );
   }, [active, position, from, to, reduced]);
@@ -135,7 +137,7 @@ export default function MainTabs() {
   );
   const pan = usePanGesture({
     maxPointers: 1,
-    activeOffsetX: [-12, 12],
+    activeOffsetX: [-9, 9],
     failOffsetY: [-10, 10],
     onBegin: (e) => {
       "worklet";
@@ -174,7 +176,7 @@ export default function MainTabs() {
           ? next
           : withTiming(next, {
               duration: settleMillis(next - position.value, e.velocityX, width),
-              easing: Easing.out(Easing.cubic),
+              easing: Easing.bezier(0.22, 0.52, 0.3, 1),
             }),
       );
       if (next !== origin) scheduleOnRN(select, next);
@@ -187,12 +189,21 @@ export default function MainTabs() {
     { title: t.labels.rankings, Icon: Trophy },
     { title: t.modelTab, Icon: BrainCircuit },
   ];
+  const sections = tabs.map((tab) => tab.title);
+  if (demoSchedule) sections[2] = "DEMO · " + t.match.matches;
   return (
     <NavigationContent>
       <BarMotion.Provider value={compact}>
         <TabSwipe.Provider value={pan}>
           <GestureDetector gesture={pan}>
             <View style={{ flex: 1, backgroundColor: c.bg }}>
+              <TabHeader
+                sections={sections}
+                active={active}
+                position={position}
+                from={from}
+                to={to}
+              />
               <View style={{ flex: 1, overflow: "hidden" }}>
                 {routes.map(
                   (route, i) =>

@@ -1,5 +1,14 @@
 # UMTennis mobil doğrulama raporu
 
+## 1.4.0 · Ortak başlık ve tutarlı filtreler
+
+20 Aralık 2026'da Android 14 emülatöründe 390 × 844 boyutunda demo paketiyle kontrol edildi.
+
+- [İngilizce](screenshots/filters-en.png) ve [Türkçe](screenshots/filters-tr.png) başlıklar uygulamanın diliyle eşleşti. Emülatörün sistem dili İngilizceydi. Altı dilin harf dönüşümleri ayrıca birim testinden geçti.
+- [Sonuçlar filtrelerinde](screenshots/results-options.png) turnuva, zemin, tur ve güven sırası doğrulandı. [Turin seçildiğinde](screenshots/results-turin.png) yalnızca sert kort, F, SF, RR ve doğru tahmin seçeneği kaldı. Uygulama sonrası 14 maçın 14'ü doğru göründü.
+- [Maçlar](screenshots/shared-header.png), [kaydırma ortası](screenshots/shared-swipe.png) ve [Sonuçlar](screenshots/results-header.png) görüntülerinde durum çubuğunun altındaki 780 × 120 piksellik başlık birebir aynıydı. Daraltılmış başlıkla Sıralama'ya geçiş de kontrol edildi.
+- 43 test, TypeScript, ESLint ve her iki Android paketinin imza ve hizalama kontrolleri geçti. Emülatör başlangıcında Quickstep ve Android sistem arayüzü yanıt süresi uyarısı verdi. Fiziksel cihaz, iOS ve kare hızı ölçümü bu turda denenmedi.
+
 ## 1.4.0 · Fikstüre bağlı filtreler ve sezon seçimi
 
 20 Aralık 2026'da Android 14 emülatöründe 320 × 568 boyutunda kontrol edildi.

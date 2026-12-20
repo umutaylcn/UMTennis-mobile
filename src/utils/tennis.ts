@@ -103,29 +103,31 @@ export const identity = (m: Match | Result) =>
     m.tournament_name,
     ...[m.p1_name, m.p2_name].map(normalizeSearchText).sort(),
   ].join("|");
+export function matchTournament(m: Match | Result) {
+  return "match_status" in m
+    ? previousTournamentName(m.tournament_name)
+    : m.tournament_name;
+}
+export function matchVerdict(m: Match | Result) {
+  if (!("match_status" in m)) return "";
+  return m.match_status === "defaulted"
+    ? "void"
+    : m.prediction_correct
+      ? "correct"
+      : "wrong";
+}
 export function filterMatches<T extends Match | Result>(
   matches: T[],
   f: Filter,
   favs: string[],
 ) {
   return matches.filter((m) => {
-    const tour =
-      "match_status" in m
-        ? previousTournamentName(m.tournament_name)
-        : m.tournament_name;
-    const result =
-      "match_status" in m
-        ? m.match_status === "defaulted"
-          ? "void"
-          : m.prediction_correct
-            ? "correct"
-            : "wrong"
-        : "";
+    const tour = matchTournament(m);
     return (
       (!f.tournaments.length || f.tournaments.includes(tour)) &&
       (!f.surface || m.surface === f.surface) &&
       (!f.rounds.length || f.rounds.includes(m.round)) &&
-      (!f.result || result === f.result) &&
+      (!f.result || matchVerdict(m) === f.result) &&
       m.confidence * 100 >= f.low &&
       m.confidence * 100 <= f.high &&
       (!f.favorites ||

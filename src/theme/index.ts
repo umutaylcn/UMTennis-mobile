@@ -33,14 +33,12 @@ function createTheme(c: typeof darkColors) {
     grow: { flex: 1 },
     head: {
       fontFamily: font.title,
-      textTransform: "uppercase",
       fontSize: 26,
       lineHeight: 31,
       letterSpacing: 0.1,
     },
     hero: {
       fontFamily: font.italic,
-      textTransform: "uppercase",
       fontSize: 44,
       lineHeight: 46,
       paddingRight: 4,
@@ -49,7 +47,6 @@ function createTheme(c: typeof darkColors) {
       fontFamily: font.bold,
       fontSize: 10,
       letterSpacing: 1.55,
-      textTransform: "uppercase",
     },
     sub: { color: c.muted, fontSize: 12, lineHeight: 18 },
     icon: {

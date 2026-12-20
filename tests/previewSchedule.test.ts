@@ -11,7 +11,7 @@ import {
   dayOffset,
 } from "../src/utils/schedule";
 import { day, emptyFilter, filterMatches } from "../src/utils/tennis";
-import { upcomingOptions } from "../src/utils/upcomingOptions";
+import { filterOptions } from "../src/utils/filterOptions";
 import { fixtureColumns, nameLines, nameWidth } from "../src/utils/playerNames";
 import { previewSchedule } from "./previewSchedule";
 
@@ -95,16 +95,16 @@ test("The demo never breaks a word or drops a letter on small screens or with en
 });
 
 test("Upcoming choices depend on actual fixtures, the selected day and the other groups", () => {
-  const full = upcomingOptions(matches, emptyFilter, []);
+  const full = filterOptions(matches, emptyFilter, []);
   assert.deepEqual(full.rounds, ["F", "SF", "QF", "R16", "R32", "RR"]);
   const dayOne = matches.filter(
     (m) => day(m, "Europe/Istanbul") === "2027-01-01",
   );
-  const clay = upcomingOptions(dayOne, { ...emptyFilter, surface: "Clay" }, []);
+  const clay = filterOptions(dayOne, { ...emptyFilter, surface: "Clay" }, []);
   assert.deepEqual(clay.tournaments, ["Madrid", "Roland Garros"]);
   assert.deepEqual(clay.rounds, ["QF", "R16"]);
   assert.ok(!clay.hasFavorites);
-  const grass = upcomingOptions(
+  const grass = filterOptions(
     dayOne,
     { ...emptyFilter, tournaments: ["Wimbledon"], rounds: ["QF"] },
     [],
@@ -114,7 +114,7 @@ test("Upcoming choices depend on actual fixtures, the selected day and the other
   assert.deepEqual(grass.tournaments, ["Roland Garros", "Wimbledon"]);
   assert.equal(grass.count, 1);
   assert.deepEqual(
-    upcomingOptions(
+    filterOptions(
       dayOne,
       { ...emptyFilter, tournaments: ["Wimbledon", "Roland Garros"] },
       [],
@@ -125,22 +125,18 @@ test("Upcoming choices depend on actual fixtures, the selected day and the other
 
 test("Search, favorites and confidence narrow upcoming choices without inventing rounds", () => {
   const keys = ["jannik sinner"];
-  const fav = upcomingOptions(
-    matches,
-    { ...emptyFilter, favorites: true },
-    keys,
-  );
+  const fav = filterOptions(matches, { ...emptyFilter, favorites: true }, keys);
   assert.equal(fav.hasFavorites, true);
   assert.deepEqual(fav.tournaments, ["Australian Open"]);
   assert.deepEqual(fav.rounds, ["F"]);
-  const filtered = upcomingOptions(
+  const filtered = filterOptions(
     matches,
     { ...emptyFilter, query: "Rotterdam" },
     keys,
   );
   assert.deepEqual(filtered.tournaments, ["Rotterdam"]);
   assert.equal(filtered.hasFavorites, false);
-  const none = upcomingOptions(matches, { ...emptyFilter, low: 100 }, keys);
+  const none = filterOptions(matches, { ...emptyFilter, low: 100 }, keys);
   assert.equal(none.count, 0);
   assert.deepEqual(none.tournaments, []);
   assert.deepEqual(none.rounds, []);

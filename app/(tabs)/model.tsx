@@ -27,7 +27,7 @@ export default function Model() {
     [m.featureTournament, 1.5],
   ] as const;
   return (
-    <Frame section={t.modelTab}>
+    <Frame>
       <Page>
         <LinearGradient
           style={[s.panel, { overflow: "hidden", gap: 10 }]}

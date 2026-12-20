@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import sharp from "sharp";
+import { uppercase } from "../src/utils/uppercase";
 import { compare } from "../src/utils/comparison";
 import {
   fixtureCrop,
@@ -14,6 +15,16 @@ import insets from "../src/data/portrait-insets.json";
 import historical from "../src/data/showroom-portraits.json";
 import { prime } from "../src/schemas";
 
+test("Headings follow app language independently of the phone's casing rules", () => {
+  assert.equal(uppercase("Filters", "en"), "FILTERS");
+  assert.equal(uppercase("Confidence", "en"), "CONFIDENCE");
+  assert.equal(uppercase("Filtreler", "tr"), "FİLTRELER");
+  assert.equal(uppercase("Sıralama", "tr"), "SIRALAMA");
+  assert.equal(uppercase("Präzision", "de"), "PRÄZISION");
+  assert.equal(uppercase("Éliminés", "fr"), "ÉLIMINÉS");
+  assert.equal(uppercase("Predicción", "es"), "PREDICCIÓN");
+  assert.equal(uppercase("Filtri", "it"), "FILTRI");
+});
 test("Rank and fault advantages favor lower values. Only faults have bars", () => {
   for (const kind of ["rank", "faults"] as const) {
     assert.equal(compare(kind, 1, 25).leader, 0);

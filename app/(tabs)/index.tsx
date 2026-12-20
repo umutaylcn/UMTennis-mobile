@@ -13,6 +13,7 @@ import {
   Page,
   Heading,
   Tag,
+  Caps,
   Txt,
   Tap,
   Surface,
@@ -86,7 +87,7 @@ function Calendar({ now }: { now: number }) {
               />
               <Tag>{first ? t.next + "  /  " + first.tier : "ATP TOUR"}</Tag>
             </View>
-            <Txt
+            <Caps
               accessibilityRole="header"
               maxFontSizeMultiplier={1.08}
               numberOfLines={2}
@@ -101,7 +102,7 @@ function Calendar({ now }: { now: number }) {
               ]}
             >
               {first.name}
-            </Txt>
+            </Caps>
             {first && (
               <View style={[s.row, { flexWrap: "wrap" }]}>
                 <CalendarDays color={themes.dark.c.ink} size={15} />
@@ -126,13 +127,9 @@ function Calendar({ now }: { now: number }) {
                 <Txt style={{ fontFamily: font.title, fontSize: 23 }}>
                   {e.date.slice(-2)}
                 </Txt>
-                <Txt
-                  bold
-                  muted
-                  style={{ fontSize: 10, textTransform: "uppercase" }}
-                >
+                <Caps bold muted style={{ fontSize: 10 }}>
                   {t.date(e.date, { day: undefined, month: "short" }, true)}
-                </Txt>
+                </Caps>
               </View>
               <View style={{ width: 1, backgroundColor: c.line, height: 31 }} />
               <View style={[s.grow, { gap: 4 }]}>
@@ -167,9 +164,9 @@ function Calendar({ now }: { now: number }) {
               {perf.correct} / {perf.count} {t.history.correct}
             </Txt>
           </View>
-          <Txt style={[s.head, { color: c.accent }]}>
+          <Caps style={[s.head, { color: c.accent }]}>
             {t.pct(perf.accuracy, 2)}
-          </Txt>
+          </Caps>
           <ArrowUpRight size={17} color={c.muted} />
         </Tap>
       )}
@@ -227,9 +224,7 @@ export default function Matches() {
       </Txt>
     ) : undefined;
   return (
-    <Frame
-      section={demoSchedule ? "DEMO · " + t.match.matches : t.match.matches}
-    >
+    <Frame>
       {!q.data || !matches.length ? (
         <Page refresh={refresh} refreshing={pulling}>
           <Status q={q} />
@@ -264,14 +259,14 @@ export default function Matches() {
                 set={set}
                 heading={
                   <View style={[s.row, s.grow, { paddingLeft: 4, gap: 7 }]}>
-                    <Txt
+                    <Caps
                       accessibilityRole="header"
                       numberOfLines={1}
                       adjustsFontSizeToFit
                       style={[s.head, { fontSize: 23, flexShrink: 1 }]}
                     >
                       {t.match.upcoming}
-                    </Txt>
+                    </Caps>
                     <Txt bold muted style={{ fontSize: 11 }}>
                       {demoSchedule ? "DEMO · " : ""}
                       {list.length}

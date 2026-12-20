@@ -4,7 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useT } from "../i18n";
 import { useTheme } from "../theme";
 import { ChevronDown, X } from "./icons";
-import { IconButton, Tap, Txt } from "./ui";
+import { IconButton, Tap, Caps, Txt } from "./ui";
 
 export function SeasonSelect({
   years,
@@ -119,9 +119,9 @@ export function SeasonSelect({
                 { paddingTop: 10, paddingBottom: 6, paddingLeft: 5 },
               ]}
             >
-              <Txt accessibilityRole="header" style={s.head}>
+              <Caps accessibilityRole="header" style={s.head}>
                 {l.season}
-              </Txt>
+              </Caps>
               <IconButton icon={X} label={t.close} onPress={close} />
             </View>
             <ScrollView

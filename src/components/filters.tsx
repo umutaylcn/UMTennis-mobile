@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Modal, View, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Slider from "@react-native-community/slider";
@@ -6,11 +6,10 @@ import { SlidersHorizontal, X, Star, Search } from "@/components/icons";
 import type { Match, Result } from "../schemas";
 import { toggleOption, emptyFilter, type Filter } from "../utils/tennis";
 import { useSettings } from "../store";
-import { upcomingOptions } from "../utils/upcomingOptions";
-import { previousTournamentName } from "../data/tournament-display";
+import { filterOptions } from "../utils/filterOptions";
 import { useT } from "../i18n";
 import { useTheme } from "../theme";
-import { Txt, Tag, Tap, SearchBox, Chips, IconButton } from "./ui";
+import { Caps, Txt, Tag, Tap, SearchBox, Chips, IconButton } from "./ui";
 export function Filters({
   items,
   heading,
@@ -34,10 +33,11 @@ export function Filters({
     [open, show] = useState(false),
     [draft, change] = useState(value);
   const favorites = useSettings((s) => s.favorites);
-  const options =
-    open && !result
-      ? upcomingOptions(items, draft, Object.keys(favorites))
-      : undefined;
+  const options = useMemo(
+    () =>
+      open ? filterOptions(items, draft, Object.keys(favorites)) : undefined,
+    [open, items, draft, favorites],
+  );
   const tags: { id: string; label: string; remove: () => void }[] = [];
   const add = (id: string, label: string, patch: Partial<Filter>) =>
     tags.push({ id, label, remove: () => set({ ...value, ...patch }) });
@@ -45,11 +45,11 @@ export function Filters({
     add("t:" + tournament, tournament, {
       tournaments: toggleOption(value.tournaments, tournament),
     });
+  if (value.surface) add("surface", t.label(value.surface), { surface: "" });
   for (const round of value.rounds)
     add("r:" + round, t.label(round), {
       rounds: toggleOption(value.rounds, round),
     });
-  if (value.surface) add("surface", t.label(value.surface), { surface: "" });
   if (value.result)
     add("result", h[value.result as "correct" | "wrong" | "void"], {
       result: "",
@@ -74,7 +74,7 @@ export function Filters({
       <View style={{ gap: 4 }}>
         <Tag color={c.muted}>{title}</Tag>
         <Chips
-          wrap={!result}
+          wrap
           value={draft[key]}
           onChange={(v) =>
             change((prev) => ({
@@ -219,7 +219,7 @@ export function Filters({
               contentContainerStyle={[s.content, { paddingTop: 14 }]}
             >
               <View style={s.between}>
-                <Txt style={s.head}>{t.filters}</Txt>
+                <Caps style={s.head}>{t.filters}</Caps>
                 <IconButton
                   label={t.close}
                   icon={X}
@@ -228,31 +228,9 @@ export function Filters({
               </View>
               {options && (
                 <>
-                  {group("rounds", h.round, options.rounds)}
-                  {group("surface", t.elo.surface, options.surfaces)}
                   {group("tournaments", h.tournament, options.tournaments)}
-                </>
-              )}
-              {result && (
-                <>
-                  {group(
-                    "tournaments",
-                    h.tournament,
-                    items
-                      .map((m) => previousTournamentName(m.tournament_name))
-                      .sort(),
-                  )}
-                  {group(
-                    "surface",
-                    t.elo.surface,
-                    items.map((m) => m.surface),
-                  )}
-                  {group(
-                    "rounds",
-                    h.round,
-                    items.map((m) => m.round),
-                  )}
-                  {group("result", h.result, ["correct", "wrong", "void"])}
+                  {group("surface", t.elo.surface, options.surfaces)}
+                  {group("rounds", h.round, options.rounds)}
                 </>
               )}
               <Tag color={c.muted}>{h.confidence}</Tag>
@@ -284,7 +262,8 @@ export function Filters({
                   <Txt bold>{draft[key]}%</Txt>
                 </View>
               ))}
-              {(result || options?.hasFavorites || draft.favorites) && (
+              {result && options && group("result", h.result, options.results)}
+              {(options?.hasFavorites || draft.favorites) && (
                 <Tap
                   feedback
                   style={[s.row, { minHeight: 44 }]}

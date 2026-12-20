@@ -4,7 +4,7 @@ import { useTabMotion } from "@/components/motion";
 import { FlatList, View } from "react-native";
 import { useT } from "@/i18n";
 import { prime } from "@/schemas";
-import { Frame, Txt, Tag } from "@/components/ui";
+import { Frame, Caps, Txt, Tag } from "@/components/ui";
 import { Duel } from "@/components/duel";
 import { useTheme } from "@/theme";
 export default function Showroom() {
@@ -15,7 +15,7 @@ export default function Showroom() {
   useScrollToTop(ref);
   const onScroll = useTabMotion();
   return (
-    <Frame section={t.labels.showroom}>
+    <Frame>
       <FlatList
         ref={ref}
         onScroll={onScroll}
@@ -30,9 +30,9 @@ export default function Showroom() {
             <Tag>
               {t.labels.showroom} / 0{prime.length}
             </Tag>
-            <Txt accessibilityRole="header" style={s.hero}>
+            <Caps accessibilityRole="header" style={s.hero}>
               {t.collection}
-            </Txt>
+            </Caps>
             <Txt style={s.sub}>{t.show.intro}</Txt>
           </View>
         }

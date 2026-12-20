@@ -8,6 +8,7 @@ import { useT } from "@/i18n";
 import {
   Frame,
   useWidth,
+  Caps,
   Txt,
   Tag,
   SearchBox,
@@ -49,7 +50,7 @@ export default function Rankings() {
   const show = (name: string) =>
     router.push({ pathname: "/player/[name]", params: { name } });
   return (
-    <Frame section={t.labels.rankings}>
+    <Frame>
       <FlatList
         ref={listRef}
         onScroll={onScroll}
@@ -64,12 +65,12 @@ export default function Rankings() {
         ListHeaderComponent={
           <View style={{ gap: 10, paddingBottom: 8 }}>
             <View style={s.between}>
-              <Txt
+              <Caps
                 accessibilityRole="header"
                 style={[s.head, s.grow, { fontSize: 32, lineHeight: 37 }]}
               >
                 {l.heading}
-              </Txt>
+              </Caps>
               <Tag color={tint(surface)}>{t.label(surface)}</Tag>
             </View>
             <Status q={q} />

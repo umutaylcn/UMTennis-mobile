@@ -20,7 +20,7 @@ import {
   sideStats,
   type TournamentSection,
 } from "@/utils/results";
-import { Frame, Txt, Tap, Status } from "@/components/ui";
+import { Frame, Caps, Txt, Tap, Status } from "@/components/ui";
 import { Filters } from "@/components/filters";
 import { RoundBadge } from "@/components/round";
 import type { Result } from "@/schemas";
@@ -447,7 +447,7 @@ export default function Results() {
     [sections, collapsed],
   );
   return (
-    <Frame section={t.results}>
+    <Frame>
       <SectionList<Result, TournamentSection>
         ref={ref}
         onScroll={onScroll}
@@ -475,9 +475,9 @@ export default function Results() {
             {q.data && (
               <>
                 <View style={s.between}>
-                  <Txt accessibilityRole="header" style={[s.head, s.grow]}>
+                  <Caps accessibilityRole="header" style={[s.head, s.grow]}>
                     {t.match.previousHeading}
-                  </Txt>
+                  </Caps>
                   <Txt muted style={{ fontFamily: font.medium, fontSize: 13 }}>
                     {count} / {q.data.matches.length}
                   </Txt>
