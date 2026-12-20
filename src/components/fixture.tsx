@@ -1,5 +1,9 @@
 import { memo, useRef, useContext, type ComponentRef } from "react";
-import { ScrollView as NativeScrollView, View } from "react-native";
+import {
+  ScrollView as NativeScrollView,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
 import { TabSwipe } from "./motion";
 import { LinearGradient } from "expo-linear-gradient";
@@ -10,6 +14,10 @@ import { RoundBadge, RoundEdge } from "./round";
 import { font, useTheme } from "../theme";
 import { useT } from "../i18n";
 import type { Prediction } from "../schemas";
+import { PlayerName } from "./PlayerName";
+import { fixtureColumns } from "../utils/playerNames";
+import { normalizeSearchText } from "../data/search";
+import { useSettings } from "../store";
 import { dayOffset, fixtureNames } from "../utils/schedule";
 
 export function DayRail({
@@ -240,6 +248,10 @@ export const Fixture = memo(function Fixture({
     Math.floor(width * 0.205),
     Math.max(51, Math.floor((width - 214) / 2)),
   );
+  // Clear the face even on 320dp phones, where the portrait is just 49dp wide.
+  const tight = wing < 70;
+  const badgeSize = tight ? 16 : 20;
+  const badgeInset = tight ? 3 : 5;
   const color = tint(m.surface);
   const compact = height < 93;
   const start = t.start(m);
@@ -248,6 +260,16 @@ export const Fixture = memo(function Fixture({
     { name: m.p2_name, rank: m.p2_rank, id: m.p2_id, p: m.p2_win_probability },
   ];
   const labels = fixtureNames(m.p1_name, m.p2_name);
+  const favorites = useSettings((state) => state.favorites);
+  const favorite = players.map((p) => !!favorites[normalizeSearchText(p.name)]);
+  const { fontScale } = useWindowDimensions();
+  const size = width < 330 ? 17 : 19;
+  const gap = 10;
+  const columns = fixtureColumns(
+    labels,
+    size * Math.min(1.6, fontScale),
+    width - 2 * wing - gap,
+  );
   const score = t.num(m.match_strength, 1);
   const round = t.label(m.round);
   const label = [
@@ -256,8 +278,13 @@ export const Fixture = memo(function Fixture({
     t.label(m.surface),
     start,
     t.labels.strength + " " + score + "/5",
-    ...players.map((p) =>
-      [p.name, p.rank ? "ATP " + p.rank : "", t.pct(100 * p.p)].join(" "),
+    ...players.map((p, i) =>
+      [
+        favorite[i] ? t.favorites : "",
+        p.name,
+        p.rank ? "ATP " + p.rank : "",
+        t.pct(100 * p.p),
+      ].join(" "),
     ),
   ].join(", ");
   return (
@@ -292,16 +319,28 @@ export const Fixture = memo(function Fixture({
           >
             <LinearGradient
               style={fill}
-              colors={[color + (light ? "39" : "46"), color + "00"]}
+              colors={
+                favorite[i]
+                  ? [c.favoriteFill + "90", c.favoriteFill + "00"]
+                  : [color + (light ? "39" : "46"), color + "00"]
+              }
               start={{ x: right ? 1 : 0, y: 1 }}
               end={{ x: right ? 0 : 1, y: 0.6 }}
             />
-            <Portrait
-              name={p.name}
-              id={p.id}
-              side={right ? "right" : "left"}
-              fixtureHeight={height}
-            />
+            <View
+              style={[
+                fill,
+                favorite[i] &&
+                  tight && { transform: [{ translateX: right ? -4 : 4 }] },
+              ]}
+            >
+              <Portrait
+                name={p.name}
+                id={p.id}
+                side={right ? "right" : "left"}
+                fixtureHeight={height}
+              />
+            </View>
             <LinearGradient
               style={fill}
               colors={[c.panel + "00", c.panel + "00", c.panel]}
@@ -309,6 +348,28 @@ export const Fixture = memo(function Fixture({
               start={{ x: right ? 1 : 0, y: 0 }}
               end={{ x: right ? 0 : 1, y: 0 }}
             />
+            {favorite[i] && (
+              <View
+                style={[
+                  s.center,
+                  {
+                    position: "absolute",
+                    top: 5,
+                    ...(right ? { right: badgeInset } : { left: badgeInset }),
+                    borderRadius: 10,
+                    width: badgeSize,
+                    height: badgeSize,
+                    backgroundColor: "#103B2C",
+                  },
+                ]}
+              >
+                <Star
+                  size={tight ? 11 : 13}
+                  color={c.favoriteFill}
+                  fill={c.favoriteFill}
+                />
+              </View>
+            )}
             <View
               style={{
                 position: "absolute",
@@ -350,31 +411,30 @@ export const Fixture = memo(function Fixture({
             {score}
           </Txt>
         </View>
-        <View style={{ flexDirection: "row", alignItems: "stretch", gap: 10 }}>
+        <View style={{ flexDirection: "row", alignItems: "flex-end", gap }}>
           {players.map((p, i) => (
-            <View key={p.name} style={{ flex: 1, justifyContent: "flex-end" }}>
-              <Txt
-                style={{
-                  textAlign: i ? "right" : "left",
-                  fontFamily: font.title,
-                  textTransform: "uppercase",
-                  fontSize: width < 330 ? 17 : 19,
-                  lineHeight: compact ? 20 : 22,
-                }}
-              >
-                {labels[i].replace(/-/g, "-\u200b")}
-              </Txt>
-              <Txt
-                bold
-                style={{
-                  textAlign: i ? "right" : "left",
-                  fontSize: 15,
-                  color: p.name === m.predicted_winner ? c.leader : c.ink,
-                }}
-              >
-                {t.pct(100 * p.p)}
-              </Txt>
-            </View>
+            <PlayerName
+              key={p.name}
+              {...columns[i]}
+              right={i === 1}
+              size={size}
+              lineHeight={compact ? 20 : 22}
+            />
+          ))}
+        </View>
+        <View style={s.between}>
+          {players.map((p, i) => (
+            <Txt
+              key={p.name}
+              bold
+              style={{
+                textAlign: i ? "right" : "left",
+                fontSize: 15,
+                color: p.name === m.predicted_winner ? c.leader : c.ink,
+              }}
+            >
+              {t.pct(100 * p.p)}
+            </Txt>
           ))}
         </View>
         <View style={[s.row, { gap: 2, marginVertical: 2 }]}>

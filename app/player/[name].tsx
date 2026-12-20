@@ -1,10 +1,11 @@
 import { useMemo, useState } from "react";
-import { View } from "react-native";
+import { View, useWindowDimensions } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import { useFeed } from "@/services/feed";
 import {
   Frame,
+  useWidth,
   Page,
   Txt,
   Chips,
@@ -13,6 +14,8 @@ import {
   Favorite,
   Heading,
 } from "@/components/ui";
+import { PlayerName } from "@/components/PlayerName";
+import { nameLines } from "@/utils/playerNames";
 import { Portrait } from "@/components/duel";
 import { Trend } from "@/charts/Trend";
 import { useTheme } from "@/theme";
@@ -28,6 +31,12 @@ export default function Player() {
     a = q.data;
   const [dim, select] = useState<Surface>("Overall");
   const current = a?.current;
+  const width = useWidth();
+  const portraitHeight = Math.round(Math.max(195, Math.min(275, width * 0.61)));
+  const textWidth = Math.floor(width * 0.5) - 16;
+  const size = width < 325 ? 31 : 36;
+  const { fontScale } = useWindowDimensions();
+  const lines = nameLines(name, size * Math.min(1.6, fontScale), textWidth);
   const records = useMemo(() => {
     if (!a || !current) return null;
     const slug = normalizeSearchText(name);
@@ -55,27 +64,41 @@ export default function Player() {
           colors={[c.cool, c.panel]}
           style={[
             s.panel,
-            { overflow: "hidden", minHeight: 165, justifyContent: "center" },
+            {
+              overflow: "hidden",
+              minHeight: portraitHeight,
+              justifyContent: "center",
+            },
           ]}
         >
           <View
             style={{
               position: "absolute",
               right: 0,
-              width: "46%",
-              height: "100%",
+              width: "50%",
+              height: portraitHeight,
               bottom: 0,
             }}
           >
-            <Portrait name={name} side="right" />
+            <Portrait
+              name={name}
+              side="right"
+              portraitHeight={portraitHeight}
+            />
           </View>
-          <Txt style={[s.hero, { width: "65%", fontSize: 36, lineHeight: 39 }]}>
-            {name}
-          </Txt>
+          <PlayerName
+            lines={lines}
+            width={textWidth}
+            size={size}
+            lineHeight={size + 3}
+            italic
+          />
           {!!records?.current && (
-            <Tag>
-              {t.elo.current} · {Math.round(records.current[1])} Elo
-            </Tag>
+            <View style={{ width: textWidth }}>
+              <Tag>
+                {t.elo.current} · {Math.round(records.current[1])} Elo
+              </Tag>
+            </View>
           )}
         </LinearGradient>
         <Status q={q} />

@@ -443,10 +443,12 @@ export function Surface({ name }: { name: string }) {
   );
 }
 export function Chips({
+  wrap = false,
   options,
   value,
   onChange,
 }: {
+  wrap?: boolean;
   options: string[][];
   value: string | string[];
   onChange: (k: string) => void;
@@ -460,6 +462,34 @@ export function Chips({
         ? value.includes(k)
         : value.length === 0
       : k === value;
+  const buttons = options.map(([k, label]) => (
+    <Tap
+      feedback
+      accessibilityState={{ selected: selected(k) }}
+      key={k}
+      onPress={() => onChange(k)}
+      style={[s.center, { minHeight: 44 }]}
+    >
+      <View
+        style={{
+          borderRadius: 18,
+          paddingVertical: 9,
+          paddingHorizontal: wrap ? 11 : 14,
+          backgroundColor: selected(k) ? c.accent : wrap ? c.bg : c.panel,
+        }}
+      >
+        <Txt bold style={{ fontSize: 12, color: selected(k) ? c.bg : c.muted }}>
+          {label}
+        </Txt>
+      </View>
+    </Tap>
+  ));
+  if (wrap)
+    return (
+      <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: 6 }}>
+        {buttons}
+      </View>
+    );
   return (
     <GestureScrollView
       block={tabSwipe}
@@ -468,31 +498,7 @@ export function Chips({
       contentContainerStyle={{ gap: 7 }}
       keyboardShouldPersistTaps="handled"
     >
-      {options.map(([k, label]) => (
-        <Tap
-          feedback
-          accessibilityState={{ selected: selected(k) }}
-          key={k}
-          onPress={() => onChange(k)}
-          style={[s.center, { minHeight: 44 }]}
-        >
-          <View
-            style={{
-              borderRadius: 18,
-              paddingVertical: 9,
-              paddingHorizontal: 14,
-              backgroundColor: selected(k) ? c.accent : c.panel,
-            }}
-          >
-            <Txt
-              bold
-              style={{ fontSize: 12, color: selected(k) ? c.bg : c.muted }}
-            >
-              {label}
-            </Txt>
-          </View>
-        </Tap>
-      ))}
+      {buttons}
     </GestureScrollView>
   );
 }

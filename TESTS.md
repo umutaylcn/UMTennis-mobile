@@ -1,5 +1,24 @@
 # UMTennis mobil doğrulama raporu
 
+## 1.4.0 · Fikstüre bağlı filtreler ve sezon seçimi
+
+20 Aralık 2026'da Android 14 emülatöründe 320 × 568 boyutunda kontrol edildi.
+
+- [Tur listesi](screenshots/round-filters.png) 390 × 844 boyutunda finalden başlayarak tek satırda göründü.
+- [Toprak kort](screenshots/available-clay.png) seçilince Wimbledon seçeneklerden çıktı ve 9 maç kaldı. Aynı anda final ve çeyrek final seçilince Roland Garros ve Rome göründü. Uygula düğmesi 3 maç gösterdi.
+- [Sezon panelindeki](screenshots/season-grid.png) 37 yıl kaydırmadan göründü. 1990 seçilince arşiv sıralaması açıldı. Bu sezondaki ilk üç oyuncunun portreleri bulunmadığından baş harfleri gösterildi. Uygulama yılları doğrudan Elo arşivinden okuyor.
+- [Dar maç kartında](screenshots/favorite-small.png) yıldızın yüzü kapatmaması için konumu ayarlandı. Favori uygulama yeniden açıldığında da işaretliydi.
+- 40 test geçti. Ek kontroller takvim günü, turnuva, zemin, tur, arama, favori ve güven aralığı seçimlerini kapsıyor.
+
+## 1.4.0 · Uzun soyadları, favoriler ve portreler
+
+20 Aralık 2026'da Android 14 emülatöründeki demo fikstürü kullanıldı.
+
+- 320 × 568 boyutunda [Stuttgart maçlarında](screenshots/names-stuttgart.png) Shapovalov, Griekspoor ve Rinderknech tek satırda kaldı. [Rotterdam maçlarında](screenshots/names-compact.png) Auger-Aliassime tireden ayrıldı. İsimler boş alanı paylaşırken yüzdeler aynı hizada kaldı.
+- 390 × 844 boyutunda [podyumdan](screenshots/larger-podium.png) [oyuncu profiline](screenshots/larger-profile.png) geçildi. Sinner favorilere eklenince [yaklaşan maçında](screenshots/favorite-fixture.png) portresinin yanında yeşil yıldız göründü. Maç kalitesini gösteren altın yıldız yerinde kaldı.
+- 38 birim testi, TypeScript ve ESLint kontrolleri geçti. 28 demo maçındaki isimlerin yazı ölçeği %100 ve %160 iken yalnızca boşluk ve tireden ayrıldığı, paketli portrelerin iki yönde de yüz odağını koruduğu sınandı.
+- Emülatörün Android sistem arayüzü başlangıçta yanıt süresi uyarısı verdi. Bu turda fiziksel cihaz veya iOS denemesi yapılmadı.
+
 ## 1.4.0 · Oyuncu baş harfleri ve sade alt çubuk
 
 20 Aralık 2026'da Android 14 emülatöründe demo paketiyle kontrol edildi.

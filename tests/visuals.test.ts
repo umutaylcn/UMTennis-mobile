@@ -160,7 +160,7 @@ test("All bundled portraits decode to nonempty images and all nine duels have bo
   assert.deepEqual(insets, expected);
 });
 
-test("Fixture framing keeps the head inside both edges for every local portrait", () => {
+test("Fixture, podium and profile framing keep the head inside both edges for every local portrait", () => {
   for (const [key, anchor] of Object.entries(focus)) {
     const [center, crown, head] = anchor;
     assert.ok(
@@ -171,16 +171,21 @@ test("Fixture framing keeps the head inside both edges for every local portrait"
         crown + head <= 100,
       key,
     );
-    for (const height of [85, 100, 110]) {
+    for (const height of [85, 100, 110, 125, 155, 195, 220, 275]) {
+      const percent = height > 110 ? 30 : 25;
       for (const flipped of [true, false]) {
-        const crop = fixtureCrop(anchor, height, flipped);
+        const crop = fixtureCrop(anchor, height, flipped, percent);
         const x =
           crop.marginLeft +
           (crop.width * (flipped ? 100 - center : center)) / 100;
         const top = crop.top + (crop.height * crown) / 100;
         const bottom = top + (crop.height * head) / 100;
         assert.ok(Math.abs(x) < 0.01, key);
-        assert.ok(top >= height * 0.07 && bottom <= height * 0.34, key);
+        assert.ok(top >= height * 0.07 && bottom <= height * 0.39, key);
+        assert.ok(
+          Math.abs((bottom - top) / height - percent / 100) < 0.001,
+          key,
+        );
       }
     }
   }

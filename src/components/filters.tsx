@@ -5,6 +5,8 @@ import Slider from "@react-native-community/slider";
 import { SlidersHorizontal, X, Star, Search } from "@/components/icons";
 import type { Match, Result } from "../schemas";
 import { toggleOption, emptyFilter, type Filter } from "../utils/tennis";
+import { useSettings } from "../store";
+import { upcomingOptions } from "../utils/upcomingOptions";
 import { previousTournamentName } from "../data/tournament-display";
 import { useT } from "../i18n";
 import { useTheme } from "../theme";
@@ -31,6 +33,11 @@ export function Filters({
   const [search, showSearch] = useState(false),
     [open, show] = useState(false),
     [draft, change] = useState(value);
+  const favorites = useSettings((s) => s.favorites);
+  const options =
+    open && !result
+      ? upcomingOptions(items, draft, Object.keys(favorites))
+      : undefined;
   const tags: { id: string; label: string; remove: () => void }[] = [];
   const add = (id: string, label: string, patch: Partial<Filter>) =>
     tags.push({ id, label, remove: () => set({ ...value, ...patch }) });
@@ -62,10 +69,12 @@ export function Filters({
     values: string[],
   ) => {
     const unique = Array.from(new Set(values));
+    if (!unique.length && !draft[key].length) return null;
     return (
       <View style={{ gap: 4 }}>
         <Tag color={c.muted}>{title}</Tag>
         <Chips
+          wrap={!result}
           value={draft[key]}
           onChange={(v) =>
             change((prev) => ({
@@ -217,29 +226,35 @@ export function Filters({
                   onPress={() => show(false)}
                 />
               </View>
-              {group(
-                "tournaments",
-                h.tournament,
-                items
-                  .map((m) =>
-                    result
-                      ? previousTournamentName(m.tournament_name)
-                      : m.tournament_name,
-                  )
-                  .sort(),
+              {options && (
+                <>
+                  {group("rounds", h.round, options.rounds)}
+                  {group("surface", t.elo.surface, options.surfaces)}
+                  {group("tournaments", h.tournament, options.tournaments)}
+                </>
               )}
-              {group(
-                "surface",
-                t.elo.surface,
-                items.map((m) => m.surface),
+              {result && (
+                <>
+                  {group(
+                    "tournaments",
+                    h.tournament,
+                    items
+                      .map((m) => previousTournamentName(m.tournament_name))
+                      .sort(),
+                  )}
+                  {group(
+                    "surface",
+                    t.elo.surface,
+                    items.map((m) => m.surface),
+                  )}
+                  {group(
+                    "rounds",
+                    h.round,
+                    items.map((m) => m.round),
+                  )}
+                  {group("result", h.result, ["correct", "wrong", "void"])}
+                </>
               )}
-              {group(
-                "rounds",
-                h.round,
-                items.map((m) => m.round),
-              )}
-              {result &&
-                group("result", h.result, ["correct", "wrong", "void"])}
               <Tag color={c.muted}>{h.confidence}</Tag>
               {(["low", "high"] as const).map((key) => (
                 <View key={key} style={s.row}>
@@ -269,52 +284,67 @@ export function Filters({
                   <Txt bold>{draft[key]}%</Txt>
                 </View>
               ))}
-              <Tap
-                feedback
-                style={[s.row, { minHeight: 44 }]}
-                onPress={() =>
-                  change({ ...draft, favorites: !draft.favorites })
-                }
-              >
-                <Star
-                  size={20}
-                  color={c.accent}
-                  fill={draft.favorites ? c.favoriteFill : "transparent"}
-                />
-                <Txt bold>{t.favorites}</Txt>
-              </Tap>
-              <View style={s.between}>
-                <Tap
-                  onPress={() => {
-                    clear();
-                    show(false);
-                  }}
-                  style={[s.center, s.grow, { minHeight: 48 }]}
-                >
-                  <Txt>{h.clear}</Txt>
-                </Tap>
+              {(result || options?.hasFavorites || draft.favorites) && (
                 <Tap
                   feedback
-                  style={[
-                    s.center,
-                    s.grow,
-                    {
-                      backgroundColor: c.accent,
-                      minHeight: 48,
-                      borderRadius: 14,
-                    },
-                  ]}
-                  onPress={() => {
-                    set(draft);
-                    show(false);
-                  }}
+                  style={[s.row, { minHeight: 44 }]}
+                  onPress={() =>
+                    change({ ...draft, favorites: !draft.favorites })
+                  }
                 >
-                  <Txt bold style={{ color: c.bg }}>
-                    {t.apply}
-                  </Txt>
+                  <Star
+                    size={20}
+                    color={c.accent}
+                    fill={draft.favorites ? c.favoriteFill : "transparent"}
+                  />
+                  <Txt bold>{t.favorites}</Txt>
                 </Tap>
-              </View>
+              )}
+              {options?.count === 0 && <Txt muted>{h.none}</Txt>}
             </ScrollView>
+            <View
+              style={[
+                s.between,
+                {
+                  paddingHorizontal: 18,
+                  paddingTop: 8,
+                  paddingBottom: 12,
+                  borderTopWidth: 1,
+                  borderTopColor: c.line,
+                },
+              ]}
+            >
+              <Tap
+                onPress={() => {
+                  clear();
+                  show(false);
+                }}
+                style={[s.center, s.grow, { minHeight: 48 }]}
+              >
+                <Txt>{h.clear}</Txt>
+              </Tap>
+              <Tap
+                feedback
+                disabled={options?.count === 0}
+                style={[
+                  s.center,
+                  s.grow,
+                  {
+                    backgroundColor: options?.count === 0 ? c.muted : c.accent,
+                    minHeight: 48,
+                    borderRadius: 14,
+                  },
+                ]}
+                onPress={() => {
+                  set(draft);
+                  show(false);
+                }}
+              >
+                <Txt bold style={{ color: c.bg }}>
+                  {options ? t.apply + " · " + options.count : t.apply}
+                </Txt>
+              </Tap>
+            </View>
           </SafeAreaView>
         </View>
       </Modal>

@@ -4,6 +4,14 @@ import type { Lang } from "../store";
 import { dateText } from "../utils/tennis";
 import type { Match } from "../schemas";
 const text = {
+  allTime: [
+    "All-time",
+    "Tüm zamanlar",
+    "Records",
+    "Histórico",
+    "Bestwerte",
+    "Record",
+  ],
   modelTab: ["Model", "Model", "Modèle", "Modelo", "Modell", "Modello"],
   forecast: ["Model", "Model", "Modèle", "Modelo", "Modell", "Modello"],
   sets: ["Sets", "Set", "Sets", "Sets", "Sätze", "Set"],

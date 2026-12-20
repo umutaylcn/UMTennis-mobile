@@ -7,6 +7,7 @@ import { ChevronRight, Crown } from "@/components/icons";
 import { useT } from "@/i18n";
 import {
   Frame,
+  useWidth,
   Txt,
   Tag,
   SearchBox,
@@ -14,6 +15,7 @@ import {
   Tap,
   Status,
 } from "@/components/ui";
+import { SeasonSelect } from "@/components/SeasonSelect";
 import { Portrait } from "@/components/duel";
 import { useTheme, font } from "@/theme";
 import { useFeed } from "@/services/feed";
@@ -22,6 +24,9 @@ import { surfaces, type Surface } from "@/schemas";
 export default function Rankings() {
   const { c, s, tint } = useTheme();
 
+  const podiumHeight = Math.round(
+    Math.max(125, Math.min(175, useWidth() * 0.39)),
+  );
   const t = useT(),
     l = t.elo,
     q = useFeed("elo-archive"),
@@ -38,13 +43,9 @@ export default function Rankings() {
   const onScroll = useTabMotion();
   const podium = !query.trim() && all.length >= 3,
     peaks = period === "peaks";
-  const columns = [
-    ["current", l.current],
-    ["peaks", l.peaks],
-    ...Object.keys(data?.seasons ?? {})
-      .reverse()
-      .map((k) => [k, k]),
-  ];
+  const years = Object.keys(data?.seasons ?? {}).sort(
+    (a, b) => Number(b) - Number(a),
+  );
   const show = (name: string) =>
     router.push({ pathname: "/player/[name]", params: { name } });
   return (
@@ -74,7 +75,7 @@ export default function Rankings() {
             <Status q={q} />
             {!!data && (
               <>
-                <Chips options={columns} value={period} onChange={choose} />
+                <SeasonSelect years={years} period={period} choose={choose} />
                 <Chips
                   options={surfaces.map((z) => [z, t.label(z)])}
                   value={surface}
@@ -96,6 +97,7 @@ export default function Rankings() {
                   >
                     {[1, 0, 2].map((i) => {
                       const r = all[i],
+                        height = podiumHeight + (i ? 0 : 20),
                         color = [c.gold, c.silver, c.bronze][i];
                       return (
                         <Tap
@@ -104,12 +106,9 @@ export default function Rankings() {
                           onPress={() => show(r.name)}
                         >
                           <View
-                            style={[
-                              s.center,
-                              { height: i ? 89 : 115, overflow: "hidden" },
-                            ]}
+                            style={[s.center, { height, overflow: "hidden" }]}
                           >
-                            <Portrait name={r.name} zoom={1.52} />
+                            <Portrait name={r.name} portraitHeight={height} />
                           </View>
                           <LinearGradient
                             colors={[color + "38", c.panel]}

@@ -40,6 +40,7 @@ export function Portrait({
   side = "left",
   zoom = 1.55,
   fixtureHeight,
+  portraitHeight,
 }: {
   name: string;
   season?: number;
@@ -47,6 +48,7 @@ export function Portrait({
   side?: string;
   zoom?: number;
   fixtureHeight?: number;
+  portraitHeight?: number;
 }) {
   const slug = normalizeSearchText(name);
   const keys = portraitKeys(name, season, archive);
@@ -103,6 +105,7 @@ export function Portrait({
   const mirrored = !!home && side !== home;
   const target =
     typeof source === "number" ? fixtureFocus.get(source) : undefined;
+  const frame = portraitHeight ?? fixtureHeight;
   // Anchor wide action shots to the baseline. Limit visible height to 94%
   // so even photographs with more than half of the frame empty fit the card.
   const height = serve
@@ -121,18 +124,14 @@ export function Portrait({
       accessible={false}
       contentFit="contain"
       contentPosition={
-        fixtureHeight && target
-          ? "center"
-          : inset
-            ? "bottom center"
-            : "top center"
+        frame && target ? "center" : inset ? "bottom center" : "top center"
       }
       cachePolicy="memory-disk"
       onError={() => fail((old) => new Set([...old, source]))}
       style={{
         position: "absolute",
-        ...(fixtureHeight && target
-          ? fixtureCrop(target, fixtureHeight, mirrored)
+        ...(frame && target
+          ? fixtureCrop(target, frame, mirrored, portraitHeight ? 30 : 25)
           : {
               top: serve
                 ? ((serve.top + "%") as `${number}%`)

@@ -11,6 +11,8 @@ import {
   dayOffset,
 } from "../src/utils/schedule";
 import { day, emptyFilter, filterMatches } from "../src/utils/tennis";
+import { upcomingOptions } from "../src/utils/upcomingOptions";
+import { fixtureColumns, nameLines, nameWidth } from "../src/utils/playerNames";
 import { previewSchedule } from "./previewSchedule";
 
 const now = Date.parse("2026-12-31T23:59:59Z");
@@ -56,6 +58,95 @@ test("Initials appear once and ambiguous labels fall back to full names", () => 
     "Fritz",
   ]);
 });
+test("Unbroken surnames borrow space on either side while the gap remains clear", () => {
+  for (const names of [
+    ["A.Rinderknech", "R.Opelka"],
+    ["R.Opelka", "A.Rinderknech"],
+  ]) {
+    const cols = fixtureColumns(names, 19, 204);
+    assert.equal(cols[0].width + cols[1].width, 204);
+    cols.forEach((col, i) => {
+      assert.deepEqual(col.lines, [names[i]]);
+      assert.ok(col.width >= nameWidth(names[i], 19));
+    });
+  }
+});
+
+test("The demo never breaks a word or drops a letter on small screens or with enlarged type", () => {
+  for (const { p1_name, p2_name } of matches) {
+    const names = fixtureNames(p1_name, p2_name);
+    for (const scale of [1, 1.6]) {
+      const cols = fixtureColumns(names, 17 * scale, 182);
+      cols.forEach(({ lines }, i) => {
+        assert.equal(lines.join(" ").replace(/- /g, "-"), names[i]);
+        assert.ok(lines.every((line) => line.length > 1));
+      });
+    }
+  }
+  assert.deepEqual(nameLines("F.Auger-Aliassime", 19, 95), [
+    "F.Auger-",
+    "Aliassime",
+  ]);
+  assert.deepEqual(nameLines("B.van de Zandschulp", 19, 95), [
+    "B.van de",
+    "Zandschulp",
+  ]);
+  assert.equal(nameWidth("Cerúndolo", 19), nameWidth("Cerundolo", 19));
+});
+
+test("Upcoming choices depend on actual fixtures, the selected day and the other groups", () => {
+  const full = upcomingOptions(matches, emptyFilter, []);
+  assert.deepEqual(full.rounds, ["F", "SF", "QF", "R16", "R32", "RR"]);
+  const dayOne = matches.filter(
+    (m) => day(m, "Europe/Istanbul") === "2027-01-01",
+  );
+  const clay = upcomingOptions(dayOne, { ...emptyFilter, surface: "Clay" }, []);
+  assert.deepEqual(clay.tournaments, ["Madrid", "Roland Garros"]);
+  assert.deepEqual(clay.rounds, ["QF", "R16"]);
+  assert.ok(!clay.hasFavorites);
+  const grass = upcomingOptions(
+    dayOne,
+    { ...emptyFilter, tournaments: ["Wimbledon"], rounds: ["QF"] },
+    [],
+  );
+  assert.deepEqual(grass.surfaces, ["Grass"]);
+  assert.deepEqual(grass.rounds, ["QF"]);
+  assert.deepEqual(grass.tournaments, ["Roland Garros", "Wimbledon"]);
+  assert.equal(grass.count, 1);
+  assert.deepEqual(
+    upcomingOptions(
+      dayOne,
+      { ...emptyFilter, tournaments: ["Wimbledon", "Roland Garros"] },
+      [],
+    ).surfaces.sort(),
+    ["Clay", "Grass"],
+  );
+});
+
+test("Search, favorites and confidence narrow upcoming choices without inventing rounds", () => {
+  const keys = ["jannik sinner"];
+  const fav = upcomingOptions(
+    matches,
+    { ...emptyFilter, favorites: true },
+    keys,
+  );
+  assert.equal(fav.hasFavorites, true);
+  assert.deepEqual(fav.tournaments, ["Australian Open"]);
+  assert.deepEqual(fav.rounds, ["F"]);
+  const filtered = upcomingOptions(
+    matches,
+    { ...emptyFilter, query: "Rotterdam" },
+    keys,
+  );
+  assert.deepEqual(filtered.tournaments, ["Rotterdam"]);
+  assert.equal(filtered.hasFavorites, false);
+  const none = upcomingOptions(matches, { ...emptyFilter, low: 100 }, keys);
+  assert.equal(none.count, 0);
+  assert.deepEqual(none.tournaments, []);
+  assert.deepEqual(none.rounds, []);
+  assert.deepEqual(none.surfaces, []);
+});
+
 test("A tournament filter can reduce the rail to a single date or an unscheduled group", () => {
   const days = (tournament: string) =>
     matchDays(

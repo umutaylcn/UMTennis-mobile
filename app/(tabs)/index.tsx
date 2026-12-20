@@ -255,7 +255,11 @@ export default function Matches() {
             <View style={{ gap: 4, paddingBottom: 8 }}>
               {(q.isError || q.isPending) && <Status q={q} />}
               <Filters
-                items={matches}
+                items={
+                  active
+                    ? matches.filter((m) => day(m, t.zone) === active)
+                    : matches
+                }
                 value={f}
                 set={set}
                 heading={

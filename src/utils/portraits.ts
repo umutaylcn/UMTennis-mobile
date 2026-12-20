@@ -6,8 +6,9 @@ export function fixtureCrop(
   [focus, crown, head]: number[],
   rowHeight: number,
   mirrored: boolean,
+  headPercent = 25,
 ) {
-  const size = (rowHeight * 25) / head;
+  const size = (rowHeight * headPercent) / head;
   const x = mirrored ? 100 - focus : focus;
   return {
     width: size,
