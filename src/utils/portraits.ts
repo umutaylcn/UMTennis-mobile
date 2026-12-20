@@ -25,11 +25,16 @@ export function portraitKeys(
   archive: string[],
 ) {
   const slug = normalizeSearchText(name);
+  // These two tour portraits were selected for 2026. Showroom seasons still
+  // win, and a failed load can fall back to the original tour cutout.
+  const preferred =
+    season ??
+    (slug === "jannik sinner" || slug === "carlos alcaraz" ? 2026 : undefined);
   const seasonKey =
-    season &&
+    preferred &&
     archive.find((k) => {
       const [player, year] = k.split("|");
-      return Number(year) === season && normalizeSearchText(player) === slug;
+      return Number(year) === preferred && normalizeSearchText(player) === slug;
     });
   const other = archive.find(
     (k) => normalizeSearchText(k.split("|")[0]) === slug,

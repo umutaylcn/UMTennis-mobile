@@ -100,7 +100,7 @@ export function TabHeader({
           backdrop,
         ]}
       >
-        <NavigationGradient header />
+        <NavigationGradient />
       </Animated.View>
       <View style={{ width: "100%", maxWidth: 820, alignSelf: "center" }}>
         <Animated.View

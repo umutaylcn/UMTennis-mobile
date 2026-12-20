@@ -205,8 +205,12 @@ export default function Matches() {
   const ref = useRef<FlatList<Match>>(null);
   useScrollToTop(ref);
   const onScroll = useTabMotion();
-  const { height } = useWindowDimensions();
+  const { height, width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const gutter = Math.max(
+    13,
+    (width - insets.left - insets.right - 820) / 2 + 13,
+  );
   const rowHeight = fixtureHeight(height - insets.top - insets.bottom);
   const active = days.includes(date) ? date : "";
   const list = filtered
@@ -224,7 +228,7 @@ export default function Matches() {
       </Txt>
     ) : undefined;
   return (
-    <Frame>
+    <Frame fullWidth={matches.length > 0}>
       {!q.data || !matches.length ? (
         <Page refresh={refresh} refreshing={pulling}>
           <Status q={q} />
@@ -245,7 +249,8 @@ export default function Matches() {
           initialNumToRender={7}
           windowSize={5}
           keyExtractor={(m) => String(m.match_id)}
-          contentContainerStyle={{ paddingHorizontal: 13, paddingBottom: 28 }}
+          contentContainerStyle={{ paddingBottom: 28 }}
+          ListHeaderComponentStyle={{ marginHorizontal: gutter }}
           ListHeaderComponent={
             <View style={{ gap: 4, paddingBottom: 8 }}>
               {(q.isError || q.isPending) && <Status q={q} />}
@@ -278,16 +283,24 @@ export default function Matches() {
               <DayRail days={days} value={active} onChange={setDate} />
             </View>
           }
-          ListEmptyComponent={<Txt muted>{t.history.none}</Txt>}
+          ListEmptyComponent={
+            <Txt style={{ marginHorizontal: gutter }} muted>
+              {t.history.none}
+            </Txt>
+          }
           renderItem={({ item }) => (
             <Fixture
               m={q.data!.predictions[item.match_id]}
               height={rowHeight}
+              gutter={gutter}
             />
           )}
           ItemSeparatorComponent={Gap}
           ListFooterComponent={updated}
-          ListFooterComponentStyle={{ paddingTop: 10 }}
+          ListFooterComponentStyle={{
+            paddingTop: 10,
+            marginHorizontal: gutter,
+          }}
         />
       )}
     </Frame>

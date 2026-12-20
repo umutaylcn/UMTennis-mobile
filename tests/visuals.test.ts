@@ -90,6 +90,29 @@ test("Appearance follows the device unless explicitly overridden and text stays 
     }
   }
 });
+test("Sinner and Alcaraz use the selected tour portraits without overriding archive seasons", () => {
+  const keys = Object.keys(historical);
+  for (const name of ["Jannik Sinner", "Carlos Alcaraz"]) {
+    const special = name + "|2026";
+    const standard = name.toLowerCase();
+    assert.deepEqual(portraitKeys(name, undefined, keys), [special, standard]);
+    assert.deepEqual(portraitKeys(name, 2026, keys), [special, standard]);
+    assert.equal(
+      portraitKeys(name, 2024, [...keys, name + "|2024"])[0],
+      name + "|2024",
+    );
+    assert.equal(portraitKeys(name, undefined, [])[0], standard);
+  }
+  assert.equal(portraitKeys("Casper Ruud", undefined, keys)[0], "casper ruud");
+  assert.equal(portraitKeys("Casper Ruud", 2026, keys)[0], "Casper Ruud|2026");
+});
+test("Navigation gradients use the same green at both screen edges", () => {
+  for (const palette of [lightColors, darkColors]) {
+    assert.equal(palette.nav[0], palette.nav[2]);
+    assert.notEqual(palette.nav[0], palette.nav[1]);
+  }
+});
+
 test("Season portraits precede general portraits, remote fallback paths are unique", () => {
   const keys = portraitKeys("Ráfael Nadal", 2010, Object.keys(historical));
   assert.deepEqual(keys, ["Rafael Nadal|2010", "rafael nadal"]);

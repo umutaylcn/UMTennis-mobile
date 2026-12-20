@@ -162,23 +162,25 @@ export function Favorite({ name }: { name: string }) {
     />
   );
 }
-export function NavigationGradient({ header = false }: { header?: boolean }) {
+export function NavigationGradient() {
   const { c } = useTheme();
   return (
     <LinearGradient
       pointerEvents="none"
-      colors={header ? [c.nav[2], c.nav[1], c.nav[2]] : c.nav}
-      start={{ x: 0, y: header ? 0.5 : 1 }}
-      end={{ x: 1, y: header ? 0.5 : 0.35 }}
+      colors={c.nav}
+      start={{ x: 0, y: 0.5 }}
+      end={{ x: 1, y: 0.5 }}
       style={StyleSheet.absoluteFill}
     />
   );
 }
 export function Frame({
+  fullWidth = false,
   title,
   action,
   children,
 }: {
+  fullWidth?: boolean;
   title?: string;
   action?: ReactNode;
   children: ReactNode;
@@ -204,11 +206,16 @@ export function Frame({
             borderColor: c.line,
           }}
         >
-          <NavigationGradient header />
+          <NavigationGradient />
         </View>
       )}
       <View
-        style={{ width: "100%", maxWidth: 820, alignSelf: "center", flex: 1 }}
+        style={{
+          width: "100%",
+          maxWidth: fullWidth ? undefined : 820,
+          alignSelf: "center",
+          flex: 1,
+        }}
       >
         {title && (
           <View style={[s.between, { paddingHorizontal: 8, minHeight: 54 }]}>

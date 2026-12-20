@@ -1,5 +1,16 @@
 # UMTennis mobil doğrulama raporu
 
+## 1.4.0 · 2026 portreleri ve favori maçları
+
+20 Aralık 2026'da Android 14 emülatöründe 390 × 844 boyutunda demo paketiyle kontrol edildi.
+
+- Sinner ve Alcaraz için 2026 sezonuna ayrılan Paris 2025 fotoğrafları [maç analizinde](screenshots/tour-match.png), [Elo podyumunda](screenshots/tour-podium.png) ve oyuncu profillerinde ([Sinner](screenshots/tour-sinner.png), [Alcaraz](screenshots/tour-alcaraz.png)) doğrulandı. Diğer oyuncuların mevcut öncelik sırası korundu.
+- Favori işareti için kartın dışındaki 13 birimlik alanda 3 birim genişliğinde bir çizgi kullanıldı. Fotoğrafın konumu ve kartın zemin rengi favori durumuna bağlı değil.
+- Başlık ve alt çubuk her temada aynı yatay renk geçişini kullanıyor. Alt çubuktaki seçili sekme, küçültme ve kaydırma davranışları korundu.
+- [Açık temada](screenshots/edge-light.png) yalnızca Sinner, [koyu temada](screenshots/edge-dark.png) her iki oyuncu favoriyken ekran kenarları kontrol edildi. İlk uygulamada Android yalnızca çizgiyi gösterdi. İki doğrusal renk geçişiyle düzeltildikten sonra ekran görüntülerinde parlaklığın kenardan karta doğru azaldığı ölçüldü. Alcaraz favorilerden çıkarıldığında yalnızca soldaki işaret kaldı.
+- 45 birim testi, TypeScript, ESLint, Android imza ve hizalama kontrolleri geçti. Örnek fikstürün yalnızca demoda yer aldığı doğrulandı.
+- Test sırasında Android sistem arayüzü yanıt süresi uyarısı verdi. İlk kurulum zaman aşımına uğradı ve tam kurulumla tekrarlandı. Fiziksel telefon ve iOS denemesi yapılmadı.
+
 ## 1.4.0 · Ortak başlık ve tutarlı filtreler
 
 20 Aralık 2026'da Android 14 emülatöründe 390 × 844 boyutunda demo paketiyle kontrol edildi.

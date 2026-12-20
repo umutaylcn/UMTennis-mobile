@@ -232,11 +232,61 @@ export function DayRail({
   );
 }
 
+// Paint only in the gutter. The favorite marker travels with its row and
+// stays outside both the round border and the portrait.
+function FavoriteEdge({ right = false }: { right?: boolean }) {
+  const { c } = useTheme();
+  return (
+    <View
+      pointerEvents="none"
+      accessible={false}
+      style={{
+        position: "absolute",
+        top: 0,
+        bottom: 0,
+        width: 13,
+        ...(right ? { right: 0, transform: [{ scaleX: -1 }] } : { left: 0 }),
+      }}
+    >
+      <LinearGradient
+        style={fill}
+        colors={[
+          c.favoriteEdge + "70",
+          c.favoriteEdge + "28",
+          c.favoriteEdge + "00",
+        ]}
+        locations={[0, 0.5, 1]}
+        start={{ x: 0, y: 0.5 }}
+        end={{ x: 1, y: 0.5 }}
+      />
+      <LinearGradient
+        style={fill}
+        colors={[c.bg, c.bg + "00", c.bg + "00", c.bg]}
+        locations={[0, 0.33, 0.67, 1]}
+      />
+      <View
+        style={{
+          position: "absolute",
+          left: 0,
+          top: "22%",
+          bottom: "22%",
+          width: 3,
+          borderTopRightRadius: 3,
+          borderBottomRightRadius: 3,
+          backgroundColor: c.favoriteEdge,
+        }}
+      />
+    </View>
+  );
+}
+
 export const Fixture = memo(function Fixture({
   m,
+  gutter,
   height,
 }: {
   m: Prediction;
+  gutter: number;
   height: number;
 }) {
   const { s, c, tint, light } = useTheme();
@@ -248,10 +298,6 @@ export const Fixture = memo(function Fixture({
     Math.floor(width * 0.205),
     Math.max(51, Math.floor((width - 214) / 2)),
   );
-  // Clear the face even on 320dp phones, where the portrait is just 49dp wide.
-  const tight = wing < 70;
-  const badgeSize = tight ? 16 : 20;
-  const badgeInset = tight ? 3 : 5;
   const color = tint(m.surface);
   const compact = height < 93;
   const start = t.start(m);
@@ -288,198 +334,169 @@ export const Fixture = memo(function Fixture({
     ),
   ].join(", ");
   return (
-    <Tap
-      accessibilityLabel={label}
-      onPress={() => openMatch(m)}
-      style={{
-        minHeight: height,
-        backgroundColor: c.panel,
-        borderRadius: 15,
-        overflow: "hidden",
-        justifyContent: "center",
-      }}
-    >
-      {players.map((p, i) => {
-        const right = i === 1;
-        const edge = right ? { right: 0 } : { left: 0 };
-        return (
-          <View
-            key={p.name}
-            pointerEvents="none"
-            style={[
-              {
-                position: "absolute",
-                top: 0,
-                bottom: 0,
-                width: wing - 2,
-                overflow: "hidden",
-              },
-              edge,
-            ]}
-          >
-            <LinearGradient
-              style={fill}
-              colors={
-                favorite[i]
-                  ? [c.favoriteFill + "90", c.favoriteFill + "00"]
-                  : [color + (light ? "39" : "46"), color + "00"]
-              }
-              start={{ x: right ? 1 : 0, y: 1 }}
-              end={{ x: right ? 0 : 1, y: 0.6 }}
-            />
+    <View style={{ paddingHorizontal: gutter }}>
+      {favorite[0] && <FavoriteEdge />}
+      {favorite[1] && <FavoriteEdge right />}
+      <Tap
+        accessibilityLabel={label}
+        onPress={() => openMatch(m)}
+        style={{
+          minHeight: height,
+          backgroundColor: c.panel,
+          borderRadius: 15,
+          overflow: "hidden",
+          justifyContent: "center",
+        }}
+      >
+        {players.map((p, i) => {
+          const right = i === 1;
+          const edge = right ? { right: 0 } : { left: 0 };
+          return (
             <View
+              key={p.name}
+              pointerEvents="none"
               style={[
-                fill,
-                favorite[i] &&
-                  tight && { transform: [{ translateX: right ? -4 : 4 }] },
+                {
+                  position: "absolute",
+                  top: 0,
+                  bottom: 0,
+                  width: wing - 2,
+                  overflow: "hidden",
+                },
+                edge,
               ]}
             >
+              <LinearGradient
+                style={fill}
+                colors={[color + (light ? "39" : "46"), color + "00"]}
+                start={{ x: right ? 1 : 0, y: 1 }}
+                end={{ x: right ? 0 : 1, y: 0.6 }}
+              />
               <Portrait
                 name={p.name}
                 id={p.id}
                 side={right ? "right" : "left"}
                 fixtureHeight={height}
               />
-            </View>
-            <LinearGradient
-              style={fill}
-              colors={[c.panel + "00", c.panel + "00", c.panel]}
-              locations={[0, 0.8, 1]}
-              start={{ x: right ? 1 : 0, y: 0 }}
-              end={{ x: right ? 0 : 1, y: 0 }}
-            />
-            {favorite[i] && (
+              <LinearGradient
+                style={fill}
+                colors={[c.panel + "00", c.panel + "00", c.panel]}
+                locations={[0, 0.8, 1]}
+                start={{ x: right ? 1 : 0, y: 0 }}
+                end={{ x: right ? 0 : 1, y: 0 }}
+              />
+
               <View
-                style={[
-                  s.center,
-                  {
-                    position: "absolute",
-                    top: 5,
-                    ...(right ? { right: badgeInset } : { left: badgeInset }),
-                    borderRadius: 10,
-                    width: badgeSize,
-                    height: badgeSize,
-                    backgroundColor: "#103B2C",
-                  },
-                ]}
+                style={{
+                  position: "absolute",
+                  bottom: 6,
+                  ...(right ? { right: 7 } : { left: 7 }),
+                  backgroundColor: "#07171BCA",
+                  borderRadius: 5,
+                  paddingHorizontal: 5,
+                  paddingVertical: 2,
+                }}
               >
-                <Star
-                  size={tight ? 11 : 13}
-                  color={c.favoriteFill}
-                  fill={c.favoriteFill}
-                />
+                <Txt bold style={{ fontSize: 10, color: "#FFFFFF" }}>
+                  {p.rank ? "#" + p.rank : "—"}
+                </Txt>
               </View>
-            )}
-            <View
-              style={{
-                position: "absolute",
-                bottom: 6,
-                ...(right ? { right: 7 } : { left: 7 }),
-                backgroundColor: "#07171BCA",
-                borderRadius: 5,
-                paddingHorizontal: 5,
-                paddingVertical: 2,
-              }}
+            </View>
+          );
+        })}
+        <View
+          style={{
+            marginHorizontal: wing,
+            paddingVertical: compact ? 4 : 6,
+            gap: compact ? 1 : 2,
+          }}
+        >
+          <View style={[s.row, { gap: 4 }]}>
+            <Txt
+              bold
+              muted
+              numberOfLines={1}
+              style={{ fontSize: 11, flexShrink: 1 }}
             >
-              <Txt bold style={{ fontSize: 10, color: "#FFFFFF" }}>
-                {p.rank ? "#" + p.rank : "—"}
+              {m.tournament_name}
+            </Txt>
+            <RoundBadge round={m.round} />
+            <View style={s.grow} />
+            <Star size={13} color={c.ratingFill} fill={c.ratingFill} />
+            <Txt bold style={{ fontSize: 11 }}>
+              {score}
+            </Txt>
+          </View>
+          <View style={{ flexDirection: "row", alignItems: "flex-end", gap }}>
+            {players.map((p, i) => (
+              <PlayerName
+                key={p.name}
+                {...columns[i]}
+                right={i === 1}
+                size={size}
+                lineHeight={compact ? 20 : 22}
+              />
+            ))}
+          </View>
+          <View style={s.between}>
+            {players.map((p, i) => (
+              <Txt
+                key={p.name}
+                bold
+                style={{
+                  textAlign: i ? "right" : "left",
+                  fontSize: 15,
+                  color: p.name === m.predicted_winner ? c.leader : c.ink,
+                }}
+              >
+                {t.pct(100 * p.p)}
+              </Txt>
+            ))}
+          </View>
+          <View style={[s.row, { gap: 2, marginVertical: 2 }]}>
+            {players.map((p) => (
+              <View
+                key={p.name}
+                style={{
+                  flex: p.p,
+                  height: 3,
+                  borderRadius: 2,
+                  backgroundColor:
+                    p.name === m.predicted_winner ? c.leader : c.otherBar,
+                }}
+              />
+            ))}
+          </View>
+          <View style={[s.between, { gap: 4 }]}>
+            <View style={[s.row, { gap: 4 }]}>
+              <View
+                style={{
+                  width: 7,
+                  height: 7,
+                  borderRadius: 1,
+                  backgroundColor: color,
+                  transform: [{ skewX: "-12deg" }],
+                }}
+              />
+              <Txt bold style={{ fontSize: 10, color }}>
+                {t.label(m.surface)}
               </Txt>
             </View>
-          </View>
-        );
-      })}
-      <View
-        style={{
-          marginHorizontal: wing,
-          paddingVertical: compact ? 4 : 6,
-          gap: compact ? 1 : 2,
-        }}
-      >
-        <View style={[s.row, { gap: 4 }]}>
-          <Txt
-            bold
-            muted
-            numberOfLines={1}
-            style={{ fontSize: 11, flexShrink: 1 }}
-          >
-            {m.tournament_name}
-          </Txt>
-          <RoundBadge round={m.round} />
-          <View style={s.grow} />
-          <Star size={13} color={c.ratingFill} fill={c.ratingFill} />
-          <Txt bold style={{ fontSize: 11 }}>
-            {score}
-          </Txt>
-        </View>
-        <View style={{ flexDirection: "row", alignItems: "flex-end", gap }}>
-          {players.map((p, i) => (
-            <PlayerName
-              key={p.name}
-              {...columns[i]}
-              right={i === 1}
-              size={size}
-              lineHeight={compact ? 20 : 22}
-            />
-          ))}
-        </View>
-        <View style={s.between}>
-          {players.map((p, i) => (
             <Txt
-              key={p.name}
-              bold
+              muted
               style={{
-                textAlign: i ? "right" : "left",
-                fontSize: 15,
-                color: p.name === m.predicted_winner ? c.leader : c.ink,
+                fontSize: 11,
+                textAlign: "right",
+                fontFamily: font.medium,
+                flexShrink: 1,
               }}
             >
-              {t.pct(100 * p.p)}
-            </Txt>
-          ))}
-        </View>
-        <View style={[s.row, { gap: 2, marginVertical: 2 }]}>
-          {players.map((p) => (
-            <View
-              key={p.name}
-              style={{
-                flex: p.p,
-                height: 3,
-                borderRadius: 2,
-                backgroundColor:
-                  p.name === m.predicted_winner ? c.leader : c.otherBar,
-              }}
-            />
-          ))}
-        </View>
-        <View style={[s.between, { gap: 4 }]}>
-          <View style={[s.row, { gap: 4 }]}>
-            <View
-              style={{
-                width: 7,
-                height: 7,
-                borderRadius: 1,
-                backgroundColor: color,
-                transform: [{ skewX: "-12deg" }],
-              }}
-            />
-            <Txt bold style={{ fontSize: 10, color }}>
-              {t.label(m.surface)}
+              {start}
             </Txt>
           </View>
-          <Txt
-            muted
-            style={{
-              fontSize: 11,
-              textAlign: "right",
-              fontFamily: font.medium,
-              flexShrink: 1,
-            }}
-          >
-            {start}
-          </Txt>
         </View>
-      </View>
-      <RoundEdge round={m.round} radius={15} />
-    </Tap>
+        <RoundEdge round={m.round} radius={15} />
+      </Tap>
+    </View>
   );
 });
