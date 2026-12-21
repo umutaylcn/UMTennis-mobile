@@ -237,6 +237,7 @@ export function Frame({
   );
 }
 export function Page({
+  resetKey,
   children,
   stickyHeaderIndices,
   refresh,
@@ -245,12 +246,17 @@ export function Page({
   children: ReactNode;
   refresh?: () => void;
   refreshing?: boolean;
+  resetKey?: string | number;
   stickyHeaderIndices?: number[];
 }) {
   const { c, s } = useTheme();
 
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   useScrollToTop(scrollRef);
+  useEffect(() => {
+    if (resetKey != null)
+      scrollRef.current?.scrollTo({ y: 0, animated: false });
+  }, [resetKey]);
   const onScroll = useTabMotion();
   return (
     <ScrollView

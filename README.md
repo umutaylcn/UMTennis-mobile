@@ -34,6 +34,33 @@ Each matchup includes win probabilities, model confidence, a match quality ratin
 
 Rank positions use `#`. Bars show the size of each value, and green highlights the better result. For double faults, the shorter bar indicates fewer errors. Ties and missing values stay neutral. Screen reader labels identify the player with the advantage.
 
+## Player profiles
+
+Tap either portrait or the name under it in Match Analysis, the comparison header, or a ranking entry. The profile keeps the favorite action in the header.
+
+- **Overview** shows recent form, the next scheduled fixture when available, and tournament results. Open a tournament for its matches. A win before the final only confirms the latest recorded round. A group loss alone does not establish elimination.
+- **Matches** filters the player's history by surface. Expand a row for individual set scores, the saved model pick, and a comparison of available serve, return and break point data. The opponent's name opens their profile.
+- **Stats** uses all available profile results or the last five or ten. The form strip runs from oldest to newest. Defaults are excluded from the record. Retirements count toward the match record. Each statistical average uses completed matches with a reported value and displays its own sample size.
+- **Elo** shows the current rank and rating by surface, career peaks, and an interactive season chart. If a match peak is missing, the highest available season snapshot appears under a separate heading. This distinction matters for Ben Shelton and Casper Ruud. The published peak export groups names by surname and first initial. Their respective family names appear under Bryan Shelton and Christian Ruud. The app keeps those people separate and leaves the published all-time rankings intact.
+
+### Reusing the profile on the web
+
+[The profile selectors](src/profile/index.ts) are pure TypeScript. They have no dependency on Expo, React Native, storage, or a network client. Supply the same validated feeds and optionally the bundled index. The UI can use its own routing, charts and localization. [Profile tests](tests/profile.test.ts) exercise this contract without a device.
+
+```ts
+import { playerMatches, playerRatings, tournaments, performance } from "./src/profile";
+import snapshot from "./src/data/profile-results.json";
+
+const matches = playerMatches(name, previous.matches, snapshot);
+const events = tournaments(matches);
+const averages = performance(matches.slice(0, 10));
+const ratings = playerRatings(name, archive);
+```
+
+The compact [profile index](src/data/profile-results.json) covers the available 2026 singles results through November 22. For earlier players it retains up to five events from their last available season since 1990. This is a partial history. Older matches use the tournament month because the archive provides tournament start dates. The previous feed supplies new results and wins on conflicts. Set details and box scores remain unavailable for new matches when the feed lacks them. The supplement never contributes to model accuracy or rankings.
+
+The checked-in snapshot works offline without Python. [The optional extraction script](scripts/profile_snapshot.py) documents how to reproduce it from the trusted local UMTennis results table, 2026 season CSV and Sackmann singles archive using Python and pandas in the parent workspace. It writes only the mobile index. It does not import the prediction pipeline or run any update automation. The historical data keeps the attribution and noncommercial share-alike terms below. Review provider permissions before distributing the data.
+
 ## Reading the results
 
 [Light mode](screenshots/v131-light.png) · [Dark mode](screenshots/v131-dark.png)

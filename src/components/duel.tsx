@@ -154,6 +154,9 @@ export function Portrait({
     />
   );
 }
+export function openPlayer(name: string) {
+  router.push({ pathname: "/player/[name]", params: { name } });
+}
 export function openMatch(m: Prediction) {
   router.push({
     pathname: "/match/[id]",
@@ -176,6 +179,11 @@ export function Duel({
   const names = [m.p1_name, m.p2_name],
     seasons = [m.p1_season, m.p2_season],
     ranks = [m.p1_rank, m.p2_rank];
+  const NameTarget = detail ? Tap : View;
+  const profileLink = (name: string) => ({
+    accessibilityLabel: t.player + ", " + name,
+    onPress: () => openPlayer(name),
+  });
   const body = (
     <View
       style={{ borderRadius: 20, overflow: "hidden", backgroundColor: c.panel }}
@@ -257,6 +265,13 @@ export function Duel({
               VS
             </Txt>
           </View>
+          {detail && (
+            <View style={[fill, { top: 39, flexDirection: "row" }]}>
+              {names.map((name) => (
+                <Tap key={name} style={s.grow} {...profileLink(name)} />
+              ))}
+            </View>
+          )}
         </View>
       </ThemeContext.Provider>
       <View
@@ -268,6 +283,7 @@ export function Duel({
         }}
       >
         <LinearGradient
+          pointerEvents="none"
           style={{
             position: "absolute",
             top: -54,
@@ -279,8 +295,9 @@ export function Duel({
         />
         <View style={[s.between, { alignItems: "flex-start", marginTop: -17 }]}>
           {names.map((name, i) => (
-            <View
+            <NameTarget
               key={name}
+              {...(detail ? { onPress: () => openPlayer(name) } : {})}
               style={{
                 flex: 1,
                 alignItems: i ? "flex-end" : "flex-start",
@@ -310,7 +327,7 @@ export function Duel({
               >
                 {t.pct(100 * (i ? m.p2_win_probability : m.p1_win_probability))}
               </Txt>
-            </View>
+            </NameTarget>
           ))}
         </View>
         <View

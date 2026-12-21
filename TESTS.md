@@ -1,5 +1,16 @@
 # UMTennis mobil doğrulama raporu
 
+## 1.4.0 · Maçtan oyuncu profiline geçiş ve turnuva geçmişi
+
+20 Aralık 2026'da Android 14 emülatöründe demo uygulamasıyla kontrol edildi.
+
+- [Maç analizinde](screenshots/profile-entry.png) sol ve sağ taraftaki portrelerle altlarındaki isimler doğru oyuncunun profiline gitti. [Shelton’ın özetinde](screenshots/profile-overview.png) Turin yarı finali, [Fritz’in profilinde](screenshots/profile-champion.png) Stockholm şampiyonluğu göründü.
+- [Turin yarı finali](screenshots/profile-comparison.png) Shelton açısından 6–3, 3–6, 6–7 ve 14–12 ace gösterdi. Rakibine dokununca Carlos Alcaraz açıldı. Turin’deki üç grup maçında da set ve servis bilgileri doğrulandı.
+- [İstatistikler](screenshots/profile-statistics.png) 66 kayıtlı maçta 47 galibiyet ve 19 mağlubiyet gösterdi. [320 × 568 ekranda](screenshots/profile-small.png) sekmeler tek satırda kaldı. [Toprak kort filtresi](screenshots/profile-clay-small.png) 13 maç döndürdü. 390 × 844 ve 320 × 568 boyutları ile açık ve koyu görünüm kontrol edildi.
+- Canlı Elo dosyası ile webdeki kopyanın içerikleri eşleşti. Bryan Shelton’ın 1993 zirvesi Ben Shelton’a aktarılmadı. [En yüksek sezon kaydı](screenshots/profile-season-records.png) ayrı başlıkta gösterildi. Canlı kaynak gerçek bir zirve sağladığında bu değerin öncelik kazandığı birim testinde doğrulandı.
+- 52 test, TypeScript, ESLint ve her iki Android paketinin imza ve hizalama kontrolleri geçti. Android sistem arayüzü başlatma sırasında gecikti. Test cihazı yeniden başlatıldı. Fiziksel cihaz veya iOS simülatörü kullanılmadı.
+- 21 Aralık 2026'da iOS için Expo ve Hermes paketleme kontrolü 2.295 modülle tamamlandı. Bu kontrol imzalı bir iOS uygulaması üretmez.
+
 ## 1.4.0 · Sıralamada favoriler ve zeminsiz yıldızlar
 
 20 Aralık 2026'da Android 14 emülatöründe 390 × 844 boyutunda demo paketiyle kontrol edildi.
