@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { AppState } from "react-native";
 import { focusManager, QueryClient, useQuery } from "@tanstack/react-query";
 import { File, Paths } from "expo-file-system";
-import { eloSchema, previousSchema, upcomingSchema } from "../schemas";
+import { previousSchema, upcomingSchema } from "../schemas";
+import { archiveFeed } from "./eloArchive";
 import type { z } from "zod";
 import { previewSchedule } from "./previewSchedule";
 export const demoSchedule = !!previewSchedule;
@@ -13,7 +14,7 @@ export const client = new QueryClient({
 const resources = {
   upcoming: upcomingSchema,
   previous: previousSchema,
-  "elo-archive": eloSchema,
+  "elo-archive": archiveFeed,
 };
 type Key = keyof typeof resources;
 type Data<K extends Key> = z.output<(typeof resources)[K]>;

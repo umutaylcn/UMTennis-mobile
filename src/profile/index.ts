@@ -134,18 +134,15 @@ const shortNames2026: Record<string, string> = {
   "U. Humbert": "Ugo Humbert",
   "A. Davidovich Fokina": "Alejandro Davidovich Fokina",
 };
-function liveMatch(m: Result, key: string): PlayerMatch | null {
-  const full = (name: string) =>
-    m.start_time_utc.startsWith("2026-") && Object.hasOwn(shortNames2026, name)
-      ? shortNames2026[name]
-      : name;
-  const side =
-    playerKey(full(m.p1_name)) === key
-      ? 0
-      : playerKey(full(m.p2_name)) === key
-        ? 1
-        : -1;
-  if (side < 0) return null;
+function fullName(m: Result, name: string) {
+  return m.start_time_utc.startsWith("2026-") &&
+    Object.hasOwn(shortNames2026, name)
+    ? shortNames2026[name]
+    : name;
+}
+type LiveResult = PlayerMatch & { model: NonNullable<PlayerMatch["model"]> };
+
+function liveMatch(m: Result, side: 0 | 1): LiveResult {
   const { players, verdict } = sideStats(m),
     player = players[side],
     other = players[1 - side];
@@ -154,7 +151,7 @@ function liveMatch(m: Result, key: string): PlayerMatch | null {
     event: previousTournamentName(m.tournament_name),
     surface: m.surface,
     round: m.round,
-    opponent: full(other.name),
+    opponent: fullName(m, other.name),
     won: player.won ? true : other.won ? false : null,
     status: m.match_status,
     sets: [player.sets, other.sets],
@@ -162,7 +159,7 @@ function liveMatch(m: Result, key: string): PlayerMatch | null {
     lines: null,
     model: {
       probability: m.confidence,
-      pick: full(m.predicted_winner),
+      pick: fullName(m, m.predicted_winner),
       verdict,
     },
   };
@@ -176,6 +173,38 @@ function sameMatch(m: PlayerMatch, n: PlayerMatch) {
     (m.round === n.round || (m.round !== "RR" && n.round !== "RR"))
   );
 }
+// Keep the feed's order and outcome. Supplement only one compatible record.
+function withBoxScore(match: LiveResult, prior?: PlayerMatch): LiveResult {
+  if (
+    !prior ||
+    match.won === null ||
+    prior.won !== match.won ||
+    match.sets.some((v, j) => v != null && v !== prior.sets[j])
+  )
+    return match;
+  return {
+    ...match,
+    lines: prior.lines,
+    games: prior.games,
+    sets: [match.sets[0] ?? prior.sets[0], match.sets[1] ?? prior.sets[1]],
+  };
+}
+
+export function resultDetails(row: Result, index: Snapshot) {
+  const name = fullName(row, row.p1_name);
+  const match = liveMatch(row, 0);
+  const candidates = storedMatches(playerKey(name), index).filter((m) =>
+    sameMatch(m, match),
+  );
+  return {
+    name,
+    match: withBoxScore(
+      match,
+      candidates.length === 1 ? candidates[0] : undefined,
+    ),
+  };
+}
+
 export function playerMatches(
   name: string,
   previous: readonly Result[],
@@ -187,29 +216,21 @@ export function playerMatches(
   for (const row of previous) {
     if (seen.has(row.match_id) || /\blaver\s+cup\b/i.test(row.tournament_name))
       continue;
-    const match = liveMatch(row, key);
-    if (!match) continue;
+    const side =
+      playerKey(fullName(row, row.p1_name)) === key
+        ? 0
+        : playerKey(fullName(row, row.p2_name)) === key
+          ? 1
+          : null;
+    if (side === null) continue;
+    const match = liveMatch(row, side);
     seen.add(row.match_id);
     const i = matches.findIndex((m) => !m.model && sameMatch(m, match));
     if (i < 0) {
       matches.push(match);
       continue;
     }
-    const prior = matches[i];
-    // Never attach stats from a conflicting score or reversed winner.
-    if (
-      match.won !== null &&
-      prior.won === match.won &&
-      match.sets.every((v, j) => v == null || v === prior.sets[j])
-    ) {
-      match.lines = prior.lines;
-      match.games = prior.games;
-      match.sets = [
-        match.sets[0] ?? prior.sets[0],
-        match.sets[1] ?? prior.sets[1],
-      ];
-    }
-    matches[i] = match;
+    matches[i] = withBoxScore(match, matches[i]);
   }
   return matches.sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
 }

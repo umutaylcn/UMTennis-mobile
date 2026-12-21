@@ -1,5 +1,16 @@
 # UMTennis mobil doğrulama raporu
 
+## 1.4.0 · Elo oyuncu kimlikleri ve sonuçlardan maç istatistiklerine geçiş
+
+21 Aralık 2026'da Android 14 emülatöründe demo uygulamasıyla kontrol edildi.
+
+- [Alcaraz–Shelton yarı finali](screenshots/results-shelton.png) sonuç listesindeki oyuncu sırasıyla açıldı. Alcaraz açısından setler 3–6, 6–3, 7–6 ve ace sayıları 12–14 olarak göründü. Shelton'ın fotoğrafına dokununca kendi profili açıldı. Geri dönüşte maç ekranı ve liste konumu korundu.
+- [320 × 568 koyu görünümde final](screenshots/results-final-small.png) ve [aynı maçın istatistikleri](screenshots/results-comparison-small.png) incelendi. 390 × 844 açık görünümde de skor ve karşılaştırma yönü doğrulandı. Emülatör açılırken Android sistem arayüzü yanıt süresi uyarısı verdi. Fiziksel cihaz testi yapılmadı.
+- Canlı sonuç dosyası test verisiyle birebir aynıydı. Laver Cup hariç 412 sonuçtan 411'inde setler ve en az bir istatistik eşleşti. Diskalifiye kaydı sayısal istatistiklerle doldurulmadı.
+- [Arşiv çıktısı düzeltmesi](https://github.com/umutaylcn/umtennis-api/commit/44872b2514a3e9521222f54c5f8de6c480d4e34d) sonrasında 404 güncel kayıt değişmedi. Genel zirve listesi 2.354 kayıttan 2.376 kayda çıktı. [Ben Shelton](screenshots/elo-shelton-restored.png) ve Bryan Shelton ayrı görünüyor. Dört kategoride ve 37 sezonda mobilin eski kaynağa uyguladığı düzeltme ile yerel arşiv çıktısı oyuncu adına göre sıralandığında aynıydı.
+- 56 mobil testi, 15 arşiv, oyuncu eşleştirme ve geçmiş sonuç testi, TypeScript ve ESLint geçti.
+- Android test ve demo paketleri için imza ve hizalama kontrolleri geçti. iOS Hermes paketi üretildi. Örnek fikstürün yalnızca demo paketinde bulunduğu kaynak haritalarından doğrulandı.
+
 ## 1.4.0 · Maçtan oyuncu profiline geçiş ve turnuva geçmişi
 
 20 Aralık 2026'da Android 14 emülatöründe demo uygulamasıyla kontrol edildi.

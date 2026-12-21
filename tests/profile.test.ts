@@ -7,12 +7,59 @@ import {
   playerKey,
   playerRatings,
   playerMatches,
+  resultDetails,
   record,
   performance,
   tournaments,
 } from "../src/profile";
 const results = previousSchema.parse(previous).matches;
 const shelton = playerMatches("Ben Shelton", results, snapshot);
+test("Results preserve the feed order even when the profile displays the opponent first", () => {
+  const { name, match } = resultDetails(results[1], snapshot);
+  assert.equal(name, "Carlos Alcaraz");
+  assert.equal(match.opponent, "Ben Shelton");
+  assert.deepEqual(match.sets, [2, 1]);
+  assert.deepEqual(match.games, [
+    [3, 6],
+    [6, 3],
+    [7, 6],
+  ]);
+  assert.deepEqual(
+    match.lines?.map((row) => row[0]),
+    [12, 14],
+  );
+  assert.equal(match.model?.probability, results[1].confidence);
+  assert.equal(match.model?.verdict, "correct");
+  assert.deepEqual(resultDetails(results[0], snapshot).match.sets, [0, 2]);
+});
+test("A unique box score exists for every non-defaulted result in the fixture archive", () => {
+  for (const row of results) {
+    const { match } = resultDetails(row, snapshot);
+    if (row.match_status === "defaulted") {
+      assert.equal(match.won, null);
+      assert.equal(match.lines, null);
+      assert.deepEqual(match.sets, [null, null]);
+      continue;
+    }
+    assert.ok(
+      match.lines?.some((line) => line.some((v) => v != null)),
+      String(row.match_id),
+    );
+    assert.ok(match.games.length, String(row.match_id));
+    assert.equal(match.status, row.match_status);
+  }
+});
+test("A conflicting or absent snapshot never supplies invented stats", () => {
+  const row = results[1];
+  for (const match of [
+    resultDetails(row, {}).match,
+    resultDetails({ ...row, winner_sets: 3 }, snapshot).match,
+  ]) {
+    assert.equal(match.lines, null);
+    assert.deepEqual(match.games, []);
+    assert.equal(match.model?.pick, row.predicted_winner);
+  }
+});
 test("The Turin play-offs and groups share one event and predictions enrich results once", () => {
   const [turin, paris] = tournaments(shelton);
   assert.equal(turin.outcome, "exit");

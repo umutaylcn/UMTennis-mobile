@@ -1,4 +1,4 @@
-import { useScrollToTop } from "expo-router";
+import { router, useScrollToTop } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FavoriteStar, FavoriteEdge } from "@/components/FavoriteMarkers";
 import { useTabMotion } from "@/components/motion";
@@ -230,8 +230,13 @@ const Row = memo(function Row({
     <View style={[columns.inset, { backgroundColor: c.panel }]}>
       {(favorite[0] || favorite[1]) && <FavoriteEdge panel />}
       <View style={[styles.line, { borderColor: c.line }]}>
-        <View
-          accessible
+        <Tap
+          onPress={() =>
+            router.push({
+              pathname: "/result/[id]",
+              params: { id: String(m.match_id) },
+            })
+          }
           accessibilityLabel={label}
           style={{ paddingVertical: 12, gap: 9 }}
         >
@@ -353,7 +358,7 @@ const Row = memo(function Row({
               <VerdictMark value={verdict} />
             </View>
           </View>
-        </View>
+        </Tap>
       </View>
     </View>
   );

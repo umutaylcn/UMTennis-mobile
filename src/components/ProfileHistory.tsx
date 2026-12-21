@@ -70,6 +70,52 @@ export function FormStrip({ matches }: { matches: PlayerMatch[] }) {
   );
 }
 
+export function BoxScore({
+  name,
+  m,
+  empty = false,
+}: {
+  name: string;
+  m: PlayerMatch;
+  empty?: boolean;
+}) {
+  const t = useT(),
+    { s } = useTheme();
+  const lines = m.lines;
+  if (!lines || !lines.some((row) => row.some((v) => v != null)))
+    return empty ? <Txt muted>{t.match.noData}</Txt> : null;
+  return (
+    <>
+      <View style={s.between}>
+        {[name, m.opponent].map((p, i) => (
+          <Txt
+            key={p}
+            bold
+            style={[s.grow, { fontSize: 12, textAlign: i ? "right" : "left" }]}
+          >
+            {p}
+          </Txt>
+        ))}
+      </View>
+      {metrics.map((metric, i) =>
+        lines[0][i] == null && lines[1][i] == null ? null : (
+          <Compare
+            key={metric}
+            title={
+              i === 0 ? t.acesTotal : i === 1 ? t.faultsTotal : t.match[metric]
+            }
+            a={lines[0][i]}
+            b={lines[1][i]}
+            kind={i === 1 ? "faults" : i > 1 ? "percent" : "count"}
+            decimals={i > 1 ? 1 : 0}
+            suffix={i > 1 ? "%" : ""}
+          />
+        ),
+      )}
+    </>
+  );
+}
+
 function MatchInfo({ name, m }: { name: string; m: PlayerMatch }) {
   const t = useT(),
     { c, s } = useTheme();
@@ -80,7 +126,6 @@ function MatchInfo({ name, m }: { name: string; m: PlayerMatch }) {
         ? t.disqualified
         : null;
   const verdict = m.model?.verdict;
-  const lines = m.lines;
   return (
     <View style={{ gap: 14, paddingVertical: 14 }}>
       <View style={[s.between, { flexWrap: "wrap" }]}>
@@ -170,43 +215,7 @@ function MatchInfo({ name, m }: { name: string; m: PlayerMatch }) {
           </Txt>
         </View>
       )}
-      {lines && lines.some((row) => row.some((v) => v != null)) && (
-        <>
-          <View style={s.between}>
-            {[name, m.opponent].map((p, i) => (
-              <Txt
-                key={p}
-                bold
-                style={[
-                  s.grow,
-                  { fontSize: 12, textAlign: i ? "right" : "left" },
-                ]}
-              >
-                {p}
-              </Txt>
-            ))}
-          </View>
-          {metrics.map((metric, i) =>
-            lines[0][i] == null && lines[1][i] == null ? null : (
-              <Compare
-                key={metric}
-                title={
-                  i === 0
-                    ? t.acesTotal
-                    : i === 1
-                      ? t.faultsTotal
-                      : t.match[metric]
-                }
-                a={lines[0][i]}
-                b={lines[1][i]}
-                kind={i === 1 ? "faults" : i > 1 ? "percent" : "count"}
-                decimals={i > 1 ? 1 : 0}
-                suffix={i > 1 ? "%" : ""}
-              />
-            ),
-          )}
-        </>
-      )}
+      <BoxScore name={name} m={m} />
     </View>
   );
 }

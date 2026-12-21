@@ -13,7 +13,7 @@
 Compare two players before an ATP match, then check the original prediction against the result.
 
 - **Matches** — Swipe across the calendar to select a match day. When only one date remains, the calendar becomes a simple date label. Each row shows both portraits, ATP rankings, win probabilities, tournament, round, surface, time and match quality. A lime star on the portrait identifies a favorite player. A subtle green glow lines up with that player at the screen edge. Both edges light up if you follow both players. The gold star denotes match quality. Tap a row for the full comparison. Use the magnifier to search for a player or tournament and the sliders to filter. The sheet lists tournament, surface, round and confidence in that order. Available options reflect the selected date, search and other filters. Rounds begin with the final. Select multiple rounds or tournaments and check the match count before applying. When the schedule is empty, the app shows the next tournaments on the calendar.
-- **Results** — Review pre-match probabilities, set totals, and prediction accuracy. Use the same filter order and multi-select controls as Matches. A star beside each favorite name and a glow on the left edge flag their matches. The outcome and favorite filters appear only when relevant to the filtered archive. Tap a tournament heading to collapse or expand its matches.
+- **Results** — Review pre-match probabilities, set totals, and prediction accuracy. Use the same filter order and multi-select controls as Matches. A star beside each favorite name and a glow on the left edge flag their matches. The outcome and favorite filters appear only when relevant to the filtered archive. Tap a tournament heading to collapse or expand its matches. Tap a match to see the set scores, prediction outcome and available serve, return and break point statistics. Both portraits link to player profiles. Returning to Results preserves the filters and list position.
 - **Showroom** — Explore nine hypothetical matchups between players from selected seasons. These matches stay separate from the live schedule and accuracy calculations.
 - **Rankings** — Compare current, season-end, and all-time peak Elo ratings across hard, clay, and grass courts. A lime star marks favorites on podium portraits and beside player names in the list. A green glow marks the left edge of each favorite row. Tap Season to pick an available year directly from the archive grid. Open a player profile to see how their ratings changed over time.
 - **Model** — Explore yearly accuracy, feature importance, calibration, and the trade-off between confidence and coverage.
@@ -41,7 +41,7 @@ Tap either portrait or the name under it in Match Analysis, the comparison heade
 - **Overview** shows recent form, the next scheduled fixture when available, and tournament results. Open a tournament for its matches. A win before the final only confirms the latest recorded round. A group loss alone does not establish elimination.
 - **Matches** filters the player's history by surface. Expand a row for individual set scores, the saved model pick, and a comparison of available serve, return and break point data. The opponent's name opens their profile.
 - **Stats** uses all available profile results or the last five or ten. The form strip runs from oldest to newest. Defaults are excluded from the record. Retirements count toward the match record. Each statistical average uses completed matches with a reported value and displays its own sample size.
-- **Elo** shows the current rank and rating by surface, career peaks, and an interactive season chart. If a match peak is missing, the highest available season snapshot appears under a separate heading. This distinction matters for Ben Shelton and Casper Ruud. The published peak export groups names by surname and first initial. Their respective family names appear under Bryan Shelton and Christian Ruud. The app keeps those people separate and leaves the published all-time rankings intact.
+- **Elo** shows the current rank and rating by surface, career peaks, and an interactive season chart. If a match peak is missing, the highest available season snapshot appears under a separate heading. The archive exporter now retains distinct full names across generations. Ben and Bryan Shelton, for example, have separate peak records.
 
 ### Reusing the profile on the web
 
@@ -102,6 +102,12 @@ The app reads three public JSON feeds served by Cloudflare Workers. No API key, 
 The app refreshes upcoming matches every minute while active and loads the results and Elo archives on demand. Pull down to refresh manually. Zod validates each response before it replaces the last successful copy on the device. That copy remains available offline.
 
 The server supplies predictions, confidence scores, match quality, and Elo ratings. The app bundles the Showroom scenarios, 2027 tournament calendar, and historical model metrics.
+
+### Archive compatibility
+
+The [one-time correction](src/services/eloArchive.ts) handles legacy cached and remote Elo tables dated November 22, 2026. Its [data](src/data/elo-identity-repair.json) comes from comparing the original and corrected exports of the same state. The migration checks the date, row count and player names before applying each change. It leaves current ratings and newer or already corrected tables alone. Remove it once clients no longer need to read the old snapshot.
+
+Results and profiles share the same box score component and match lookup rules. The result screen always keeps the published player order. Conflicting scores, a default, or an ambiguous match leave detailed statistics unavailable.
 
 ## Local development
 

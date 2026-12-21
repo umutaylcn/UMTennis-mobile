@@ -4,6 +4,14 @@ import type { Lang } from "../store";
 import { dateText } from "../utils/tennis";
 import type { Match } from "../schemas";
 const text = {
+  resultStats: [
+    "Match stats",
+    "Maç istatistikleri",
+    "Statistiques du match",
+    "Estadísticas del partido",
+    "Matchstatistik",
+    "Statistiche della partita",
+  ],
   overview: ["Overview", "Özet", "Aperçu", "Resumen", "Übersicht", "Sintesi"],
   playerStats: [
     "Stats",
