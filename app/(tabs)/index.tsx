@@ -26,6 +26,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { DayRail, Fixture } from "@/components/fixture";
 import { useTabMotion } from "@/components/motion";
 import { fixtureHeight, matchDays } from "@/utils/schedule";
+import { navigationLayout } from "@/utils/navigationLayout";
 import { Filters } from "@/components/filters";
 import { useT } from "@/i18n";
 import { client, demoSchedule, useFeed, useClock } from "@/services/feed";
@@ -211,7 +212,7 @@ export default function Matches() {
     13,
     (width - insets.left - insets.right - 820) / 2 + 13,
   );
-  const rowHeight = fixtureHeight(height - insets.top - insets.bottom);
+  const rowHeight = fixtureHeight(navigationLayout(height, insets).viewport);
   const active = days.includes(date) ? date : "";
   const list = filtered
     .filter((m) => !active || day(m, t.zone) === active)

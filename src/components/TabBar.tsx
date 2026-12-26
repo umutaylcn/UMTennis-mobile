@@ -16,6 +16,7 @@ import Animated, {
   interpolateColor,
 } from "react-native-reanimated";
 import { tabWeight } from "../utils/tabSwipe";
+import { navigationLayout } from "../utils/navigationLayout";
 import { NavigationGradient } from "./ui";
 import { BarMotion } from "./motion";
 import { useTheme, font } from "@/theme";
@@ -72,7 +73,7 @@ function TabItem({
       style={({ pressed }) => ({
         flex: 1,
         minHeight: 48,
-        gap: 3,
+        gap: 2,
         alignItems: "center",
         justifyContent: "center",
         opacity: pressed ? 0.65 : 1,
@@ -83,12 +84,12 @@ function TabItem({
         style={[
           {
             position: "absolute",
-            top: 6,
-            bottom: 6,
+            top: 3,
+            bottom: 3,
             width: "90%",
             maxWidth: 84,
             alignSelf: "center",
-            borderRadius: 18,
+            borderRadius: 15,
             backgroundColor: c.selection,
           },
           box,
@@ -144,6 +145,10 @@ export function TabBar({
   onLongPress,
 }: Props) {
   const insets = useSafeAreaInsets();
+  const { footer, compactFooter } = navigationLayout(
+    useWindowDimensions().height,
+    insets,
+  );
   const { c } = useTheme();
   const compact = useContext(BarMotion);
   const [keyboard, setKeyboard] = useState(Keyboard.isVisible());
@@ -163,7 +168,7 @@ export function TabBar({
   }, []);
   const side = Math.max(insets.left, insets.right, 4);
   const size = useAnimatedStyle(() => ({
-    height: 66 - 14 * (compact?.value ?? 0),
+    height: footer - (footer - compactFooter) * (compact?.value ?? 0),
   }));
   if (keyboard) return null;
   return (

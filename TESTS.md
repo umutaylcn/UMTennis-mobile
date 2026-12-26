@@ -1,5 +1,13 @@
 # UMTennis mobil doğrulama raporu
 
+## 1.4.0 · Telefonun güvenli alanına uyarlanan başlık ve alt menü
+
+26 Aralık 2026'da Android 14 emülatöründe [320 × 568 koyu ve kaydırılmış](screenshots/navigation-320-dark.png), [360 × 800 üç düğmeli](screenshots/navigation-360-buttons.png), [390 × 844 açık](screenshots/navigation-390-light.png) ve [430 × 932 hareketle gezinme](screenshots/navigation-430-gestures.png) görünümleri kontrol edildi. Başlık ve alt menüdeki simgeler sistem çubuklarından ayrı kaldı.
+
+- Üstte 47, altta 34 puan ayıran 390 × 844 boyutlu örnekte uygulamanın başlık satırı 60'tan 48'e, sekme satırı 66'dan 50'ye indi. Sistem alanları aynı kaldı. Fikstürün satır yüksekliği de yeni ölçülere göre hesaplanıyor.
+- 62 test, TypeScript ve ESLint geçti. Çentik, geniş durum çubuğu, yatay ekran ve tablet için ölçü hesapları birim testlerinde denetlendi. Expo Go için iOS paketi HTTP 200 ile alındı. Değişiklik sonrasında fiziksel iPhone testi yapılmadı.
+- Emülatörde ilk başlatmalardan birinde uygulama yanıt süresi uyarısı verdi. Yeniden başlatmada ana ekran 12,5 saniyede görüntülendi. Bu süre emülatöre ait. Gerçek cihaz açılış süresi ölçülmedi.
+
 ## 1.4.0 · Oyuncu geçmişi ve profil sekmeleri
 
 Android 14 emülatöründe Rafael Nadal profili açıldı. Genel Bakış, Maçlar, İstatistikler ve Elo arasında sola kaydırarak ilerleme ve sağa kaydırarak geri dönme denendi.

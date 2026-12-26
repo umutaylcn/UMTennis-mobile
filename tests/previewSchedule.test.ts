@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { normalizeSearchText } from "../src/data/search";
+import { navigationLayout } from "../src/utils/navigationLayout";
 import { visibleUpcomingMatches } from "../src/data/upcoming-filter";
 import { previewSchedule as production } from "../src/services/previewSchedule";
 import {
@@ -250,7 +251,9 @@ test("The rail orders days, keeps unknown times separate and shows a busy day", 
     matches.filter((m) => day(m, "Europe/Istanbul") === keys[0]).length,
     20,
   );
-  assert.equal(fixtureHeight(844 - 72), 100);
-  assert.equal(fixtureHeight(800 - 98), 86);
-  assert.ok(fixtureHeight(568 - 72) >= 85);
+  const row = (height: number, top: number, bottom: number) =>
+    fixtureHeight(navigationLayout(height, { top, bottom }).viewport);
+  assert.equal(row(844, 47, 34), 104);
+  assert.equal(row(800, 50, 48), 92);
+  assert.ok(row(568, 24, 48) >= 85);
 });

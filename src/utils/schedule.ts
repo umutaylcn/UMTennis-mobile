@@ -23,11 +23,11 @@ export function dayOffset(count: number, slots: number, index: number) {
 }
 
 // Keep the five-row target within legibility limits on shorter and larger screens.
-export function fixtureHeight(available: number) {
-  const controls = 60 + 66 + 44 + 60 + 4 + 8;
+export function fixtureHeight(viewport: number) {
+  const controls = 44 + 60 + 4 + 8;
   const gutters = 4 * 7;
   return Math.max(
     85,
-    Math.min(110, Math.floor((available - controls - gutters) / 5)),
+    Math.min(110, Math.floor((viewport - controls - gutters) / 5)),
   );
 }

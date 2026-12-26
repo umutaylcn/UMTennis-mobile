@@ -9,6 +9,7 @@ import {
   View,
   Text,
   Pressable,
+  Platform,
   StyleSheet,
   ScrollView,
   RefreshControl,
@@ -19,6 +20,7 @@ import {
   type ViewStyle,
 } from "react-native";
 import { uppercase } from "../utils/uppercase";
+import { navigationLayout } from "../utils/navigationLayout";
 import { router, useScrollToTop } from "expo-router";
 import { TabSwipe, useTabMotion } from "./motion";
 import {
@@ -184,40 +186,35 @@ export function Frame({
   action?: ReactNode;
   children: ReactNode;
 }) {
-  const { s, c } = useTheme();
-  const { top } = useSafeAreaInsets();
+  const { s } = useTheme();
+  const insets = useSafeAreaInsets();
+  const { header } = navigationLayout(useWindowDimensions().height, insets);
   const t = useT();
   return (
-    <SafeAreaView
-      edges={title ? ["top", "left", "right", "bottom"] : ["left", "right"]}
-      style={s.page}
-    >
+    <View style={s.page}>
       {title && (
-        <View
-          pointerEvents="none"
-          style={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            right: 0,
-            height: top + 54,
-            borderBottomWidth: StyleSheet.hairlineWidth,
-            borderColor: c.line,
-          }}
+        <SafeAreaView
+          edges={
+            Platform.OS === "ios" ? ["top", "left", "right"] : ["left", "right"]
+          }
+          style={[
+            s.divider,
+            Platform.OS !== "ios" && { paddingTop: insets.top },
+          ]}
         >
           <NavigationGradient />
-        </View>
-      )}
-      <View
-        style={{
-          width: "100%",
-          maxWidth: fullWidth ? undefined : 820,
-          alignSelf: "center",
-          flex: 1,
-        }}
-      >
-        {title && (
-          <View style={[s.between, { paddingHorizontal: 8, minHeight: 54 }]}>
+          <View
+            style={[
+              s.between,
+              {
+                paddingHorizontal: 8,
+                minHeight: header,
+                width: "100%",
+                maxWidth: 820,
+                alignSelf: "center",
+              },
+            ]}
+          >
             <IconButton
               label={t.back}
               icon={ChevronLeft}
@@ -230,10 +227,24 @@ export function Frame({
             </Txt>
             <View style={{ minWidth: 44 }}>{action}</View>
           </View>
-        )}
-        {children}
-      </View>
-    </SafeAreaView>
+        </SafeAreaView>
+      )}
+      <SafeAreaView
+        edges={title ? ["left", "right", "bottom"] : ["left", "right"]}
+        style={{ flex: 1 }}
+      >
+        <View
+          style={{
+            width: "100%",
+            maxWidth: fullWidth ? undefined : 820,
+            alignSelf: "center",
+            flex: 1,
+          }}
+        >
+          {children}
+        </View>
+      </SafeAreaView>
+    </View>
   );
 }
 export function Page({

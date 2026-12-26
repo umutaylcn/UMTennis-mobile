@@ -1,9 +1,6 @@
 import { useContext } from "react";
-import { View, StyleSheet } from "react-native";
-import {
-  SafeAreaView,
-  useSafeAreaInsets,
-} from "react-native-safe-area-context";
+import { View, useWindowDimensions } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { Image } from "expo-image";
 import Animated, {
@@ -13,6 +10,7 @@ import Animated, {
 import { font, useTheme } from "../theme";
 import { useT } from "../i18n";
 import { pageOffset } from "../utils/tabSwipe";
+import { navigationLayout } from "../utils/navigationLayout";
 import { Bookmark, Settings2 } from "./icons";
 import { BarMotion } from "./motion";
 import { Caps, Txt, NavigationGradient, IconButton } from "./ui";
@@ -59,15 +57,16 @@ export function TabHeader({
   to,
 }: Transition & { sections: string[]; active: number }) {
   const { c, s } = useTheme();
-  const { top } = useSafeAreaInsets();
+  const insets = useSafeAreaInsets();
+  const { header, compactHeader } = navigationLayout(
+    useWindowDimensions().height,
+    insets,
+  );
   const t = useT();
   const section = sections[active];
   const compact = useContext(BarMotion);
   const height = useAnimatedStyle(() => ({
-    height: 60 - 12 * (compact?.value ?? 0),
-  }));
-  const backdrop = useAnimatedStyle(() => ({
-    height: top + 60 - 12 * (compact?.value ?? 0),
+    height: header - (header - compactHeader) * (compact?.value ?? 0),
   }));
   const mark = useAnimatedStyle(() => ({
     transform: [
@@ -85,23 +84,17 @@ export function TabHeader({
   }));
 
   return (
-    <SafeAreaView edges={["top", "left", "right"]}>
-      <Animated.View
-        pointerEvents="none"
-        style={[
-          {
-            position: "absolute",
-            top: 0,
-            left: 0,
-            right: 0,
-            borderBottomWidth: StyleSheet.hairlineWidth,
-            borderColor: c.line,
-          },
-          backdrop,
-        ]}
-      >
-        <NavigationGradient />
-      </Animated.View>
+    <View
+      style={[
+        s.divider,
+        {
+          paddingTop: insets.top,
+          paddingLeft: insets.left,
+          paddingRight: insets.right,
+        },
+      ]}
+    >
+      <NavigationGradient />
       <View style={{ width: "100%", maxWidth: 820, alignSelf: "center" }}>
         <Animated.View
           style={[s.between, { paddingLeft: 18, paddingRight: 8 }, height]}
@@ -181,6 +174,6 @@ export function TabHeader({
           </View>
         </Animated.View>
       </View>
-    </SafeAreaView>
+    </View>
   );
 }
