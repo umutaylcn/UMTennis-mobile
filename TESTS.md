@@ -1,5 +1,14 @@
 # UMTennis mobil doğrulama raporu
 
+## 1.4.0 · Sabit oyuncu kartı ve açık tema
+
+26 Aralık 2026'da Android 14 emülatöründe kontrol edildi.
+
+- 390 × 844 ekranda Jannik Sinner’ın fotoğrafı, adı ve Elo puanını içeren 708 × 432 piksellik alan, Genel Bakış ekranında, [kaydırma sırasında](screenshots/profile-swipe-mid.png), [Maçlar sekmesinde](screenshots/profile-pinned-matches.png) ve geri dönüldüğünde birebir aynıydı. Geçişi hem fotoğraftan hem içerik alanından başlatmak mümkün.
+- [320 × 568 ekranda](screenshots/profile-pinned-small.png) Alejandro Davidovich Fokina’nın adı, Elo bilgileri ve filtrelerin altındaki ilk maçın skoru birlikte göründü. Maçlar listesinde aşağı kaydırıp Elo sekmesine dokunduktan sonra Maçlar sekmesine dönüldüğünde kaydırma konumu korundu.
+- [Açık temanın alt menüsünde](screenshots/navigation-mint-light.png) yeşil geçiş güçlendirildi. Koyu tema paleti değişmedi.
+- 62 test, TypeScript, ESLint ve her iki APK'nın imza kontrolü geçti. Expo Go için iOS paketi HTTP 200 ile alındı. Fiziksel iPhone'da bu sürüm denenmedi.
+
 ## 1.4.0 · Telefonun güvenli alanına uyarlanan başlık ve alt menü
 
 26 Aralık 2026'da Android 14 emülatöründe [320 × 568 koyu ve kaydırılmış](screenshots/navigation-320-dark.png), [360 × 800 üç düğmeli](screenshots/navigation-360-buttons.png), [390 × 844 açık](screenshots/navigation-390-light.png) ve [430 × 932 hareketle gezinme](screenshots/navigation-430-gestures.png) görünümleri kontrol edildi. Başlık ve alt menüdeki simgeler sistem çubuklarından ayrı kaldı.

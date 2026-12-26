@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { View, useWindowDimensions } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { GestureDetector } from "react-native-gesture-handler";
+import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { Scene, useSwipePages } from "@/components/SwipePages";
 import { TabSwipe } from "@/components/motion";
 import { SeasonSelect } from "@/components/SeasonSelect";
@@ -10,7 +11,6 @@ import Svg, { Path } from "react-native-svg";
 import { useFeed, useClock, demoSchedule } from "@/services/feed";
 import {
   Frame,
-  useWidth,
   Page,
   Txt,
   Chips,
@@ -46,15 +46,32 @@ import {
   type Ratings,
 } from "@/profile";
 
-function Hero({ name, rating }: { name: string; rating?: Ratings[number] }) {
+function Hero({
+  name,
+  rating,
+  width,
+  availableHeight,
+}: {
+  name: string;
+  rating?: Ratings[number];
+  width: number;
+  availableHeight: number;
+}) {
   const { s, c } = useTheme(),
-    t = useT(),
-    width = useWidth();
-  const height = Math.round(Math.max(195, Math.min(275, width * 0.61)));
+    t = useT();
   const textWidth = Math.floor(width * 0.5) - 16;
   const { fontScale } = useWindowDimensions();
   const size = width < 325 ? 31 : 37;
   const lines = nameLines(name, size * Math.min(1.6, fontScale), textWidth);
+  // Leave a scrollable pane below the pinned identity on short screens.
+  const compact =
+    availableHeight < 500 ||
+    (lines.length * (size + 3) + 60) * Math.min(fontScale, 1.6) + 56 >
+      availableHeight * 0.55;
+  const height = compact
+    ? Math.min(124, Math.round(availableHeight * 0.33))
+    : Math.round(Math.max(195, Math.min(275, width * 0.61)));
+  const portraitWidth = compact ? Math.min(width * 0.36, height) : width / 2;
   return (
     <LinearGradient
       colors={[c.panel, c.wash, c.cool]}
@@ -66,7 +83,7 @@ function Hero({ name, rating }: { name: string; rating?: Ratings[number] }) {
           overflow: "hidden",
           minHeight: height,
           justifyContent: "center",
-          gap: 15,
+          paddingVertical: compact ? 6 : 16,
         },
       ]}
     >
@@ -99,49 +116,76 @@ function Hero({ name, rating }: { name: string; rating?: Ratings[number] }) {
         style={{
           position: "absolute",
           right: 0,
-          width: "50%",
+          width: portraitWidth,
           height,
           bottom: 0,
         }}
       >
         <Portrait name={name} side="right" portraitHeight={height} />
       </View>
-      <View style={{ width: textWidth, gap: 12 }}>
-        {rating?.rank != null && (
-          <View
-            style={{
-              alignSelf: "flex-start",
-              borderRadius: 7,
-              backgroundColor: c.accent,
-              paddingVertical: 4,
-              paddingHorizontal: 8,
-            }}
+      {compact ? (
+        <View style={{ width: width - portraitWidth - 20, gap: 4 }}>
+          <Txt
+            numberOfLines={2}
+            adjustsFontSizeToFit
+            style={{ fontFamily: font.italic, fontSize: 24, lineHeight: 26 }}
           >
-            <Txt bold style={{ color: c.bg, fontSize: 12 }}>
-              #{rating.rank} · Elo
-            </Txt>
-          </View>
-        )}
-        <PlayerName
-          lines={lines}
-          width={textWidth}
-          size={size}
-          lineHeight={size + 3}
-          italic
-        />
-        {rating?.value != null && (
-          <View style={[s.row, { gap: 7, flexWrap: "wrap" }]}>
+            {name.toUpperCase()}
+          </Txt>
+          {rating?.value != null && (
             <Txt
-              style={{ fontFamily: font.title, fontSize: 28, color: c.leader }}
+              bold
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              style={{ color: c.leader }}
             >
-              {t.num(rating.value)}
+              {rating.rank != null && `#${rating.rank} · `}
+              {t.num(rating.value)} Elo
             </Txt>
-            <Txt muted bold style={{ fontSize: 12 }}>
-              UMTennis Elo
-            </Txt>
-          </View>
-        )}
-      </View>
+          )}
+        </View>
+      ) : (
+        <View style={{ width: textWidth, gap: 12 }}>
+          {rating?.rank != null && (
+            <View
+              style={{
+                alignSelf: "flex-start",
+                borderRadius: 7,
+                backgroundColor: c.accent,
+                paddingVertical: 4,
+                paddingHorizontal: 8,
+              }}
+            >
+              <Txt bold style={{ color: c.bg, fontSize: 12 }}>
+                #{rating.rank} · Elo
+              </Txt>
+            </View>
+          )}
+          <PlayerName
+            lines={lines}
+            width={textWidth}
+            size={size}
+            lineHeight={size + 3}
+            italic
+          />
+          {rating?.value != null && (
+            <View style={[s.row, { gap: 7, flexWrap: "wrap" }]}>
+              <Txt
+                style={{
+                  fontFamily: font.title,
+                  fontSize: 28,
+                  color: c.leader,
+                }}
+              >
+                {t.num(rating.value)}
+              </Txt>
+              <Txt muted bold style={{ fontSize: 12 }}>
+                UMTennis Elo
+              </Txt>
+            </View>
+          )}
+        </View>
+      )}
     </LinearGradient>
   );
 }
@@ -330,15 +374,24 @@ export default function Player() {
     now = useClock();
   const labels = [t.overview, t.match.matches, t.playerStats, "Elo"];
   const [tab, setTab] = useState(0);
-  const [width, setWidth] = useState(
-    Math.min(useWindowDimensions().width, 820),
-  );
+  const window = useWindowDimensions();
+  const [frame, setFrame] = useState({
+    width: Math.min(window.width, 820),
+    height: window.height,
+  });
+  const { width } = frame;
   const { pan, position, from, to } = useSwipePages(
     tab,
     labels.length,
     width,
     setTab,
   );
+  // The last tab ("Elo") takes 0.6 of a regular tab's width.
+  const tabWidth = (width - 36) / 3.6;
+  const indicator = useAnimatedStyle(() => ({
+    width: tabWidth * (1 - 0.4 * Math.max(0, position.value - 2)),
+    transform: [{ translateX: tabWidth * position.value }],
+  }));
   const [season, setSeason] = useState("all");
   const [surface, setSurface] = useState("Overall");
   const ratings = useMemo(
@@ -452,74 +505,87 @@ export default function Player() {
       <TabSwipe.Provider value={pan}>
         <GestureDetector gesture={pan}>
           <View
-            style={{ flex: 1, overflow: "hidden" }}
-            onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+            style={{ flex: 1 }}
+            onLayout={({ nativeEvent: { layout } }) => setFrame(layout)}
           >
-            {contents.map((content, page) => (
-              <Scene
-                key={page}
-                index={page}
-                width={width}
-                position={position}
-                from={from}
-                to={to}
-                focused={tab === page}
+            <View style={{ paddingHorizontal: 18, paddingTop: 6, gap: 8 }}>
+              <Hero
+                name={name}
+                rating={ratings?.[0]}
+                width={width - 36}
+                availableHeight={frame.height}
+              />
+              <View
+                accessibilityRole="tablist"
+                style={[s.row, s.divider, { gap: 0 }]}
               >
-                <Page
-                  resetKey={page === 3 ? name : name + season}
-                  stickyHeaderIndices={[1]}
-                  refresh={() => feeds.forEach((q) => void q.refetch())}
-                  refreshing={feeds.some((q) => q.isRefetching)}
-                >
-                  <Hero name={name} rating={ratings?.[0]} />
-                  <View>
-                    <View
-                      style={[
-                        s.row,
-                        s.divider,
-                        { backgroundColor: c.bg, gap: 0 },
-                      ]}
+                {labels.map((label, i) => (
+                  <Tap
+                    key={i}
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected: tab === i }}
+                    onPress={() => setTab(i)}
+                    feedback
+                    style={[
+                      s.center,
+                      {
+                        flex: i === 3 ? 0.6 : 1,
+                        minHeight: 45,
+                        paddingVertical: 8,
+                      },
+                    ]}
+                  >
+                    <Txt
+                      bold
+                      style={{
+                        fontSize: 13,
+                        textAlign: "center",
+                        color: i === tab ? c.accent : c.muted,
+                      }}
                     >
-                      {labels.map((label, i) => (
-                        <Tap
-                          key={i}
-                          accessibilityRole="tab"
-                          accessibilityState={{ selected: page === i }}
-                          onPress={() => setTab(i)}
-                          feedback
-                          style={[
-                            s.center,
-                            {
-                              flex: i === 3 ? 0.6 : 1,
-                              minHeight: 45,
-                              paddingVertical: 8,
-                              borderBottomWidth: 2,
-                              borderColor:
-                                i === page ? c.accent : "transparent",
-                            },
-                          ]}
-                        >
-                          <Txt
-                            bold
-                            style={{
-                              fontSize: 13,
-                              textAlign: "center",
-                              color: i === page ? c.accent : c.muted,
-                            }}
-                          >
-                            {label}
-                          </Txt>
-                        </Tap>
-                      ))}
+                      {label}
+                    </Txt>
+                  </Tap>
+                ))}
+                <Animated.View
+                  pointerEvents="none"
+                  style={[
+                    {
+                      position: "absolute",
+                      left: 0,
+                      bottom: 0,
+                      height: 2,
+                      backgroundColor: c.accent,
+                    },
+                    indicator,
+                  ]}
+                />
+              </View>
+            </View>
+            <View style={{ flex: 1, overflow: "hidden" }}>
+              {contents.map((content, page) => (
+                <Scene
+                  key={page}
+                  index={page}
+                  width={width}
+                  position={position}
+                  from={from}
+                  to={to}
+                  focused={tab === page}
+                >
+                  <Page
+                    resetKey={page === 3 ? name : name + season}
+                    refresh={() => feeds.forEach((q) => void q.refetch())}
+                    refreshing={feeds.some((q) => q.isRefetching)}
+                  >
+                    <View style={{ gap: 16, paddingTop: 8 }}>
+                      <Status q={page === 3 ? elo : previous} />
+                      {content}
                     </View>
-                  </View>
-                  <View style={{ gap: 16 }}>
-                    <Status q={page === 3 ? elo : previous} />
-                    {content}
-                  </View>
-                </Page>
-              </Scene>
-            ))}
+                  </Page>
+                </Scene>
+              ))}
+            </View>
           </View>
         </GestureDetector>
       </TabSwipe.Provider>

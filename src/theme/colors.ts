@@ -36,7 +36,7 @@ export const lightColors: typeof darkColors = {
   raised: "#DFECE5",
   selection: "#C5E7D5",
   nav: ["#D5EBE1", "#F5FAF6", "#D5EBE1"],
-  navEdge: ["#299B7100", "#299B711C", "#299B714D"],
+  navEdge: ["#15986400", "#15986430", "#1598646B"],
   ink: "#122821",
   muted: "#496158",
   line: "#CCDCD3",
