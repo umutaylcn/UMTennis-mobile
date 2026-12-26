@@ -3,7 +3,8 @@ import { View, useWindowDimensions } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { GestureDetector } from "react-native-gesture-handler";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
-import { Scene, useSwipePages } from "@/components/SwipePages";
+import { useSwipePages } from "@/components/SwipePages";
+import { ProfileScroll } from "@/components/ProfileScroll";
 import { TabSwipe } from "@/components/motion";
 import { SeasonSelect } from "@/components/SeasonSelect";
 import { LinearGradient } from "expo-linear-gradient";
@@ -11,7 +12,6 @@ import Svg, { Path } from "react-native-svg";
 import { useFeed, useClock, demoSchedule } from "@/services/feed";
 import {
   Frame,
-  Page,
   Txt,
   Chips,
   Tag,
@@ -508,84 +508,80 @@ export default function Player() {
             style={{ flex: 1 }}
             onLayout={({ nativeEvent: { layout } }) => setFrame(layout)}
           >
-            <View style={{ paddingHorizontal: 18, paddingTop: 6, gap: 8 }}>
-              <Hero
-                name={name}
-                rating={ratings?.[0]}
-                width={width - 36}
-                availableHeight={frame.height}
-              />
-              <View
-                accessibilityRole="tablist"
-                style={[s.row, s.divider, { gap: 0 }]}
-              >
-                {labels.map((label, i) => (
-                  <Tap
-                    key={i}
-                    accessibilityRole="tab"
-                    accessibilityState={{ selected: tab === i }}
-                    onPress={() => setTab(i)}
-                    feedback
-                    style={[
-                      s.center,
-                      {
-                        flex: i === 3 ? 0.6 : 1,
-                        minHeight: 45,
-                        paddingVertical: 8,
-                      },
-                    ]}
-                  >
-                    <Txt
-                      bold
-                      style={{
-                        fontSize: 13,
-                        textAlign: "center",
-                        color: i === tab ? c.accent : c.muted,
-                      }}
-                    >
-                      {label}
-                    </Txt>
-                  </Tap>
-                ))}
-                <Animated.View
-                  pointerEvents="none"
-                  style={[
-                    {
-                      position: "absolute",
-                      left: 0,
-                      bottom: 0,
-                      height: 2,
-                      backgroundColor: c.accent,
-                    },
-                    indicator,
-                  ]}
+            <ProfileScroll
+              name={name}
+              season={season}
+              active={tab}
+              width={width}
+              height={frame.height}
+              position={position}
+              from={from}
+              to={to}
+              refresh={() => feeds.forEach((q) => void q.refetch())}
+              refreshing={feeds.some((q) => q.isRefetching)}
+              hero={
+                <Hero
+                  name={name}
+                  rating={ratings?.[0]}
+                  width={width - 36}
+                  availableHeight={frame.height}
                 />
-              </View>
-            </View>
-            <View style={{ flex: 1, overflow: "hidden" }}>
-              {contents.map((content, page) => (
-                <Scene
-                  key={page}
-                  index={page}
-                  width={width}
-                  position={position}
-                  from={from}
-                  to={to}
-                  focused={tab === page}
+              }
+              tabs={
+                <View
+                  accessibilityRole="tablist"
+                  style={[s.row, s.divider, { gap: 0 }]}
                 >
-                  <Page
-                    resetKey={page === 3 ? name : name + season}
-                    refresh={() => feeds.forEach((q) => void q.refetch())}
-                    refreshing={feeds.some((q) => q.isRefetching)}
-                  >
-                    <View style={{ gap: 16, paddingTop: 8 }}>
-                      <Status q={page === 3 ? elo : previous} />
-                      {content}
-                    </View>
-                  </Page>
-                </Scene>
+                  {labels.map((label, i) => (
+                    <Tap
+                      key={i}
+                      accessibilityRole="tab"
+                      accessibilityState={{ selected: tab === i }}
+                      onPress={() => setTab(i)}
+                      feedback
+                      style={[
+                        s.center,
+                        {
+                          flex: i === 3 ? 0.6 : 1,
+                          minHeight: 45,
+                          paddingVertical: 8,
+                        },
+                      ]}
+                    >
+                      <Txt
+                        bold
+                        style={{
+                          fontSize: 13,
+                          textAlign: "center",
+                          color: i === tab ? c.accent : c.muted,
+                        }}
+                      >
+                        {label}
+                      </Txt>
+                    </Tap>
+                  ))}
+                  <Animated.View
+                    pointerEvents="none"
+                    style={[
+                      {
+                        position: "absolute",
+                        left: 0,
+                        bottom: 0,
+                        height: 2,
+                        backgroundColor: c.accent,
+                      },
+                      indicator,
+                    ]}
+                  />
+                </View>
+              }
+              pages={contents.map((content, page) => (
+                <View key={page} style={{ gap: 16 }}>
+                  <Status q={page === 3 ? elo : previous} />
+                  {content}
+                </View>
               ))}
-            </View>
+            />
           </View>
         </GestureDetector>
       </TabSwipe.Provider>

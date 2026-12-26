@@ -1,5 +1,13 @@
 # UMTennis mobil doğrulama raporu
 
+## 1.4.0 · Dikey kaydırmada daralan oyuncu kartı
+
+26 Aralık 2026'da Android 14 emülatöründe iki tema ve iki ekran boyutu kontrol edildi.
+
+- 390 × 844 açık temada Jannik Sinner'ın Genel Bakış sekmesinde aşağı inildi. Sağa sola geçişte [Maçlar ekranında](screenshots/profile-collapsed-light.png) isim sabit kaldı. İsme dokununca [fotoğraf ve Elo geri geldi](screenshots/profile-expanded-light.png), Maçlar sekmesi açık kaldı. Fotoğrafın üzerinden yukarı sürükleyerek kartı daraltma ve listeyi başa kaydırarak geri getirme de denendi.
+- 320 × 568 koyu temada [Alejandro Davidovich Fokina](screenshots/profile-collapsed-dark.png) tek satırda ortalandı. Genel Bakış'tan doğrudan Elo'ya geçerken kart dar kalmaya devam etti. İsme dokununca Elo ekranının başına dönüldü.
+- 64 test geçti. Expo Go'nun iOS paketi HTTP 200 ile alındı. Fiziksel iPhone testi yapılmadı. Android emülatöründe sistem arayüzü açılışta yanıt süresi uyarıları verdi. Görsel kontroller sistem arayüzü yeniden başladıktan sonra tamamlandı.
+
 ## 1.4.0 · Sabit oyuncu kartı ve açık tema
 
 26 Aralık 2026'da Android 14 emülatöründe kontrol edildi.
