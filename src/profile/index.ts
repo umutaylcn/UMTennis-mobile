@@ -1,6 +1,8 @@
 // Framework-independent profile selectors. The app supplies validated feeds and
 // an optional index of archived matches. No React, router or device APIs.
 import type { Archive, Result, Surface } from "../schemas";
+import { toByteArray } from "base64-js";
+import { strFromU8, unzlibSync } from "fflate";
 import { normalizeSearchText } from "../data/search";
 import { previousTournamentName } from "../data/tournament-display";
 import { sideStats } from "../utils/results";
@@ -78,9 +80,11 @@ type Stored = [
   Pair<Metric>,
   Pair<number>[],
   Pair<Line>,
+  (string | null)?,
 ];
 export type PlayerMatch = {
   date: string;
+  tournamentId?: string;
   event: string;
   surface: string;
   round: string;
@@ -99,7 +103,12 @@ export type PlayerMatch = {
 export type Snapshot = Readonly<Record<string, string>>;
 function storedMatches(key: string, index: Snapshot): PlayerMatch[] {
   if (!Object.hasOwn(index, key)) return [];
-  const records: Stored[] = JSON.parse(index[key]);
+  const block = index[key];
+  const records: Stored[] = JSON.parse(
+    block.startsWith("z1:")
+      ? strFromU8(unzlibSync(toByteArray(block.slice(3))))
+      : block,
+  );
   return records.map(
     ([
       date,
@@ -112,8 +121,10 @@ function storedMatches(key: string, index: Snapshot): PlayerMatch[] {
       sets,
       games,
       lines,
+      tournamentId,
     ]) => ({
       date,
+      tournamentId: tournamentId ?? undefined,
       event,
       surface,
       round,
@@ -212,6 +223,13 @@ export function playerMatches(
 ) {
   const key = playerKey(name);
   const matches = storedMatches(key, index);
+  const known = new Map<string, number[]>();
+  for (const [i, match] of matches.entries()) {
+    const opponent = playerKey(match.opponent);
+    const group = known.get(opponent) ?? [];
+    group.push(i);
+    known.set(opponent, group);
+  }
   const seen = new Set<number>();
   for (const row of previous) {
     if (seen.has(row.match_id) || /\blaver\s+cup\b/i.test(row.tournament_name))
@@ -225,14 +243,38 @@ export function playerMatches(
     if (side === null) continue;
     const match = liveMatch(row, side);
     seen.add(row.match_id);
-    const i = matches.findIndex((m) => !m.model && sameMatch(m, match));
-    if (i < 0) {
+    const i = known
+      .get(playerKey(match.opponent))
+      ?.find((j) => !matches[j].model && sameMatch(matches[j], match));
+    if (i == null) {
       matches.push(match);
       continue;
     }
-    matches[i] = withBoxScore(match, matches[i]);
+    matches[i] = {
+      ...withBoxScore(match, matches[i]),
+      tournamentId: matches[i].tournamentId,
+    };
   }
   return matches.sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+}
+// Some ATP seasons start in December of the preceding calendar year.
+export function matchSeason(match: PlayerMatch) {
+  return (match.tournamentId ?? match.date).slice(0, 4);
+}
+export function historySurfaces(matches: PlayerMatch[]) {
+  const surfaces = new Set(matches.map((m) => m.surface));
+  return ["Hard", "Clay", "Grass", "Carpet"].filter((s) => surfaces.has(s));
+}
+export function filterHistory(
+  matches: PlayerMatch[],
+  season: string,
+  surface = "Overall",
+) {
+  return matches.filter(
+    (m) =>
+      (season === "all" || matchSeason(m) === season) &&
+      (surface === "Overall" || m.surface === surface),
+  );
 }
 export function record(matches: PlayerMatch[]) {
   const counted = matches.filter((m) => m.won !== null);
@@ -262,7 +304,8 @@ export function performance(matches: PlayerMatch[]) {
 export function tournaments(matches: PlayerMatch[]) {
   const groups = new Map<string, PlayerMatch[]>();
   for (const m of matches) {
-    const id = JSON.stringify([m.event, m.date.slice(0, 4), m.surface]);
+    const id =
+      m.tournamentId ?? JSON.stringify([m.event, matchSeason(m), m.surface]);
     const group = groups.get(id) ?? [];
     group.push(m);
     groups.set(id, group);

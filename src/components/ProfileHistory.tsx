@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useT } from "../i18n";
@@ -407,7 +407,10 @@ export function MatchHistory({
   const t = useT(),
     { s, c } = useTheme(),
     [limit, more] = useState(grouped ? 4 : 10);
-  const events = tournaments(matches);
+  const events = useMemo(
+    () => (grouped ? tournaments(matches) : []),
+    [grouped, matches],
+  );
   const count = grouped ? events.length : matches.length;
   if (!count) return <Txt muted>{t.match.noData}</Txt>;
   return (

@@ -2,12 +2,27 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   swipeTarget,
+  swipeIndex,
   tabRoutes,
   dragPage,
   pageOffset,
   settleMillis,
   tabWeight,
 } from "../src/utils/tabSwipe";
+
+test("Profile drag follows the finger and stays within four pages", () => {
+  assert.equal(dragPage(1, 1, -180, 360, 4), 1.5);
+  assert.equal(dragPage(3, 3, -120, 360, 4), 3);
+  for (let i = 0; i < 4; i++) {
+    assert.equal(
+      swipeIndex(i, 4, -115, 8, 0, 360),
+      i === 3 ? undefined : i + 1,
+    );
+    assert.equal(swipeIndex(i, 4, 115, 8, 0, 360), i === 0 ? undefined : i - 1);
+  }
+  assert.equal(swipeIndex(1, 4, -110, 180, 0, 360), undefined);
+  assert.equal(swipeIndex(1, 4, -22, 0, -900, 360), undefined);
+});
 
 test("A half drag shows adjacent pages and fades both fixed tab highlights equally", () => {
   for (const width of [320, 360, 390, 430, 768]) {

@@ -15,10 +15,24 @@ export function swipeTarget(
 ) {
   "worklet";
   const index = tabRoutes.findIndex((route) => route === path);
-  if (index < 0 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+  const target = swipeIndex(index, tabRoutes.length, dx, dy, velocity, width);
+  return target == null ? undefined : tabRoutes[target];
+}
+
+export function swipeIndex(
+  index: number,
+  count: number,
+  dx: number,
+  dy: number,
+  velocity: number,
+  width: number,
+) {
+  "worklet";
+  if (index < 0 || index >= count || Math.abs(dx) < Math.abs(dy) * 1.6) return;
   const flick = Math.abs(dx) >= 36 && Math.sign(dx) * velocity >= 650;
   if (!flick && Math.abs(dx) < Math.min(96, width * 0.2)) return;
-  return tabRoutes[index - Math.sign(dx)];
+  const next = index - Math.sign(dx);
+  return next < 0 || next >= count ? undefined : next;
 }
 
 // Drag and footer use one continuous page coordinate. Avoid exposing empty
@@ -28,12 +42,13 @@ export function dragPage(
   start: number,
   dx: number,
   width: number,
+  count: number = tabRoutes.length,
 ) {
   "worklet";
   return Math.max(
     0,
     origin - 1,
-    Math.min(tabRoutes.length - 1, origin + 1, start - dx / Math.max(1, width)),
+    Math.min(count - 1, origin + 1, start - dx / Math.max(1, width)),
   );
 }
 

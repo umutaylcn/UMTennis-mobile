@@ -1,5 +1,14 @@
 # UMTennis mobil doğrulama raporu
 
+## 1.4.0 · Oyuncu geçmişi ve profil sekmeleri
+
+Android 14 emülatöründe Rafael Nadal profili açıldı. Genel Bakış, Maçlar, İstatistikler ve Elo arasında sola kaydırarak ilerleme ve sağa kaydırarak geri dönme denendi.
+
+- Beş turnuva sınırının kaldırılmasıyla Nadal profilindeki 14 maç 1.272'ye çıktı. Arşivde 654 sert, 516 toprak, 96 çim ve 6 halı kort maçı var.
+- [2008 sezonu](screenshots/nadal-2008-stats.png) seçilince 90 maç ve çimde 12 galibiyet göründü. Maçlar sekmesine kaydırınca sezon seçimi korundu. [Çim filtresi](screenshots/nadal-2008-grass.png) 12 kayıt gösterdi. İlk sıradaki Wimbledon finalinin skoru Nadal açısından 3–2 idi.
+- Testler 2.419 oyuncunun kayıtlarını ayrı ayrı açıyor ve zeminlere göre ayrılan maçların toplamını denetliyor. Arşivdeki 106.468 karşılaşma iki oyuncu açısından toplam 212.936 kayıt oluşturuyor.
+- Geçmiş karşılaşmaların kapsamı projedeki tekler arşiviyle sınırlı. Canlı tahminlerin isabet oranı yalnızca yayımlanan sonuçlardan hesaplanıyor. Kontrolde 411 tahminden 267'si doğru çıktı.
+
 ## 1.4.0 · Elo oyuncu kimlikleri ve sonuçlardan maç istatistiklerine geçiş
 
 21 Aralık 2026'da Android 14 emülatöründe demo uygulamasıyla kontrol edildi.

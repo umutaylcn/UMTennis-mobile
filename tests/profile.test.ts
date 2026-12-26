@@ -7,6 +7,9 @@ import {
   playerKey,
   playerRatings,
   playerMatches,
+  filterHistory,
+  historySurfaces,
+  matchSeason,
   resultDetails,
   record,
   performance,
@@ -14,6 +17,75 @@ import {
 } from "../src/profile";
 const results = previousSchema.parse(previous).matches;
 const shelton = playerMatches("Ben Shelton", results, snapshot);
+test("Every offline player can retrieve each archived court without dropping a result", () => {
+  let total = 0;
+  for (const name of Object.keys(snapshot)) {
+    assert.equal(playerKey(name), name);
+    const rows = playerMatches(name, [], snapshot);
+    assert.ok(rows.length, name);
+    const bySurface = historySurfaces(rows).flatMap((surface) =>
+      filterHistory(rows, "all", surface),
+    );
+    assert.equal(bySurface.length, rows.length, name);
+    assert.equal(
+      record(rows).count,
+      rows.filter((row) => row.status !== "defaulted").length,
+      name,
+    );
+    total += rows.length;
+  }
+  assert.equal(total, 212936);
+});
+test("Nadal's last clay events do not hide earlier courts or seasons", () => {
+  const matches = playerMatches("Rafael Nadal", [], snapshot);
+  assert.deepEqual(historySurfaces(matches), [
+    "Hard",
+    "Clay",
+    "Grass",
+    "Carpet",
+  ]);
+  assert.equal(matches.length, 1272);
+  assert.equal(filterHistory(matches, "all", "Hard").length, 654);
+  assert.equal(filterHistory(matches, "all", "Grass").length, 96);
+  assert.equal(filterHistory(matches, "all", "Clay").length, 516);
+  assert.equal(filterHistory(matches, "all", "Carpet").length, 6);
+  for (const [year, surface, event] of [
+    ["2008", "Grass", "Wimbledon"],
+    ["2010", "Clay", "Roland Garros"],
+    ["2022", "Hard", "Australian Open"],
+  ]) {
+    const rows = filterHistory(matches, year, surface);
+    assert.ok(rows.some((m) => m.event === event && m.round === "F" && m.won));
+    assert.ok(
+      rows.every((m) => matchSeason(m) === year && m.surface === surface),
+    );
+  }
+  assert.equal(filterHistory(matches, "2024", "Grass").length, 0);
+});
+test("The archive spans active and former players, including seasons starting in December", () => {
+  for (const name of [
+    "Roger Federer",
+    "Jannik Sinner",
+    "Ben Shelton",
+    "Novak Djokovic",
+  ]) {
+    const rows = playerMatches(name, results, snapshot);
+    assert.ok(new Set(rows.map(matchSeason)).size > 1, name);
+    assert.ok(historySurfaces(rows).length >= 3, name);
+    assert.ok(
+      rows.every((m, i) => i === 0 || m.date <= rows[i - 1].date),
+      name,
+    );
+  }
+  assert.equal(
+    matchSeason({
+      ...shelton[0],
+      date: "2023-12-31",
+      tournamentId: "2024-123",
+    }),
+    "2024",
+  );
+});
 test("Results preserve the feed order even when the profile displays the opponent first", () => {
   const { name, match } = resultDetails(results[1], snapshot);
   assert.equal(name, "Carlos Alcaraz");

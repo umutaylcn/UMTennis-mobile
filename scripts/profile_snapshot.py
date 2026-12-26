@@ -1,8 +1,10 @@
-"""Read existing local results into a bounded, offline player index. No model imports."""
+"""Read existing local singles results into an offline player index. No model imports."""
+import base64
 import csv
 import json
 import re
 import unicodedata
+import zlib
 from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
@@ -14,6 +16,11 @@ ROOT = MOBILE.parent
 ATP = ROOT / "tennis-sackmann-archive-main-aneeshers/tennis-sackmann-archive-main/atp"
 DATA = ROOT / "backend-service/data"
 players = defaultdict(list)
+ALIASES = {
+    "daniel adolfo vallejo": "adolfo daniel vallejo",
+    "yunchaokete bu": "bu yunchaokete",
+    "coleman chak lam wong": "coleman wong",
+}
 # Full names confirmed for these specific abbreviations in the 2026 tour
 # results. Never use surname + initial as an identity across seasons.
 TOUR_NAMES = {
@@ -29,7 +36,8 @@ TOUR_NAMES = {
 def key(name):
     name = unicodedata.normalize("NFKD", name).replace("ı", "i").replace("ß", "ss")
     name = re.sub(r"[\u0300-\u036f]", "", name).lower()
-    return re.sub("[^a-z0-9]+", " ", name).strip()
+    normalized = re.sub("[^a-z0-9]+", " ", name).strip()
+    return ALIASES.get(normalized, normalized)
 
 
 def number(value):
@@ -50,21 +58,15 @@ def archive_stats(row, side):
     return [ace, df, service(side), round(100 - other, 2) if other is not None else None, pct(saved, faced)]
 
 
-def record(date, title, surface, stage, names, status, scores, lines, stats):
-    if surface not in {"Hard", "Clay", "Grass"} or "Laver Cup" in title:
+def record(date, title, surface, stage, names, status, scores, lines, stats, tournament=None):
+    if surface not in {"Hard", "Clay", "Grass", "Carpet"} or "Laver Cup" in title:
         return
     for i, name in enumerate(names):
         rows = players[key(name)]
-        # Keep only the most recent five events for past players and the season
-        # supplement for active players. Dates of length 10 are tournament dates.
-        if rows and rows[0][0][:4] != date[:4]:
-            continue
-        if date[:4] != "2026" and len({r[1] for r in rows}) >= 5 and rows[-1][1] != title:
-            continue
         order = [i, 1-i]
         rows.append([date, title, surface, stage, names[1-i], i == 0, status,
                      [scores[j] for j in order], [[pair[j] for j in order] for pair in lines],
-                     [stats[j] for j in order]])
+                     [stats[j] for j in order], tournament])
 
 
 def csv_stats(row, side):
@@ -127,7 +129,7 @@ def historic():
             if date > "2026-05-25":
                 continue
             names = [row["winner_name"], row["loser_name"]]
-            if not all(names) or all(players.get(key(name)) and players[key(name)][0][0][:4] > date[:4] for name in names):
+            if not all(names):
                 continue
             lines = [[int(a), int(b)] for a, b in re.findall(r"(\d+)-(\d+)", score)]
             if not lines:
@@ -135,14 +137,20 @@ def historic():
             status = "retirement" if "RET" in score else "completed"
             scores = [sum(pair[i] > pair[1-i] for pair in lines) for i in [0, 1]] if status == "completed" else [None, None]
             record(date, row["tourney_name"], row["surface"], row["round"], names, status, scores,
-                   lines, [archive_stats(row, k) for k in ("w", "l")])
+                   lines, [archive_stats(row, k) for k in ("w", "l")], row["tourney_id"])
+
+
+def pack(rows):
+    # Each player's block is independent. Avoid inflating the entire archive
+    # into JS objects when opening a single match or player.
+    data = json.dumps(rows, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+    return "z1:" + base64.b64encode(zlib.compress(data.encode("utf-8"), 9)).decode("ascii")
 
 
 if __name__ == "__main__":
     recent()
     historic()
-    # Decode just the requested player's history at runtime.
-    payload = {name: json.dumps(rows, ensure_ascii=False, separators=(",", ":")) for name, rows in sorted(players.items())}
+    payload = {name: pack(rows) for name, rows in sorted(players.items())}
     path = MOBILE / "src/data/profile-results.json"
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(len(players), "players,", sum(map(len, players.values())), "player results")

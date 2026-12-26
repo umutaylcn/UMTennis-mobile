@@ -11,7 +11,7 @@ export const font = {
 
 function createTheme(c: typeof darkColors) {
   const tint = (zone: string) =>
-    ({ Hard: c.blue, Clay: c.clay, Grass: c.grass })[zone] ?? c.accent;
+    ({ Hard: c.blue, Clay: c.clay, Grass: c.grass, Carpet: c.gold })[zone] ?? c.accent;
   const s = S.create({
     page: { flex: 1, backgroundColor: c.bg },
     content: {

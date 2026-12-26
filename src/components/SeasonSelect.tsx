@@ -10,7 +10,9 @@ export function SeasonSelect({
   years,
   period,
   choose,
+  history = false,
 }: {
+  history?: boolean;
   years: string[];
   period: string;
   choose: (period: string) => void;
@@ -28,8 +30,12 @@ export function SeasonSelect({
   const close = () => setOpen(false);
   const narrow = width / fontScale < 370;
   const modes = [
-    ["current", l.current],
-    ["peaks", narrow ? t.allTime : l.peaks],
+    ...(history
+      ? [["all", t.allSeasons]]
+      : [
+          ["current", l.current],
+          ["peaks", narrow ? t.allTime : l.peaks],
+        ]),
     ["year", season ? period : l.season],
   ];
   return (

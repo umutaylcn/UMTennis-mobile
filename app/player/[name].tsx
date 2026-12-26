@@ -1,6 +1,10 @@
 import { useMemo, useState } from "react";
 import { View, useWindowDimensions } from "react-native";
 import { useLocalSearchParams } from "expo-router";
+import { GestureDetector } from "react-native-gesture-handler";
+import { Scene, useSwipePages } from "@/components/SwipePages";
+import { TabSwipe } from "@/components/motion";
+import { SeasonSelect } from "@/components/SeasonSelect";
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Path } from "react-native-svg";
 import { useFeed, useClock, demoSchedule } from "@/services/feed";
@@ -32,6 +36,9 @@ import {
   dimensions,
   playerRatings,
   playerMatches,
+  filterHistory,
+  matchSeason,
+  historySurfaces,
   playerKey,
   performance,
   record,
@@ -225,9 +232,17 @@ function StatsPanel({ matches }: { matches: PlayerMatch[] }) {
   const t = useT(),
     { s, c, tint } = useTheme();
   const [window, change] = useState("all");
-  const slice = window === "all" ? matches : matches.slice(0, Number(window));
-  const stats = performance(slice);
-  const { rate, wins, losses } = record(slice);
+  const { stats, rate, wins, losses, breakdown } = useMemo(() => {
+    const slice = window === "all" ? matches : matches.slice(0, Number(window));
+    return {
+      stats: performance(slice),
+      ...record(slice),
+      breakdown: historySurfaces(slice).map((surface) => ({
+        surface,
+        rec: record(slice.filter((m) => m.surface === surface)),
+      })),
+    };
+  }, [matches, window]);
   if (!matches.length) return <Txt muted>{t.match.noData}</Txt>;
   return (
     <>
@@ -259,8 +274,7 @@ function StatsPanel({ matches }: { matches: PlayerMatch[] }) {
             {t.pct(rate)}
           </Txt>
         </View>
-        {dimensions.slice(1).map((d) => {
-          const rec = record(slice.filter((m) => m.surface === d));
+        {breakdown.map(({ surface: d, rec }) => {
           if (rec.rate == null) return null;
           return (
             <View key={d} style={{ gap: 6 }}>
@@ -314,7 +328,18 @@ export default function Player() {
     previous = useFeed("previous"),
     upcoming = useFeed("upcoming"),
     now = useClock();
+  const labels = [t.overview, t.match.matches, t.playerStats, "Elo"];
   const [tab, setTab] = useState(0);
+  const [width, setWidth] = useState(
+    Math.min(useWindowDimensions().width, 820),
+  );
+  const { pan, position, from, to } = useSwipePages(
+    tab,
+    labels.length,
+    width,
+    setTab,
+  );
+  const [season, setSeason] = useState("all");
   const [surface, setSurface] = useState("Overall");
   const ratings = useMemo(
     () => elo.data && playerRatings(name, elo.data),
@@ -324,10 +349,31 @@ export default function Player() {
     () => playerMatches(name, previous.data?.matches ?? [], historyIndex),
     [name, previous.data],
   );
-  const filtered =
-    surface === "Overall"
-      ? matches
-      : matches.filter((m) => m.surface === surface);
+  const years = useMemo(
+    () => [...new Set(matches.map(matchSeason))].sort().reverse(),
+    [matches],
+  );
+  const seasonMatches = useMemo(
+    () => filterHistory(matches, season),
+    [matches, season],
+  );
+  const courts = useMemo(() => historySurfaces(seasonMatches), [seasonMatches]);
+  const selectedCourt = courts.includes(surface) ? surface : "Overall";
+  const filtered = useMemo(
+    () => filterHistory(seasonMatches, "all", selectedCourt),
+    [seasonMatches, selectedCourt],
+  );
+  const seasonPicker = years.length > 1 && (
+    <SeasonSelect
+      history
+      years={years}
+      period={season}
+      choose={(year) => {
+        setSeason(year);
+        setSurface("Overall");
+      }}
+    />
+  );
   const next = visibleUpcomingMatches(
     upcoming.data?.matches ?? [],
     previous.data?.matches ?? [],
@@ -340,106 +386,143 @@ export default function Player() {
       (a, b) => Date.parse(a.start_time_utc) - Date.parse(b.start_time_utc),
     )[0];
   const feeds = [elo, previous, upcoming];
+  const contents = [
+    <>
+      {season === "all" && <FormStrip matches={matches} />}
+      {season === "all" && (
+        <>
+          {next && (
+            <Tap
+              onPress={() =>
+                openMatch(upcoming.data!.predictions[next.match_id])
+              }
+              style={[s.panel, s.row, { paddingVertical: 11 }]}
+            >
+              <View style={[s.grow, { gap: 5 }]}>
+                <Tag>
+                  {demoSchedule ? "DEMO · " : ""}
+                  {t.next}
+                </Tag>
+                <Txt bold>
+                  vs{" "}
+                  {playerKey(next.p1_name) === playerKey(name)
+                    ? next.p2_name
+                    : next.p1_name}
+                </Txt>
+                <Txt style={s.sub}>
+                  {next.tournament_name} · {t.label(next.round)} ·{" "}
+                  {t.start(next)}
+                </Txt>
+              </View>
+              <ChevronRight size={17} color={c.accent} />
+            </Tap>
+          )}
+        </>
+      )}
+      {seasonPicker}
+      <MatchHistory key={season} matches={seasonMatches} name={name} grouped />
+    </>,
+    <>
+      {seasonPicker}
+      {courts.length > 0 && (
+        <Chips
+          wrap
+          options={["Overall", ...courts].map((d) => [d, t.label(d)])}
+          value={selectedCourt}
+          onChange={setSurface}
+        />
+      )}
+      <MatchHistory
+        key={season + selectedCourt}
+        name={name}
+        matches={filtered}
+        grouped={false}
+      />
+    </>,
+    <>
+      {seasonPicker}
+      <StatsPanel matches={seasonMatches} />
+    </>,
+    ratings && elo.data && (
+      <EloPanel ratings={ratings} date={elo.data.stateAsOf} />
+    ),
+  ];
   return (
     <Frame title={t.player} action={<Favorite name={name} />}>
-      <Page
-        resetKey={tab}
-        stickyHeaderIndices={[1]}
-        refresh={() => feeds.forEach((q) => void q.refetch())}
-        refreshing={feeds.some((q) => q.isRefetching)}
-      >
-        <Hero name={name} rating={ratings?.[0]} />
-        <View>
-          <View style={[s.row, s.divider, { backgroundColor: c.bg, gap: 0 }]}>
-            {[t.overview, t.match.matches, t.playerStats, "Elo"].map(
-              (label, i) => (
-                <Tap
-                  key={i}
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected: tab === i }}
-                  onPress={() => setTab(i)}
-                  feedback
-                  style={[
-                    s.center,
-                    {
-                      flex: i === 3 ? 0.6 : 1,
-                      minHeight: 45,
-                      paddingVertical: 8,
-                      borderBottomWidth: 2,
-                      borderColor: i === tab ? c.accent : "transparent",
-                    },
-                  ]}
+      <TabSwipe.Provider value={pan}>
+        <GestureDetector gesture={pan}>
+          <View
+            style={{ flex: 1, overflow: "hidden" }}
+            onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+          >
+            {contents.map((content, page) => (
+              <Scene
+                key={page}
+                index={page}
+                width={width}
+                position={position}
+                from={from}
+                to={to}
+                focused={tab === page}
+              >
+                <Page
+                  resetKey={page === 3 ? name : name + season}
+                  stickyHeaderIndices={[1]}
+                  refresh={() => feeds.forEach((q) => void q.refetch())}
+                  refreshing={feeds.some((q) => q.isRefetching)}
                 >
-                  <Txt
-                    bold
-                    style={{
-                      fontSize: 13,
-                      textAlign: "center",
-                      color: i === tab ? c.accent : c.muted,
-                    }}
-                  >
-                    {label}
-                  </Txt>
-                </Tap>
-              ),
-            )}
-          </View>
-        </View>
-        <View key={tab} style={{ gap: 16 }}>
-          <Status q={tab === 3 ? elo : previous} />
-          {tab === 0 && (
-            <>
-              <FormStrip matches={matches} />
-              {next && (
-                <Tap
-                  onPress={() =>
-                    openMatch(upcoming.data!.predictions[next.match_id])
-                  }
-                  style={[s.panel, s.row, { paddingVertical: 11 }]}
-                >
-                  <View style={[s.grow, { gap: 5 }]}>
-                    <Tag>
-                      {demoSchedule ? "DEMO · " : ""}
-                      {t.next}
-                    </Tag>
-                    <Txt bold>
-                      vs{" "}
-                      {playerKey(next.p1_name) === playerKey(name)
-                        ? next.p2_name
-                        : next.p1_name}
-                    </Txt>
-                    <Txt style={s.sub}>
-                      {next.tournament_name} · {t.label(next.round)} ·{" "}
-                      {t.start(next)}
-                    </Txt>
+                  <Hero name={name} rating={ratings?.[0]} />
+                  <View>
+                    <View
+                      style={[
+                        s.row,
+                        s.divider,
+                        { backgroundColor: c.bg, gap: 0 },
+                      ]}
+                    >
+                      {labels.map((label, i) => (
+                        <Tap
+                          key={i}
+                          accessibilityRole="tab"
+                          accessibilityState={{ selected: page === i }}
+                          onPress={() => setTab(i)}
+                          feedback
+                          style={[
+                            s.center,
+                            {
+                              flex: i === 3 ? 0.6 : 1,
+                              minHeight: 45,
+                              paddingVertical: 8,
+                              borderBottomWidth: 2,
+                              borderColor:
+                                i === page ? c.accent : "transparent",
+                            },
+                          ]}
+                        >
+                          <Txt
+                            bold
+                            style={{
+                              fontSize: 13,
+                              textAlign: "center",
+                              color: i === page ? c.accent : c.muted,
+                            }}
+                          >
+                            {label}
+                          </Txt>
+                        </Tap>
+                      ))}
+                    </View>
                   </View>
-                  <ChevronRight size={17} color={c.accent} />
-                </Tap>
-              )}
-              <MatchHistory matches={matches} name={name} grouped />
-            </>
-          )}
-          {tab === 1 && (
-            <>
-              <Chips
-                options={dimensions.map((d) => [d, t.label(d)])}
-                value={surface}
-                onChange={setSurface}
-              />
-              <MatchHistory
-                key={surface}
-                name={name}
-                matches={filtered}
-                grouped={false}
-              />
-            </>
-          )}
-          {tab === 2 && <StatsPanel matches={matches} />}
-          {tab === 3 && ratings && elo.data && (
-            <EloPanel ratings={ratings} date={elo.data.stateAsOf} />
-          )}
-        </View>
-      </Page>
+                  <View style={{ gap: 16 }}>
+                    <Status q={page === 3 ? elo : previous} />
+                    {content}
+                  </View>
+                </Page>
+              </Scene>
+            ))}
+          </View>
+        </GestureDetector>
+      </TabSwipe.Provider>
     </Frame>
   );
 }

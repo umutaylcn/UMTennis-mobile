@@ -1,24 +1,10 @@
-import { useCallback, useEffect, useLayoutEffect, type ReactNode } from "react";
+import { useCallback, useEffect } from "react";
 import { useTabsWithTriggers } from "expo-router/ui";
-import { useWindowDimensions, Keyboard, View, StyleSheet } from "react-native";
-import Animated, {
-  cancelAnimation,
-  Easing,
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-  withTiming,
-  type SharedValue,
-} from "react-native-reanimated";
-import { scheduleOnRN } from "react-native-worklets";
-import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
-import {
-  dragPage,
-  pageOffset,
-  settleMillis,
-  swipeTarget,
-  tabRoutes,
-} from "@/utils/tabSwipe";
+import { useWindowDimensions, Keyboard, View } from "react-native";
+import { useSharedValue } from "react-native-reanimated";
+import { GestureDetector } from "react-native-gesture-handler";
+import { tabRoutes } from "@/utils/tabSwipe";
+import { Scene, useSwipePages } from "@/components/SwipePages";
 import {
   CalendarDays,
   ChartNoAxesCombined,
@@ -41,48 +27,10 @@ const triggers = tabRoutes.map((href) => ({
   activityEnabled: false,
 }));
 
-function Scene({
-  children,
-  index,
-  focused,
-  position,
-  from,
-  to,
-  width,
-}: {
-  children: ReactNode;
-  index: number;
-  focused: boolean;
-  position: SharedValue<number>;
-  from: SharedValue<number>;
-  to: SharedValue<number>;
-  width: number;
-}) {
-  const style = useAnimatedStyle(() => ({
-    transform: [
-      {
-        translateX:
-          pageOffset(index, position.value, from.value, to.value) * width,
-      },
-    ],
-  }));
-  return (
-    <Animated.View
-      style={[StyleSheet.absoluteFill, style]}
-      pointerEvents={focused ? "auto" : "none"}
-      accessibilityElementsHidden={!focused}
-      importantForAccessibility={focused ? "auto" : "no-hide-descendants"}
-    >
-      {children}
-    </Animated.View>
-  );
-}
-
 export default function MainTabs() {
   const { c } = useTheme();
   const t = useT();
   const { width } = useWindowDimensions();
-  const reduced = useReducedMotion();
   const { state, navigation, descriptors, NavigationContent } =
     useTabsWithTriggers({
       triggers,
@@ -98,12 +46,6 @@ export default function MainTabs() {
     state.routes.find((r) => r.name === t.name),
   );
   const compact = useSharedValue(0);
-  const position = useSharedValue(active);
-  const from = useSharedValue(active);
-  const to = useSharedValue(active);
-  const start = useSharedValue(active);
-  const downX = useSharedValue(0);
-
   useEffect(() => {
     for (const i of [active - 1, active + 1]) {
       const name = triggers[i]?.name;
@@ -112,22 +54,6 @@ export default function MainTabs() {
     }
   }, [active, navigation, state.routes]);
 
-  // Programmatic navigation, back and taps use the same timeline as a swipe.
-  useLayoutEffect(() => {
-    if (to.get() === active) return;
-    const previous = to.get();
-    from.set(previous);
-    to.set(active);
-    position.set(
-      reduced
-        ? active
-        : withTiming(active, {
-            duration: 290,
-            easing: Easing.bezier(0.23, 0.72, 0.3, 1),
-          }),
-    );
-  }, [active, position, from, to, reduced]);
-
   const select = useCallback(
     (index: number) => {
       Keyboard.dismiss();
@@ -135,53 +61,12 @@ export default function MainTabs() {
     },
     [navigation],
   );
-  const pan = usePanGesture({
-    maxPointers: 1,
-    activeOffsetX: [-9, 9],
-    failOffsetY: [-10, 10],
-    onBegin: (e) => {
-      "worklet";
-      downX.set(e.absoluteX);
-    },
-    onActivate: () => {
-      "worklet";
-      cancelAnimation(position);
-      if (Math.abs(to.value - from.value) > 1) position.set(to.value);
-      from.set(to.value);
-      start.set(position.value);
-    },
-    onUpdate: (e) => {
-      "worklet";
-      if (!reduced)
-        position.set(
-          dragPage(from.value, start.value, e.absoluteX - downX.value, width),
-        );
-    },
-    onDeactivate: (e) => {
-      "worklet";
-      const origin = from.value;
-      const path = e.canceled
-        ? undefined
-        : swipeTarget(
-            tabRoutes[origin],
-            e.absoluteX - downX.value,
-            e.translationY,
-            e.velocityX,
-            width,
-          );
-      const next = path === undefined ? origin : tabRoutes.indexOf(path);
-      to.set(next);
-      position.set(
-        reduced
-          ? next
-          : withTiming(next, {
-              duration: settleMillis(next - position.value, e.velocityX, width),
-              easing: Easing.bezier(0.22, 0.52, 0.3, 1),
-            }),
-      );
-      if (next !== origin) scheduleOnRN(select, next);
-    },
-  });
+  const { pan, position, from, to } = useSwipePages(
+    active,
+    triggers.length,
+    width,
+    select,
+  );
   const tabs = [
     { title: t.labels.showroom, Icon: Swords },
     { title: t.results, Icon: ChartNoAxesCombined },

@@ -36,10 +36,10 @@ Rank positions use `#`. Bars show the size of each value, and green highlights t
 
 ## Player profiles
 
-Tap either portrait or the name under it in Match Analysis, the comparison header, or a ranking entry. The profile keeps the favorite action in the header.
+Tap either portrait or the name under it in Match Analysis, the comparison header, or a ranking entry. Tap the section names or swipe horizontally between Overview, Matches, Stats and Elo. Each section keeps its scroll position. The season selector applies to the first three sections. Elo always shows the player's full rating history.
 
 - **Overview** shows recent form, the next scheduled fixture when available, and tournament results. Open a tournament for its matches. A win before the final only confirms the latest recorded round. A group loss alone does not establish elimination.
-- **Matches** filters the player's history by surface. Expand a row for individual set scores, the saved model pick, and a comparison of available serve, return and break point data. The opponent's name opens their profile.
+- **Matches** filters the player's history by season and court surface, including carpet where recorded. Expand a row for individual set scores, the saved model pick, and a comparison of available serve, return and break point data. The opponent's name opens their profile.
 - **Stats** uses all available profile results or the last five or ten. The form strip runs from oldest to newest. Defaults are excluded from the record. Retirements count toward the match record. Each statistical average uses completed matches with a reported value and displays its own sample size.
 - **Elo** shows the current rank and rating by surface, career peaks, and an interactive season chart. If a match peak is missing, the highest available season snapshot appears under a separate heading. The archive exporter now retains distinct full names across generations. Ben and Bryan Shelton, for example, have separate peak records.
 
@@ -57,7 +57,7 @@ const averages = performance(matches.slice(0, 10));
 const ratings = playerRatings(name, archive);
 ```
 
-The compact [profile index](src/data/profile-results.json) covers the available 2026 singles results through November 22. For earlier players it retains up to five events from their last available season since 1990. This is a partial history. Older matches use the tournament month because the archive provides tournament start dates. The previous feed supplies new results and wins on conflicts. Set details and box scores remain unavailable for new matches when the feed lacks them. The supplement never contributes to model accuracy or rankings.
+The [profile index](src/data/profile-results.json) includes 106,468 available singles results for 2,419 players from the 1990 season through November 22, 2026. Team competitions, walkovers, defaults and abandoned matches are excluded from the historical supplement. These totals reflect the available archive and may differ from official career records. Each player has an independent compressed block so opening a profile only decodes that player's results. The ATP tournament ID determines the season even if an event started in December of the previous year. Older matches use the tournament month because the archive provides tournament start dates. The previous feed supplies new results and wins on conflicts. Set details and box scores remain unavailable for new matches when the feed lacks them. The supplement never contributes to model accuracy or rankings.
 
 The checked-in snapshot works offline without Python. [The optional extraction script](scripts/profile_snapshot.py) documents how to reproduce it from the trusted local UMTennis results table, 2026 season CSV and Sackmann singles archive using Python and pandas in the parent workspace. It writes only the mobile index. It does not import the prediction pipeline or run any update automation. The historical data keeps the attribution and noncommercial share-alike terms below. Review provider permissions before distributing the data.
 

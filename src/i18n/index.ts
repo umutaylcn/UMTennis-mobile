@@ -101,6 +101,15 @@ const text = {
     "Erfasste Spiele",
     "Partite registrate",
   ],
+  allSeasons: [
+    "All seasons",
+    "Tüm sezonlar",
+    "Toutes les saisons",
+    "Todas las temporadas",
+    "Alle Saisons",
+    "Tutte le stagioni",
+  ],
+  carpet: ["Carpet", "Halı", "Moquette", "Moqueta", "Teppich", "Sintetico"],
   recordScope: [
     "Includes only available singles results. Historical dates refer to the tournament month.",
     "Yalnızca kayıtlı tekler maçlarını içerir. Eski kayıtlarda turnuvanın başladığı ay gösterilir.",
@@ -469,9 +478,11 @@ export function dictionary(lang: Lang, zone: string) {
     );
   };
   const label = (s: string) =>
-    s === "Overall"
-      ? src.elo.overall
-      : (src.labels[s as keyof typeof src.labels] ?? s);
+    s === "Carpet"
+      ? t.carpet
+      : s === "Overall"
+        ? src.elo.overall
+        : (src.labels[s as keyof typeof src.labels] ?? s);
   const num = (v: number | null | undefined, d = 0) =>
     v == null
       ? "—"
