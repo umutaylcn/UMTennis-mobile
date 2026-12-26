@@ -8,6 +8,7 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { LinearGradient } from "expo-linear-gradient";
 import type { LucideIcon } from "./icons";
 import Animated, {
   useAnimatedStyle,
@@ -182,6 +183,19 @@ export function TabBar({
       }}
     >
       <NavigationGradient />
+      {insets.bottom > 0 && (
+        <LinearGradient
+          pointerEvents="none"
+          colors={c.navEdge}
+          style={{
+            position: "absolute",
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: insets.bottom,
+          }}
+        />
+      )}
       <Animated.View
         accessibilityRole="tablist"
         style={[

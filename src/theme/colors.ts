@@ -1,11 +1,13 @@
 export type Mode = "system" | "dark" | "light";
+type Gradient = readonly [string, string, string];
 
 export const darkColors = {
   bg: "#080D14",
   panel: "#121B26",
   raised: "#1A2635",
   selection: "#253F38",
-  nav: ["#10332E", "#112228", "#10332E"] as readonly [string, string, string],
+  nav: ["#10332E", "#112228", "#10332E"] as Gradient,
+  navEdge: ["#14986A00", "#14986A24", "#14986A66"] as Gradient,
   ink: "#F6F8FD",
   muted: "#ACBACC",
   line: "#293644",
@@ -34,6 +36,7 @@ export const lightColors: typeof darkColors = {
   raised: "#DFECE5",
   selection: "#C5E7D5",
   nav: ["#D5EBE1", "#F5FAF6", "#D5EBE1"],
+  navEdge: ["#299B7100", "#299B711C", "#299B714D"],
   ink: "#122821",
   muted: "#496158",
   line: "#CCDCD3",
