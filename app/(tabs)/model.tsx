@@ -181,6 +181,7 @@ export default function Model() {
               <Meter value={v / 100} color={color} />
             </View>
           ))}
+          <Txt style={s.sub}>{m.coverageNote}</Txt>
           <Txt style={s.sub}>
             {m.error} · {t.num(0.0052, 4)}
           </Txt>

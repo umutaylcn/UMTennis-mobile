@@ -395,7 +395,7 @@ export function Chips({
       accessibilityState={{ selected: selected(k) }}
       key={k}
       onPress={() => onChange(k)}
-      style={[s.center, { minHeight: 44 }]}
+      style={[s.center, { minHeight: 44 }, wrap && { maxWidth: "100%" }]}
     >
       <View
         style={{

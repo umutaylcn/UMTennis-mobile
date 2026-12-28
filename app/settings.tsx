@@ -117,7 +117,7 @@ export default function Settings() {
           zone,
           zones.map((z) => [
             z,
-            z === "local" ? t.local : z.replaceAll("_", " "),
+            t.zoneName(z),
           ]),
           (k) => set({ zone: k }),
         )}

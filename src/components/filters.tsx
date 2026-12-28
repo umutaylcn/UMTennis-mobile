@@ -47,7 +47,7 @@ export function Filters({
     });
   if (value.surface) add("surface", t.label(value.surface), { surface: "" });
   for (const round of value.rounds)
-    add("r:" + round, t.label(round), {
+    add("r:" + round, t.round(round), {
       rounds: toggleOption(value.rounds, round),
     });
   if (value.result)
@@ -91,7 +91,7 @@ export function Filters({
               v,
               key === "result"
                 ? h[v as "correct" | "wrong" | "void"]
-                : t.label(v),
+                : key === "rounds" ? t.round(v) : key === "tournaments" ? v : t.label(v),
             ]),
           ]}
         />

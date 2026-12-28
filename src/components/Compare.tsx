@@ -23,7 +23,9 @@ export function Compare({
   const { leader, values, bars } = compare(kind, a, b);
   const rank = kind === "rank";
   const formatted = values.map((value) =>
-    value == null ? "—" : (rank ? "#" : "") + t.num(value, decimals) + suffix,
+    value == null ? "—"
+      : suffix === "%" ? t.pct(value, decimals)
+      : (rank ? "#" : "") + t.num(value, decimals) + suffix,
   );
   const valueAt = (i: number) => (
     <Txt

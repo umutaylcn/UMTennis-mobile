@@ -161,7 +161,7 @@ function Analysis({ m }: { m: Prediction }) {
         [
           ["last_5", t.match.last5],
           ["last_10", t.match.last10],
-          ["surface_last_10", t.label(m.surface) + " · 10"],
+          ["surface_last_10", t.label(m.surface) + " · " + t.match.surface10],
         ] as const
       ).map(([field, label]) => (
         <View key={field} style={s.between}>
@@ -194,7 +194,7 @@ function Analysis({ m }: { m: Prediction }) {
       </Heading>
       <Compare title={t.match.h2h} a={h.p1_wins} b={h.p2_wins} />
       <Compare
-        title={t.label(m.surface) + " · H2H"}
+        title={t.label(m.surface) + " · " + t.match.surfaceH2h}
         a={h.p1_surface_wins}
         b={h.p2_surface_wins}
       />

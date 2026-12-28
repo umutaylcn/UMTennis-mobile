@@ -162,7 +162,7 @@ function Calendar({ now }: { now: number }) {
           <View style={s.grow}>
             <Txt bold>{t.track}</Txt>
             <Txt style={s.sub}>
-              {perf.correct} / {perf.count} {t.history.correct}
+              {t.history.correctCount} · {perf.correct} / {perf.count}
             </Txt>
           </View>
           <Caps style={[s.head, { color: c.accent }]}>

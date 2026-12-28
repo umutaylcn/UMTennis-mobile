@@ -58,7 +58,7 @@ function useColumns() {
         paddingLeft: compact ? 4 : 10,
         textAlign: "left" as const,
       },
-      score: compact ? 32 : 38,
+      score: compact ? 35 : 39,
       mark: compact ? 24 : 29,
     }),
     [compact, stacked, fontScale, paddingHorizontal],

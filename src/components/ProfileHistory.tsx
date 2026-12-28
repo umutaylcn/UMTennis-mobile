@@ -61,7 +61,7 @@ export function FormStrip({ matches }: { matches: PlayerMatch[] }) {
               bold
               style={{ fontSize: 12, color: m.won ? c.positive : c.red }}
             >
-              {(m.won ? t.win : t.loss).slice(0, 1).toLocaleUpperCase(t.lang)}
+              {t.formMark(m.won === true)}
             </Txt>
           </View>
         ))}
@@ -280,7 +280,7 @@ function ResultRow({
           >
             {m.won == null
               ? "–"
-              : (m.won ? t.win : t.loss)[0].toLocaleUpperCase(t.lang)}
+              : t.formMark(m.won)}
           </Txt>
           <Icon size={15} color={c.muted} />
         </View>
@@ -304,14 +304,7 @@ function EventPanel({
   const [open, expand] = useState(first);
   const { last: m, outcome } = event;
   const Icon = open ? ChevronUp : ChevronDown;
-  const round =
-    m.round === "SF"
-      ? t.semi
-      : m.round === "QF"
-        ? t.quarter
-        : m.round === "R16"
-          ? t.last16
-          : t.label(m.round);
+  const round = t.round(m.round);
   const medal =
     outcome === "champion" ? c.gold : outcome === "finalist" ? c.silver : null;
   const text =
