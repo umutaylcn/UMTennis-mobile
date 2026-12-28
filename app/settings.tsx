@@ -137,11 +137,11 @@ export default function Settings() {
             "https://github.com/JeffSackmann/tennis_atp",
           ],
           [
-            "Aneeshers · ATP archive",
+            "Aneeshers · " + t.model.archive,
             "https://github.com/Aneeshers/tennis-sackmann-archive",
           ],
           [
-            "Photo credits · UMTennis",
+            t.model.credits + " · UMTennis",
             "https://github.com/umutaylcn/UMTennis/blob/main/PLAYER_PHOTO_SOURCES.md",
           ],
           ...credits,

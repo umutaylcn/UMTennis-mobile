@@ -15,7 +15,7 @@ const text = {
   overview: ["Overview", "Özet", "Aperçu", "Resumen", "Übersicht", "Sintesi"],
   playerStats: [
     "Stats",
-    "İstatistik",
+    "İstatistikler",
     "Stats",
     "Datos",
     "Statistik",
@@ -121,10 +121,10 @@ const text = {
   winRate: [
     "Win rate",
     "Galibiyet oranı",
-    "Victoires",
-    "Victorias",
+    "Taux de victoires",
+    "Porcentaje de victorias",
     "Siegquote",
-    "Vittorie",
+    "Percentuale di vittorie",
   ],
   perMatch: [
     "Match averages",
@@ -233,7 +233,7 @@ const text = {
 
   features: [
     "Pre-match features",
-    "Maç öncesi özellikler",
+    "Maç öncesi değişkenler",
     "Variables avant match",
     "Variables previas",
     "Merkmale vor dem Match",
@@ -275,7 +275,7 @@ const text = {
   ],
   calendar: [
     "Tour calendar",
-    "Tur takvimi",
+    "Turnuva takvimi",
     "Calendrier",
     "Calendario",
     "Turnierkalender",
@@ -375,7 +375,7 @@ const text = {
   ],
   form: [
     "Recent form",
-    "Son form",
+    "Güncel form",
     "Forme récente",
     "Forma reciente",
     "Aktuelle Form",
@@ -491,8 +491,12 @@ export function dictionary(lang: Lang, zone: string) {
           maximumFractionDigits: d,
           useGrouping: false,
         });
-  const pct = (v: number | null, d = 1) => (v == null ? "—" : num(v, d) + "%");
-  return { ...t, ...src, lang, zone, date, start, label, num, pct };
+  const [percentPrefix, percentSuffix] = new Intl.NumberFormat(lang, {
+    style: "percent",
+  }).format(0).split("0");
+  const pct = (v: number | null, d = 1) =>
+    v == null ? "—" : percentPrefix + num(v, d) + percentSuffix;
+  return { ...t, ...src, lang, zone, date, start, label, num, pct, percentPrefix, percentSuffix };
 }
 export function useT() {
   const lang = useSettings((s) => s.lang),

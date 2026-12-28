@@ -56,7 +56,7 @@ export function Filters({
     });
   if (value.favorites) add("favorites", t.favorites, { favorites: false });
   if (value.low !== 50 || value.high !== 100)
-    add("range", value.low + "–" + value.high + "%", { low: 50, high: 100 });
+    add("range", t.percentPrefix + value.low + "–" + value.high + t.percentSuffix, { low: 50, high: 100 });
   const active = tags.length > 0;
   const clear = () => {
     set(emptyFilter);
@@ -259,7 +259,7 @@ export function Filters({
                       }))
                     }
                   />
-                  <Txt bold>{draft[key]}%</Txt>
+                  <Txt bold>{t.pct(draft[key], 0)}</Txt>
                 </View>
               ))}
               {result && options && group("result", h.result, options.results)}

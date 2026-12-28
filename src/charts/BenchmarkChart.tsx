@@ -19,6 +19,7 @@ function ComparisonLine({ start, span, delay }: {
   delay: number;
 }) {
   const { c, s } = useTheme();
+  const t = useT();
   const progress = useSharedValue(1);
   const reduced = useReducedMotion();
   useFocusEffect(useCallback(() => {
@@ -44,7 +45,7 @@ function ComparisonLine({ start, span, delay }: {
           alignItems: "center", marginLeft: -20, width: 40, gap: 7,
         }}>
           <View style={{ height: 9, width: 1, backgroundColor: c.muted }} />
-          <Txt maxFontSizeMultiplier={1.25} style={s.sub}>{tick}%</Txt>
+          <Txt maxFontSizeMultiplier={1.25} style={s.sub}>{t.pct(tick, 0)}</Txt>
         </View>
       ))}
       <Animated.View style={[{ position: "absolute", top: 9, left: `${start}%`, height: 3 }, reveal]}>

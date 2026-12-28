@@ -50,7 +50,7 @@ export default function Model() {
           end={{ x: 1, y: 0 }}
           colors={[c.panel, c.wash]}
         >
-          <Tag>{t.about}</Tag>
+          <Tag>{m.accuracy}</Tag>
           <Txt
             style={{ fontFamily: font.italic, fontSize: 61, lineHeight: 69 }}
           >
@@ -59,13 +59,13 @@ export default function Model() {
           <Txt bold>
             {t.test} · 2023–2025 · {fullTest.total.toLocaleString(t.lang)} {m.matches}
           </Txt>
-          <View style={s.between}>
+          <View style={[s.between, { alignItems: "flex-end", gap: 6 }]}>
             {[
               ["ROC–AUC", 0.726],
-              ["Log loss", 0.608],
+              [m.logLoss, 0.608],
               ["Brier", 0.211],
             ].map(([label, v]) => (
-              <View key={label} style={{ gap: 3 }}>
+              <View key={label} style={{ gap: 3, flexShrink: 1, minWidth: 55 }}>
                 <Txt style={s.sub}>{label}</Txt>
                 <Txt bold>{t.num(Number(v), 3)}</Txt>
               </View>
@@ -97,7 +97,7 @@ export default function Model() {
           </View>
           {[
             [60, "XGBoost", m.xgb],
-            [40, "Logistic Regression", m.logistic],
+            [40, m.regression, m.logistic],
           ].map(([v, name, description]) => (
             <View key={v} style={{ gap: 5 }}>
               <View style={s.row}>
@@ -105,9 +105,9 @@ export default function Model() {
                   bold
                   style={{ color: v === 60 ? c.accent : c.blue, fontSize: 20 }}
                 >
-                  {v}%
+                  {t.pct(Number(v), 0)}
                 </Txt>
-                <Txt bold>{name}</Txt>
+                <Txt bold style={s.grow}>{name}</Txt>
               </View>
               <Txt style={s.sub}>{description}</Txt>
             </View>
@@ -119,7 +119,7 @@ export default function Model() {
           [148669, m.raw],
           [120917, m.clean],
           [119, t.features],
-          [5, "Time-series CV · 1990–2022"],
+          [5, m.folds + " · 1990–2022"],
           [fullTest.total, m.untouched],
         ].map(([n, label]) => (
           <View key={label} style={[s.row, s.divider, { paddingBottom: 10 }]}>
@@ -162,7 +162,7 @@ export default function Model() {
           <Txt muted>{m.minimum}</Txt>
           <Chips
             value={threshold}
-            options={Object.keys(levels).map((k) => [k, "≥" + k + "%"])}
+            options={Object.keys(levels).map((k) => [k, "≥" + t.pct(Number(k), 0)])}
             onChange={set}
           />
           {(
@@ -173,7 +173,7 @@ export default function Model() {
           ).map(([label, v, color]) => (
             <View key={label} style={{ gap: 9 }}>
               <View style={s.between}>
-                <Txt>{label}</Txt>
+                <Txt style={s.grow}>{label}</Txt>
                 <Txt bold style={{ color }}>
                   {t.pct(v)}
                 </Txt>
@@ -182,7 +182,7 @@ export default function Model() {
             </View>
           ))}
           <Txt style={s.sub}>
-            Expected Calibration Error · {t.num(0.0052, 4)}
+            {m.error} · {t.num(0.0052, 4)}
           </Txt>
           <Txt style={s.sub}>{m.calibration}</Txt>
         </View>
