@@ -8,6 +8,7 @@ import Svg, {
   Stop,
 } from "react-native-svg";
 import { useState } from "react";
+import { GlowDot } from "./GlowDot";
 import { Txt, Tap } from "../components/ui";
 import { useT } from "../i18n";
 import { useTheme } from "../theme";
@@ -117,18 +118,24 @@ export function Trend({
             fill="none"
             strokeLinejoin="round"
           />
-          {points.map((p, i) => (
+          {points.map((p, i) => i !== chosen && (
             <Circle
               key={p.x}
               cx={x(i)}
               cy={y(p.y)}
-              r={i === chosen ? 5 : 2.7}
+              r={2.7}
               stroke={color}
               strokeWidth={2}
-              fill={i === chosen ? color : c.panel}
+              fill={c.panel}
             />
           ))}
         </Svg>
+        {/* Keep the focus point circular even when the SVG scales non-uniformly. */}
+        <View style={{
+          position: "absolute", left: `${x(chosen) / 3}%`, top: y(ys[chosen]) * 150 / 125,
+        }}>
+          <GlowDot color={color} />
+        </View>
         <View style={{ position: "absolute", inset: 0, flexDirection: "row" }}>
           {points.map((p, i) => (
             <Tap
