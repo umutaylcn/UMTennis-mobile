@@ -8,6 +8,19 @@
 | --- | --- | --- |
 | ![Upcoming ATP tournaments](screenshots/v140-light-en.png) | ![Federer and Nadal in a hypothetical Wimbledon final](screenshots/v140-showroom-en.png) | ![Model probabilities, set totals and accuracy](screenshots/v140-results-en.png) |
 
+## How the predictions compare
+
+UMTennis combines 119 pre-match features with a **60% XGBoost / 40% logistic regression** ensemble. The app displays precomputed probabilities from the same pipeline as the web app.
+
+| 2023–2025 test | Matches | Baseline accuracy | UMTennis accuracy |
+| --- | ---: | ---: | ---: |
+| General Elo | 7,892 | 64.32% | **66.19%** |
+| Higher-ranked ATP player | 7,872 | 63.95% | **66.16%** |
+
+Twenty matches lacked a pre-match ATP rank. On the remaining matches, the model picked **174 more winners** than the ranking rule (+2.21 percentage points). [See the paired evaluation](https://github.com/umutaylcn/umtennis-api#atp-ranking-baseline).
+
+In the app, **Model** shows historical evaluation metrics. **Results** tracks predictions published before play and recalculates accuracy as you filter.
+
 ## Explore the app
 
 - **Matches** — Swipe through match days, search for a player or tournament and filter by surface, round or model confidence. Save a matchup or follow a player. When the schedule is empty, the next tournaments take its place.
@@ -122,16 +135,14 @@ Select multiple tournaments and rounds to narrow the archive. For example, selec
 
 Search and filters update the accuracy summary. Collapsing a tournament only hides its rows. The archive excludes the Laver Cup, counts retirements (`RET`) using the recorded winner, and excludes disqualifications (`DQ`) from the accuracy denominator.
 
-## Model results
-
-The production model combines **60% XGBoost and 40% Logistic Regression** using **119 pre-match features**. The [machine learning repository](https://github.com/umutaylcn/umtennis-api) documents feature engineering, time-ordered validation, and leakage prevention.
+## Historical probability metrics
 
 | Evaluation period | Accuracy | ROC-AUC | Log loss | Brier score |
 | --- | ---: | ---: | ---: | ---: |
 | 2023–2025 held-out test set | 66.19% | 0.726 | 0.608 | 0.211 |
 | 2026 partial backtest | 65.96% | 0.733 | 0.602 | 0.208 |
 
-These figures come from historical evaluations. The **Results** tab calculates accuracy from the published predictions that match the current filters.
+The ranking rule picks a winner without assigning a probability, so it has no log loss or Brier score here. See the [evaluation report](https://github.com/umutaylcn/umtennis-api/blob/main/reports/evaluation_report.json) for accuracy at different confidence thresholds.
 
 </details>
 
