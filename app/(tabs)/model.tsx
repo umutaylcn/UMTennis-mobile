@@ -4,6 +4,7 @@ import { LinearGradient } from "expo-linear-gradient";
 
 import { Frame, Page, Tag, Txt, Heading, Chips, Meter } from "@/components/ui";
 import { Trend } from "@/charts/Trend";
+import { benchmarks, comparisonCopy, position, ticks } from "@/data/benchmarks";
 import { useT } from "@/i18n";
 import { useTheme, font } from "@/theme";
 export default function Model() {
@@ -39,7 +40,7 @@ export default function Model() {
           <Txt
             style={{ fontFamily: font.italic, fontSize: 61, lineHeight: 69 }}
           >
-            {t.pct(66.2)}
+            {t.pct(66.19, 2)}
           </Txt>
           <Txt bold>
             {t.test} · 2023–2025 · {t.num(7892)} {m.matches}
@@ -58,6 +59,7 @@ export default function Model() {
           </View>
         </LinearGradient>
         <Txt style={{ lineHeight: 22 }}>{m.heroIntro}</Txt>
+        <Benchmarks />
         <Heading>{m.architecture}</Heading>
         <View style={s.panel}>
           <View style={[s.row, { gap: 3 }]}>
@@ -175,5 +177,62 @@ export default function Model() {
         </Txt>
       </Page>
     </Frame>
+  );
+}
+
+function Benchmarks() {
+  const { c, s } = useTheme();
+  const t = useT();
+  const copy = comparisonCopy[t.lang];
+  return (
+    <>
+      <Heading>{copy[0]}</Heading>
+      <View style={[s.panel, { gap: 16 }]}>
+        <Tag>2023–2025</Tag>
+        {benchmarks.map(({ label, total, baseline, model }) => {
+          const low = baseline * 100 / total;
+          const high = model * 100 / total;
+          return (
+            <View key={label} style={{ gap: 10, paddingTop: 12, borderTopWidth: 1, borderColor: c.line }}>
+              <View style={[s.between, { flexWrap: "wrap", gap: 4 }]}>
+                <Txt bold style={{ color: c.accent }}>+{t.num(high - low, 2)} {copy[3]}</Txt>
+                <Txt style={s.sub}>{t.num(total)} {t.model.matches}</Txt>
+              </View>
+              <View style={s.between}>
+                <View style={{ flex: 1 }}>
+                  <Txt style={s.sub}>{copy[label]}</Txt>
+                  <Txt bold style={{ fontSize: 21 }}>{t.pct(low, 2)}</Txt>
+                </View>
+                <View style={{ alignItems: "flex-end" }}>
+                  <Txt style={s.sub}>UMTennis</Txt>
+                  <Txt bold style={{ fontSize: 21, color: c.accent }}>{t.pct(high, 2)}</Txt>
+                </View>
+              </View>
+              <View aria-hidden>
+                <View style={{ marginVertical: 8, height: 3, backgroundColor: c.line }}>
+                  <LinearGradient
+                    colors={[c.muted, c.accent]}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 0 }}
+                    style={{ position: "absolute", left: position(low), right: position(ticks[0] + ticks[3] - high), height: 3 }}
+                  />
+                  {[low, high].map((rate, index) => (
+                    <View key={rate} style={{
+                      position: "absolute", left: position(rate), marginLeft: -6, top: -4.5,
+                      width: 12, height: 12, borderRadius: 6, backgroundColor: index ? c.accent : c.muted,
+                    }} />
+                  ))}
+                </View>
+                <View style={s.between}>
+                  {ticks.map(tick => <Txt key={tick} style={s.sub}>{tick}%</Txt>)}
+                </View>
+              </View>
+              <Txt bold>+{model - baseline} {copy[5]}</Txt>
+            </View>
+          );
+        })}
+        <Txt style={s.sub}>{copy[4]}</Txt>
+      </View>
+    </>
   );
 }
