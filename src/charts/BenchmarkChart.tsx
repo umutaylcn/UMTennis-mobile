@@ -74,10 +74,7 @@ export function BenchmarkChart() {
       <Tag>{t.test} · 2023–2025</Tag>
       {comparisons.map(({ label, total, low, high, extra, lift, start, span }, i) => (
         <View key={label} style={{ gap: 10, paddingTop: 12, borderTopWidth: 1, borderColor: c.line }}>
-          <View style={[s.between, { flexWrap: "wrap", gap: 4 }]}>
-            <Txt bold style={{ color: c.accent }}>+{t.num(lift, 2)} {copy[3]}</Txt>
-            <Txt style={s.sub}>{total.toLocaleString(t.lang)} {t.model.matches}</Txt>
-          </View>
+          <Txt bold style={{ textAlign: "center", color: c.accent }}>+{t.num(lift, 2)} {copy[3]}</Txt>
           <View style={[s.between, { alignItems: "flex-end" }]}>
             <View style={s.grow}>
               <Txt style={s.sub}>{copy[label]}</Txt>
@@ -89,10 +86,13 @@ export function BenchmarkChart() {
             </View>
           </View>
           <ComparisonLine start={start} span={span} delay={140 + i * 120} />
-          <View style={[s.row, { gap: 7 }]} accessible>
-            <Trophy size={17} color={c.accent} />
-            <Txt bold style={{ fontSize: 19, color: c.accent }}>+{extra}</Txt>
-            <Txt bold style={[s.grow, { fontSize: 13 }]}>{copy[5]}</Txt>
+          <View style={[s.between, { flexWrap: "wrap", gap: 6 }]}>
+            <View style={[s.row, { gap: 7, maxWidth: "100%" }]} accessible>
+              <Trophy size={17} color={c.accent} />
+              <Txt bold style={{ fontSize: 19, color: c.accent }}>+{extra}</Txt>
+              <Txt bold style={{ flexShrink: 1, fontSize: 13 }}>{copy[5]}</Txt>
+            </View>
+            <Txt style={s.sub}>{total.toLocaleString(t.lang)} {t.model.matches}</Txt>
           </View>
         </View>
       ))}
